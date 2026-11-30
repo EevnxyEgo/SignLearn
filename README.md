@@ -81,7 +81,7 @@ flowchart LR
 
 ## Menjalankan secara lokal
 
-Kebutuhan: Node.js 22+, Python 3.12 (untuk MediaPipe), dan database PostgreSQL.
+Kebutuhan: Node.js 22+, Python 3.12 (untuk MediaPipe), dan Docker (untuk database dev).
 
 ```bash
 npm install
@@ -96,13 +96,15 @@ cp frontend/.env.example frontend/.env
 cp ai/.env.example ai/.env
 ```
 
-Isi minimal `backend/.env`: `DATABASE_URL` dan `JWT_ACCESS_SECRET`
-(`npm --prefix backend run gen:secret`). Lalu siapkan database:
+`backend/.env.example` sudah mengarah ke database dev lokal. Isi `JWT_ACCESS_SECRET`
+(`npm --prefix backend run gen:secret`), lalu siapkan database:
 
 ```bash
-npm --prefix backend run db:migrate   # skema idempoten
-npm --prefix backend run seed         # admin, kursus contoh, bank kata
-npm run dev                           # backend + AI + frontend
+docker compose -f docker-compose.dev.yml up -d   # PostgreSQL dev di 127.0.0.1:15432
+npm --prefix backend run db:migrate              # skema idempoten
+npm --prefix backend run seed                    # admin dan kursus contoh
+npm --prefix backend run seed:wordbank           # bank kata
+npm run dev                                      # backend + AI + frontend
 ```
 
 | Layanan        | URL                                |
