@@ -33,18 +33,14 @@ export async function findByCourse(courseId, { limit = 20, offset = 0 } = {}) {
 }
 
 export async function countByCourse(courseId) {
-  const { rows } = await query(
-    `SELECT COUNT(*)::int AS total FROM lessons WHERE course_id = $1`,
-    [courseId],
-  );
+  const { rows } = await query(`SELECT COUNT(*)::int AS total FROM lessons WHERE course_id = $1`, [
+    courseId,
+  ]);
   return rows[0].total;
 }
 
 export async function findById(id) {
-  const { rows } = await query(
-    `SELECT ${COLUMNS} FROM lessons WHERE id = $1 LIMIT 1`,
-    [id],
-  );
+  const { rows } = await query(`SELECT ${COLUMNS} FROM lessons WHERE id = $1 LIMIT 1`, [id]);
   return toLessonDto(rows[0]);
 }
 
@@ -69,7 +65,9 @@ export async function findNeighbours(courseId, sortOrder, id) {
 
 export async function findByCourseWithProgress(courseId, userId, { limit = 20, offset = 0 } = {}) {
   const { rows } = await query(
-    `SELECT ${COLUMNS.split(",").map((c) => `l.${c.trim()}`).join(", ")},
+    `SELECT ${COLUMNS.split(",")
+      .map((c) => `l.${c.trim()}`)
+      .join(", ")},
             COALESCE(p.status, 'not_started') AS progress_status,
             p.completed_at
        FROM lessons l
@@ -160,10 +158,9 @@ export async function update(id, data) {
   }
 
   return withTransaction(async (client) => {
-    const { rows: before } = await client.query(
-      `SELECT course_id FROM lessons WHERE id = $1`,
-      [id],
-    );
+    const { rows: before } = await client.query(`SELECT course_id FROM lessons WHERE id = $1`, [
+      id,
+    ]);
     const oldCourseId = before[0]?.course_id;
 
     const { rows } = await client.query(
@@ -186,10 +183,9 @@ export async function update(id, data) {
 
 export async function remove(id) {
   return withTransaction(async (client) => {
-    const { rows } = await client.query(
-      `DELETE FROM lessons WHERE id = $1 RETURNING course_id`,
-      [id],
-    );
+    const { rows } = await client.query(`DELETE FROM lessons WHERE id = $1 RETURNING course_id`, [
+      id,
+    ]);
     if (!rows[0]) return false;
 
     await client.query(
@@ -204,10 +200,7 @@ export async function remove(id) {
 
 export async function reorder(courseId, orderedIds) {
   return withTransaction(async (client) => {
-    const { rows } = await client.query(
-      `SELECT id FROM lessons WHERE course_id = $1`,
-      [courseId],
-    );
+    const { rows } = await client.query(`SELECT id FROM lessons WHERE course_id = $1`, [courseId]);
     const existing = rows.map((r) => String(r.id)).sort();
     const incoming = orderedIds.map(String).sort();
 
@@ -218,10 +211,11 @@ export async function reorder(courseId, orderedIds) {
     }
 
     for (const [index, lessonId] of orderedIds.entries()) {
-      await client.query(
-        `UPDATE lessons SET sort_order = $2 WHERE id = $1 AND course_id = $3`,
-        [lessonId, index + 1, courseId],
-      );
+      await client.query(`UPDATE lessons SET sort_order = $2 WHERE id = $1 AND course_id = $3`, [
+        lessonId,
+        index + 1,
+        courseId,
+      ]);
     }
 
     const { rows: updated } = await client.query(

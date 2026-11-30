@@ -75,7 +75,6 @@ export function spellCells(state) {
   return [...state.target].map((char, index) => ({
     char,
     isSpace: char === " ",
-    status:
-      index < state.matched ? "done" : index === state.matched ? "current" : "pending",
+    status: index < state.matched ? "done" : index === state.matched ? "current" : "pending",
   }));
 }

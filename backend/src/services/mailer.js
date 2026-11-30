@@ -39,9 +39,12 @@ export async function sendMail({ to, subject, text, html }) {
   if (!mailer) {
     console.info(
       `[mail] SMTP belum dikonfigurasi — email TIDAK dikirim.\n` +
-      `       kepada : ${to}\n` +
-      `       subjek : ${subject}\n` +
-      `${text.split("\n").map((line) => `       | ${line}`).join("\n")}`,
+        `       kepada : ${to}\n` +
+        `       subjek : ${subject}\n` +
+        `${text
+          .split("\n")
+          .map((line) => `       | ${line}`)
+          .join("\n")}`,
     );
     return { delivered: false, reason: "smtp_not_configured" };
   }
@@ -56,9 +59,17 @@ export async function sendMail({ to, subject, text, html }) {
 }
 
 const escapeHtml = (value) =>
-  String(value).replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  })[char]);
+  String(value).replace(
+    /[&<>"']/g,
+    (char) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[char],
+  );
 
 export function sendPasswordResetCode({ to, name, code, expiresMinutes }) {
   const greeting = name ? `Halo ${name},` : "Halo,";

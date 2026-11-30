@@ -4,12 +4,9 @@ import { ERROR_CODES } from "../constants/errorCodes.js";
 import { env } from "../config/env.js";
 import * as repo from "../repositories/subscriptionRepository.js";
 
-const authHeader = () =>
-  `Basic ${Buffer.from(`${env.midtrans.serverKey}:`).toString("base64")}`;
+const authHeader = () => `Basic ${Buffer.from(`${env.midtrans.serverKey}:`).toString("base64")}`;
 const apiBase = () =>
-  env.midtrans.isProduction
-    ? "https://api.midtrans.com"
-    : "https://api.sandbox.midtrans.com";
+  env.midtrans.isProduction ? "https://api.midtrans.com" : "https://api.sandbox.midtrans.com";
 
 function paymentConfigured() {
   return env.payment.provider === "mock"
@@ -46,12 +43,7 @@ export const adminPayments = () => repo.adminPayments();
 export async function checkout(user, planId) {
   requireConfiguredPayment();
   const orderId = `SL-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
-  const pending = await repo.createPendingPayment(
-    user.id,
-    planId,
-    orderId,
-    env.payment.provider,
-  );
+  const pending = await repo.createPendingPayment(user.id, planId, orderId, env.payment.provider);
   if (!pending) throw ApiError.notFound("Paket Premium tidak ditemukan.");
   if (pending.pendingExists) {
     throw ApiError.conflict(
@@ -124,10 +116,9 @@ export async function checkout(user, planId) {
 }
 
 async function verifyOrder(orderId) {
-  const response = await fetch(
-    `${apiBase()}/v2/${encodeURIComponent(orderId)}/status`,
-    { headers: { Authorization: authHeader(), Accept: "application/json" } },
-  );
+  const response = await fetch(`${apiBase()}/v2/${encodeURIComponent(orderId)}/status`, {
+    headers: { Authorization: authHeader(), Accept: "application/json" },
+  });
   if (!response.ok) {
     throw new ApiError(502, "Status pembayaran belum dapat diverifikasi ke Midtrans.");
   }
@@ -143,11 +134,7 @@ export async function paymentStatus(userId, orderId) {
   let payment = await repo.findUserPayment(userId, orderId);
   if (!payment) throw ApiError.notFound("Transaksi tidak ditemukan.");
 
-  if (
-    payment.status === "pending" &&
-    payment.provider === "midtrans" &&
-    env.midtrans.serverKey
-  ) {
+  if (payment.status === "pending" && payment.provider === "midtrans" && env.midtrans.serverKey) {
     const result = await repo.processNotification(await verifyOrder(orderId));
     if (result?.amountMismatch) throw ApiError.conflict("Nominal transaksi tidak cocok.");
     if (result?.limitExceeded) {
@@ -196,9 +183,7 @@ export async function webhook(body) {
   }
   const expected = crypto
     .createHash("sha512")
-    .update(
-      `${body.order_id}${body.status_code}${body.gross_amount}${env.midtrans.serverKey}`,
-    )
+    .update(`${body.order_id}${body.status_code}${body.gross_amount}${env.midtrans.serverKey}`)
     .digest("hex");
   const received = String(body.signature_key ?? "");
   if (

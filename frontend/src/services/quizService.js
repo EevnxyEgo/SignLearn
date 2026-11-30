@@ -8,7 +8,9 @@ export async function getQuizById(courseId, quizId) {
   return request({ url: `/courses/${courseId}/quizzes/${quizId}` });
 }
 
-export async function startQuiz(courseId,quizId){return request({method:"post",url:`/courses/${courseId}/quizzes/${quizId}/start`});}
+export async function startQuiz(courseId, quizId) {
+  return request({ method: "post", url: `/courses/${courseId}/quizzes/${quizId}/start` });
+}
 
 export async function submitQuiz(courseId, quizId, sessionId, answers, durationSeconds) {
   const payload = await request({
@@ -26,7 +28,9 @@ export async function createQuiz(courseId, data) {
 
 export async function updateQuiz(courseId, quizId, data) {
   const payload = await request({
-    method: "put", url: `/courses/${courseId}/quizzes/${quizId}`, data,
+    method: "put",
+    url: `/courses/${courseId}/quizzes/${quizId}`,
+    data,
   });
   return payload.quiz;
 }
@@ -42,7 +46,9 @@ export async function getQuestions(courseId, quizId) {
 
 export async function createQuestion(courseId, quizId, data) {
   const payload = await request({
-    method: "post", url: `/courses/${courseId}/quizzes/${quizId}/questions`, data,
+    method: "post",
+    url: `/courses/${courseId}/quizzes/${quizId}/questions`,
+    data,
   });
   return payload.question;
 }

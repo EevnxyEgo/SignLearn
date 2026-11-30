@@ -46,16 +46,17 @@ export async function findByCourse(courseId, { limit = 20, offset = 0 } = {}) {
 }
 
 export async function countByCourse(courseId) {
-  const { rows } = await query(
-    `SELECT COUNT(*)::int AS total FROM quizzes WHERE course_id = $1`,
-    [courseId],
-  );
+  const { rows } = await query(`SELECT COUNT(*)::int AS total FROM quizzes WHERE course_id = $1`, [
+    courseId,
+  ]);
   return rows[0].total;
 }
 
 export async function findByCourseWithAttempts(courseId, userId, { limit = 20, offset = 0 } = {}) {
   const { rows } = await query(
-    `SELECT ${QUIZ_COLUMNS.split(",").map((c) => `q.${c.trim()}`).join(", ")},
+    `SELECT ${QUIZ_COLUMNS.split(",")
+      .map((c) => `q.${c.trim()}`)
+      .join(", ")},
             a.best_score, a.attempt_count, a.ever_passed, a.last_taken
        FROM quizzes q
        LEFT JOIN (
@@ -86,10 +87,7 @@ export async function findByCourseWithAttempts(courseId, userId, { limit = 20, o
 }
 
 export async function findById(id) {
-  const { rows } = await query(
-    `SELECT ${QUIZ_COLUMNS} FROM quizzes WHERE id = $1 LIMIT 1`,
-    [id],
-  );
+  const { rows } = await query(`SELECT ${QUIZ_COLUMNS} FROM quizzes WHERE id = $1 LIMIT 1`, [id]);
   return toQuizDto(rows[0]);
 }
 
@@ -102,8 +100,9 @@ export async function findQuestions(quizId, includeAnswer = false) {
   return rows.map((r) => toQuestionDto(r, includeAnswer));
 }
 
-export async function findAdaptiveQuestionPool(quizId,userId){
-  const {rows}=await query(`WITH performance AS(
+export async function findAdaptiveQuestionPool(quizId, userId) {
+  const { rows } = await query(
+    `WITH performance AS(
     SELECT (answer->>'questionId')::bigint question_id,COUNT(*)::int seen_count,
       COUNT(*) FILTER(WHERE COALESCE((answer->>'isCorrect')::boolean,false)=false)::int wrong_count,
       MAX(qr.taken_at) last_seen
@@ -112,19 +111,55 @@ export async function findAdaptiveQuestionPool(quizId,userId){
     SELECT q.id,q.quiz_id,q.question,q.question_type,q.options,q.correct_index,q.answer_text,q.sort_order,
       COALESCE(p.seen_count,0)::int seen_count,COALESCE(p.wrong_count,0)::int wrong_count,p.last_seen
     FROM quiz_questions q LEFT JOIN performance p ON p.question_id=q.id
-    WHERE q.quiz_id=$1 ORDER BY q.sort_order,q.id`,[quizId,userId]);
-  return rows.map(row=>({...toQuestionDto(row,false),seenCount:Number(row.seen_count),wrongCount:Number(row.wrong_count),lastSeenAt:row.last_seen?.toISOString()??null}));
+    WHERE q.quiz_id=$1 ORDER BY q.sort_order,q.id`,
+    [quizId, userId],
+  );
+  return rows.map((row) => ({
+    ...toQuestionDto(row, false),
+    seenCount: Number(row.seen_count),
+    wrongCount: Number(row.wrong_count),
+    lastSeenAt: row.last_seen?.toISOString() ?? null,
+  }));
 }
 
-export async function createQuizSession({id,userId,quizId,questionIds}){
-  const {rows}=await query(`INSERT INTO lesson_quiz_sessions(id,user_id,quiz_id,question_ids,expires_at)
-    VALUES($1,$2,$3,$4,NOW()+INTERVAL '30 minutes') RETURNING id,expires_at`,[id,userId,quizId,questionIds]);
-  return{id:rows[0].id,expiresAt:rows[0].expires_at.toISOString()};
+export async function createQuizSession({ id, userId, quizId, questionIds }) {
+  const { rows } = await query(
+    `INSERT INTO lesson_quiz_sessions(id,user_id,quiz_id,question_ids,expires_at)
+    VALUES($1,$2,$3,$4,NOW()+INTERVAL '30 minutes') RETURNING id,expires_at`,
+    [id, userId, quizId, questionIds],
+  );
+  return { id: rows[0].id, expiresAt: rows[0].expires_at.toISOString() };
 }
 
-export async function findQuizSession(id,userId,quizId){const{rows}=await query(`SELECT id,question_ids,status,expires_at FROM lesson_quiz_sessions WHERE id=$1 AND user_id=$2 AND quiz_id=$3 LIMIT 1`,[id,userId,quizId]);const row=rows[0];return row?{id:row.id,questionIds:row.question_ids.map(String),status:row.status,expiresAt:row.expires_at.toISOString()}:null;}
+export async function findQuizSession(id, userId, quizId) {
+  const { rows } = await query(
+    `SELECT id,question_ids,status,expires_at FROM lesson_quiz_sessions WHERE id=$1 AND user_id=$2 AND quiz_id=$3 LIMIT 1`,
+    [id, userId, quizId],
+  );
+  const row = rows[0];
+  return row
+    ? {
+        id: row.id,
+        questionIds: row.question_ids.map(String),
+        status: row.status,
+        expiresAt: row.expires_at.toISOString(),
+      }
+    : null;
+}
 
-export async function findAnswerKeyByIds(quizId,questionIds){const{rows}=await query(`SELECT id,question_type,correct_index,answer_text,jsonb_array_length(options) option_count FROM quiz_questions WHERE quiz_id=$1 AND id=ANY($2::bigint[]) ORDER BY array_position($2::bigint[],id)`,[quizId,questionIds]);return rows.map(r=>({id:String(r.id),questionType:r.question_type,correctIndex:Number(r.correct_index),answerText:r.answer_text??null,optionCount:Number(r.option_count)}));}
+export async function findAnswerKeyByIds(quizId, questionIds) {
+  const { rows } = await query(
+    `SELECT id,question_type,correct_index,answer_text,jsonb_array_length(options) option_count FROM quiz_questions WHERE quiz_id=$1 AND id=ANY($2::bigint[]) ORDER BY array_position($2::bigint[],id)`,
+    [quizId, questionIds],
+  );
+  return rows.map((r) => ({
+    id: String(r.id),
+    questionType: r.question_type,
+    correctIndex: Number(r.correct_index),
+    answerText: r.answer_text ?? null,
+    optionCount: Number(r.option_count),
+  }));
+}
 
 export async function findAnswerKey(quizId) {
   const { rows } = await query(
@@ -200,10 +235,7 @@ export async function remove(id) {
 }
 
 export async function hasResults(quizId) {
-  const { rows } = await query(
-    `SELECT 1 FROM quiz_results WHERE quiz_id = $1 LIMIT 1`,
-    [quizId],
-  );
+  const { rows } = await query(`SELECT 1 FROM quiz_results WHERE quiz_id = $1 LIMIT 1`, [quizId]);
   return rows.length > 0;
 }
 
@@ -304,10 +336,9 @@ export async function removeQuestion(id) {
 
 export async function reorderQuestions(quizId, orderedIds) {
   return withTransaction(async (client) => {
-    const { rows } = await client.query(
-      `SELECT id FROM quiz_questions WHERE quiz_id = $1`,
-      [quizId],
-    );
+    const { rows } = await client.query(`SELECT id FROM quiz_questions WHERE quiz_id = $1`, [
+      quizId,
+    ]);
     const existing = rows.map((r) => String(r.id)).sort();
     const incoming = orderedIds.map(String).sort();
 
@@ -350,7 +381,31 @@ export async function saveResult({ userId, quizId, score, passed, answers }) {
   };
 }
 
-export async function saveSessionResult({sessionId,userId,quizId,score,passed,answers}){return withTransaction(async client=>{const consumed=await client.query(`UPDATE lesson_quiz_sessions SET status='submitted',submitted_at=NOW() WHERE id=$1 AND user_id=$2 AND quiz_id=$3 AND status='active' AND expires_at>NOW() RETURNING id`,[sessionId,userId,quizId]);if(!consumed.rowCount){const error=new Error("QUIZ_SESSION_INVALID");error.code="QUIZ_SESSION_INVALID";throw error;}const{rows}=await client.query(`INSERT INTO quiz_results(user_id,quiz_id,score,passed,answers) VALUES($1,$2,$3,$4,$5::jsonb) RETURNING id,quiz_id,score,passed,taken_at`,[userId,quizId,score,passed,JSON.stringify(answers)]);const r=rows[0];return{id:String(r.id),quizId:String(r.quiz_id),score:Number(r.score),passed:r.passed,takenAt:r.taken_at.toISOString()};});}
+export async function saveSessionResult({ sessionId, userId, quizId, score, passed, answers }) {
+  return withTransaction(async (client) => {
+    const consumed = await client.query(
+      `UPDATE lesson_quiz_sessions SET status='submitted',submitted_at=NOW() WHERE id=$1 AND user_id=$2 AND quiz_id=$3 AND status='active' AND expires_at>NOW() RETURNING id`,
+      [sessionId, userId, quizId],
+    );
+    if (!consumed.rowCount) {
+      const error = new Error("QUIZ_SESSION_INVALID");
+      error.code = "QUIZ_SESSION_INVALID";
+      throw error;
+    }
+    const { rows } = await client.query(
+      `INSERT INTO quiz_results(user_id,quiz_id,score,passed,answers) VALUES($1,$2,$3,$4,$5::jsonb) RETURNING id,quiz_id,score,passed,taken_at`,
+      [userId, quizId, score, passed, JSON.stringify(answers)],
+    );
+    const r = rows[0];
+    return {
+      id: String(r.id),
+      quizId: String(r.quiz_id),
+      score: Number(r.score),
+      passed: r.passed,
+      takenAt: r.taken_at.toISOString(),
+    };
+  });
+}
 
 export async function findBestAttempt(quizId, userId) {
   const { rows } = await query(
@@ -437,10 +492,10 @@ export async function findResultDetail(resultId, userId) {
         questionType: q.question_type,
         correctAnswer: isSpell
           ? q.answer_text
-          : (Array.isArray(q.options) ? q.options[q.correct_index] : null) ?? null,
+          : ((Array.isArray(q.options) ? q.options[q.correct_index] : null) ?? null),
         givenAnswer: isSpell
-          ? (answer?.answerText || null)
-          : (Array.isArray(q.options) ? q.options[answer?.selectedIndex] : null) ?? null,
+          ? answer?.answerText || null
+          : ((Array.isArray(q.options) ? q.options[answer?.selectedIndex] : null) ?? null),
         isCorrect: Boolean(answer?.isCorrect),
         answered: isSpell
           ? Boolean(answer?.answerText)

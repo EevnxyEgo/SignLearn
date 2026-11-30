@@ -33,8 +33,7 @@ const STEPS = [
   {
     target: "nav-account",
     title: "Profil dan Pengaturan",
-    description:
-      "Kamu juga bisa mengelola profil dan menyesuaikan pengaturan akunmu di sini.",
+    description: "Kamu juga bisa mengelola profil dan menyesuaikan pengaturan akunmu di sini.",
   },
 ];
 
@@ -59,7 +58,8 @@ function getStoredState(key) {
 
   const step = Number(parsed.step);
   return {
-    status: parsed.status === "completed" || parsed.status === "skipped" ? parsed.status : "in-progress",
+    status:
+      parsed.status === "completed" || parsed.status === "skipped" ? parsed.status : "in-progress",
     step: Number.isInteger(step) && step >= 0 && step < STEPS.length ? step : 0,
   };
 }
@@ -67,10 +67,7 @@ function getStoredState(key) {
 export default function FirstTimeChecklist({ userId, summary, quizHistory = [] }) {
   const navigate = useNavigate();
   const storageKey = `${STORAGE_PREFIX}${userId ?? "unknown"}`;
-  const eligible = useMemo(
-    () => isNewLearner(summary, quizHistory),
-    [summary, quizHistory],
-  );
+  const eligible = useMemo(() => isNewLearner(summary, quizHistory), [summary, quizHistory]);
 
   const [tourState, setTourState] = useState(() => getStoredState(storageKey));
   const [stepIndex, setStepIndex] = useState(() => getStoredState(storageKey)?.step ?? 0);
@@ -240,7 +237,11 @@ export default function FirstTimeChecklist({ userId, summary, quizHistory = [] }
     };
   }, [tourActive]);
 
-  if (!shouldShow || tourState?.status === "skipped" || (tourState?.status === "completed" && !showClosingModal)) {
+  if (
+    !shouldShow ||
+    tourState?.status === "skipped" ||
+    (tourState?.status === "completed" && !showClosingModal)
+  ) {
     return null;
   }
 
@@ -264,13 +265,8 @@ export default function FirstTimeChecklist({ userId, summary, quizHistory = [] }
   const tooltipStyle = spotlight
     ? {
         top:
-          tooltipPlacement === "below"
-            ? spotlight.bottom + 18
-            : Math.max(18, spotlight.top - 190),
-        left: Math.min(
-          Math.max(18, spotlight.left),
-          Math.max(18, window.innerWidth - 418),
-        ),
+          tooltipPlacement === "below" ? spotlight.bottom + 18 : Math.max(18, spotlight.top - 190),
+        left: Math.min(Math.max(18, spotlight.left), Math.max(18, window.innerWidth - 418)),
       }
     : {
         top: "50%",
@@ -279,7 +275,12 @@ export default function FirstTimeChecklist({ userId, summary, quizHistory = [] }
       };
 
   return createPortal(
-    <div className={`guided-tour-layer${spotlight ? " has-spotlight" : ""}`} role="dialog" aria-modal="true" aria-labelledby="guided-tour-title">
+    <div
+      className={`guided-tour-layer${spotlight ? " has-spotlight" : ""}`}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="guided-tour-title"
+    >
       <div className="guided-tour-backdrop" aria-hidden="true" />
 
       {spotlight && (
@@ -314,7 +315,9 @@ export default function FirstTimeChecklist({ userId, summary, quizHistory = [] }
       {tourActive && !opening && (
         <div className={`guided-tour-tooltip is-${tooltipPlacement}`} style={tooltipStyle}>
           <div className="guided-tour-tooltip-topline">
-            <span>{stepIndex + 1} dari {STEPS.length}</span>
+            <span>
+              {stepIndex + 1} dari {STEPS.length}
+            </span>
             <button type="button" className="guided-tour-skip" onClick={skipTour}>
               Lewati Tour
             </button>
@@ -341,7 +344,10 @@ export default function FirstTimeChecklist({ userId, summary, quizHistory = [] }
         <div className="guided-tour-modal guided-tour-closing-modal">
           <div className="guided-tour-modal-kicker">SELESAI</div>
           <h2 id="guided-tour-title">Panduan untuk Orang Tua</h2>
-          <p>Ingin tahu bagaimana orang tua dapat mendampingi perjalanan belajar di SignLearn? Lihat Panduan Orang Tua untuk mengetahui lebih lanjut.</p>
+          <p>
+            Ingin tahu bagaimana orang tua dapat mendampingi perjalanan belajar di SignLearn? Lihat
+            Panduan Orang Tua untuk mengetahui lebih lanjut.
+          </p>
           <div className="guided-tour-modal-actions">
             <button
               type="button"

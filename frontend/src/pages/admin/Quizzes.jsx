@@ -2,12 +2,7 @@ import { useCallback, useState } from "react";
 import { Card, Button, Badge, Modal, Alert, Input } from "../../components/ui/ui";
 import { PlusIcon, EditIcon, TrashIcon, GridIcon } from "../../components/ui/Icons";
 import { courseService, lessonService, quizService } from "../../services";
-import {
-  useAdminResource,
-  useFlash,
-  runMutation,
-  fieldErrors,
-} from "../../hooks/useAdminResource";
+import { useAdminResource, useFlash, runMutation, fieldErrors } from "../../hooks/useAdminResource";
 import QuestionEditor from "../../components/admin/QuestionEditor";
 
 const EMPTY_FORM = {
@@ -53,11 +48,9 @@ export default function AdminQuizzes() {
     return { quizzes, lessons };
   }, [activeCourseId]);
 
-  const { data, loading, error, reload } = useAdminResource(
-    loadQuizzes,
-    [activeCourseId],
-    { enabled: Boolean(activeCourseId) },
-  );
+  const { data, loading, error, reload } = useAdminResource(loadQuizzes, [activeCourseId], {
+    enabled: Boolean(activeCourseId),
+  });
 
   const quizzes = data?.quizzes?.items ?? [];
   const lessons = data?.lessons?.items ?? [];
@@ -390,9 +383,9 @@ export default function AdminQuizzes() {
           </div>
           <h3 className="font-bold text-[var(--text)] mb-2">Hapus Kuis?</h3>
           <p className="text-sm text-[var(--text-muted)] mb-5">
-            <strong>{deleteTarget?.title}</strong> beserta seluruh soalnya akan dihapus.
-            Kuis yang sudah pernah dikerjakan tidak dapat dihapus — server menolaknya agar
-            nilai pengguna tidak ikut hilang.
+            <strong>{deleteTarget?.title}</strong> beserta seluruh soalnya akan dihapus. Kuis yang
+            sudah pernah dikerjakan tidak dapat dihapus — server menolaknya agar nilai pengguna
+            tidak ikut hilang.
           </p>
           <div className="flex gap-3">
             <Button variant="outline" fullWidth onClick={() => setDeleteTarget(null)}>

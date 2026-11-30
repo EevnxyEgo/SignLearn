@@ -2,7 +2,9 @@ import { request, setAccessToken, clearAccessToken } from "./api";
 
 export async function login(email, password, remember = false) {
   const payload = await request({
-    method: "post", url: "/auth/login", data: { email, password, remember },
+    method: "post",
+    url: "/auth/login",
+    data: { email, password, remember },
   });
   setAccessToken(payload.accessToken);
   return payload.user;
@@ -10,7 +12,9 @@ export async function login(email, password, remember = false) {
 
 export async function register({ name, email, password, profile }) {
   const payload = await request({
-    method: "post", url: "/auth/register", data: { name, email, password, profile },
+    method: "post",
+    url: "/auth/register",
+    data: { name, email, password, profile },
   });
   if (payload.verificationRequired) return payload;
   setAccessToken(payload.accessToken);
@@ -19,7 +23,9 @@ export async function register({ name, email, password, profile }) {
 
 export async function verifyEmail(email, code) {
   const payload = await request({
-    method: "post", url: "/auth/verify-email", data: { email, code },
+    method: "post",
+    url: "/auth/verify-email",
+    data: { email, code },
   });
   setAccessToken(payload.accessToken);
   return payload.user;
@@ -27,7 +33,9 @@ export async function verifyEmail(email, code) {
 
 export function resendEmailVerification(email) {
   return request({
-    method: "post", url: "/auth/verify-email/resend", data: { email },
+    method: "post",
+    url: "/auth/verify-email/resend",
+    data: { email },
   });
 }
 
@@ -51,13 +59,16 @@ export async function requestPasswordReset(email) {
 
 export async function resetPassword(email, code, password) {
   return request({
-    method: "post", url: "/auth/reset-password", data: { email, code, password },
+    method: "post",
+    url: "/auth/reset-password",
+    data: { email, code, password },
   });
 }
 
 export async function changePassword(currentPassword, newPassword) {
   return request({
-    method: "post", url: "/auth/change-password",
+    method: "post",
+    url: "/auth/change-password",
     data: { currentPassword, newPassword },
   });
 }

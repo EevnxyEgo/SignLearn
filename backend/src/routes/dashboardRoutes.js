@@ -9,12 +9,7 @@ const router = Router();
 
 router.get("/me", authenticate, dashboardController.getUserDashboard);
 
-router.get(
-  "/admin",
-  authenticate,
-  requireAdmin,
-  dashboardController.getAdminDashboard,
-);
+router.get("/admin", authenticate, requireAdmin, dashboardController.getAdminDashboard);
 
 router.get(
   "/admin/reports",

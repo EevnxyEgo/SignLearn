@@ -2,8 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-const source = (relativePath) =>
-  readFileSync(new URL(relativePath, import.meta.url), "utf8");
+const source = (relativePath) => readFileSync(new URL(relativePath, import.meta.url), "utf8");
 
 test("checkout uses production-facing language and a neutral confirmation URL", () => {
   const pages = [
@@ -11,7 +10,9 @@ test("checkout uses production-facing language and a neutral confirmation URL", 
     "../../pages/user/MockPayment.jsx",
     "../../pages/user/PaymentResult.jsx",
     "../../pages/user/Subscription.jsx",
-  ].map(source).join("\n");
+  ]
+    .map(source)
+    .join("\n");
   const routes = source("../../routes/index.jsx");
 
   assert.doesNotMatch(pages, /simulasi|mode demo|mode demonstrasi/i);

@@ -18,9 +18,14 @@ function generateStrongPassword() {
     Array.from({ length: n }, () => set[crypto.randomInt(set.length)]).join("");
 
   const parts = [
-    pick(upper, 2), pick(lower, 3), pick(digit, 2),
-    pick(symbol, 1), pick(lower, 3), pick(upper, 1),
-    pick(digit, 1), pick(symbol, 1),
+    pick(upper, 2),
+    pick(lower, 3),
+    pick(digit, 2),
+    pick(symbol, 1),
+    pick(lower, 3),
+    pick(upper, 1),
+    pick(digit, 1),
+    pick(symbol, 1),
   ];
 
   const password = parts.join("");
@@ -31,7 +36,12 @@ function generateStrongPassword() {
 
 const SAMPLE_TRANSLATIONS = [
   { word: "Halo", translation: "HALO", category: "Sapaan", aliases: ["hai"] },
-  { word: "Terima kasih", translation: "TERIMA KASIH", category: "Sapaan", aliases: ["terimakasih", "makasih"] },
+  {
+    word: "Terima kasih",
+    translation: "TERIMA KASIH",
+    category: "Sapaan",
+    aliases: ["terimakasih", "makasih"],
+  },
   { word: "Maaf", translation: "MAAF", category: "Percakapan", aliases: [] },
   { word: "Tolong", translation: "TOLONG", category: "Percakapan", aliases: [] },
   { word: "Teman", translation: "TEMAN", category: "Keluarga dan Sosial", aliases: ["kawan"] },
@@ -46,10 +56,9 @@ async function seedRoles() {
 }
 
 async function seedAdmin() {
-  const { rows } = await query(
-    `SELECT id FROM users WHERE LOWER(email) = LOWER($1) LIMIT 1`,
-    [ADMIN_EMAIL],
-  );
+  const { rows } = await query(`SELECT id FROM users WHERE LOWER(email) = LOWER($1) LIMIT 1`, [
+    ADMIN_EMAIL,
+  ]);
 
   if (rows[0]) {
     console.log(`  · admin sudah ada (${ADMIN_EMAIL}) — dilewati`);

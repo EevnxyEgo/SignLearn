@@ -28,9 +28,10 @@ export async function listByCourse(courseId, options = {}, viewer = null) {
   const { page, limit, offset } = paginate(options);
   const total = await quizRepo.countByCourse(courseId);
 
-  const items = viewer?.id && viewer.role === "user"
-    ? await quizRepo.findByCourseWithAttempts(courseId, viewer.id, { limit, offset })
-    : await quizRepo.findByCourse(courseId, { limit, offset });
+  const items =
+    viewer?.id && viewer.role === "user"
+      ? await quizRepo.findByCourseWithAttempts(courseId, viewer.id, { limit, offset })
+      : await quizRepo.findByCourse(courseId, { limit, offset });
 
   return { items, pagination: meta(page, limit, total) };
 }
@@ -49,9 +50,48 @@ export async function getById(courseId, quizId, viewer = null) {
   return result;
 }
 
-function chooseFive(pool){const chosen=new Map();const add=(items,count)=>{for(const item of items){if(chosen.size>=5||count<=0||chosen.has(item.id))continue;chosen.set(item.id,item);count--;}};const weak=[...pool].filter(q=>q.wrongCount>0).sort((a,b)=>b.wrongCount-a.wrongCount);const review=[...pool].filter(q=>q.seenCount>0).sort((a,b)=>(a.lastSeenAt??"").localeCompare(b.lastSeenAt??""));const unseen=[...pool].filter(q=>q.seenCount===0);if(pool.every(q=>q.seenCount===0))add(pool,5);else{add(weak,3);add(review,1);add(unseen,1);}add(pool,5-chosen.size);return[...chosen.values()].slice(0,5);}
+function chooseFive(pool) {
+  const chosen = new Map();
+  const add = (items, count) => {
+    for (const item of items) {
+      if (chosen.size >= 5 || count <= 0 || chosen.has(item.id)) continue;
+      chosen.set(item.id, item);
+      count--;
+    }
+  };
+  const weak = [...pool]
+    .filter((q) => q.wrongCount > 0)
+    .sort((a, b) => b.wrongCount - a.wrongCount);
+  const review = [...pool]
+    .filter((q) => q.seenCount > 0)
+    .sort((a, b) => (a.lastSeenAt ?? "").localeCompare(b.lastSeenAt ?? ""));
+  const unseen = [...pool].filter((q) => q.seenCount === 0);
+  if (pool.every((q) => q.seenCount === 0)) add(pool, 5);
+  else {
+    add(weak, 3);
+    add(review, 1);
+    add(unseen, 1);
+  }
+  add(pool, 5 - chosen.size);
+  return [...chosen.values()].slice(0, 5);
+}
 
-export async function start(courseId,quizId,userId){const quiz=await requireQuizInCourse(courseId,quizId);const pool=await quizRepo.findAdaptiveQuestionPool(quizId,userId);if(pool.length<5)throw ApiError.conflict(`Quiz belum siap. Minimal 5 soal diperlukan; saat ini tersedia ${pool.length}.`);const questions=chooseFive(pool);const session=await quizRepo.createQuizSession({id:crypto.randomUUID(),userId,quizId,questionIds:questions.map(q=>q.id)});return{quiz:{...quiz,totalQuestions:5},questions,session};}
+export async function start(courseId, quizId, userId) {
+  const quiz = await requireQuizInCourse(courseId, quizId);
+  const pool = await quizRepo.findAdaptiveQuestionPool(quizId, userId);
+  if (pool.length < 5)
+    throw ApiError.conflict(
+      `Quiz belum siap. Minimal 5 soal diperlukan; saat ini tersedia ${pool.length}.`,
+    );
+  const questions = chooseFive(pool);
+  const session = await quizRepo.createQuizSession({
+    id: crypto.randomUUID(),
+    userId,
+    quizId,
+    questionIds: questions.map((q) => q.id),
+  });
+  return { quiz: { ...quiz, totalQuestions: 5 }, questions, session };
+}
 
 export async function create(courseId, data) {
   await requireCourse(courseId);
@@ -153,9 +193,10 @@ export async function reorderQuestions(courseId, quizId, orderedIds) {
 
 export async function submit(courseId, quizId, userId, { sessionId, answers, durationSeconds }) {
   const quiz = await requireQuizInCourse(courseId, quizId);
-  const session=await quizRepo.findQuizSession(sessionId,userId,quizId);
-  if(!session||session.status!=="active"||new Date(session.expiresAt)<=new Date())throw ApiError.conflict("Sesi quiz sudah tidak berlaku. Mulai quiz kembali.");
-  const answerKey = await quizRepo.findAnswerKeyByIds(quizId,session.questionIds);
+  const session = await quizRepo.findQuizSession(sessionId, userId, quizId);
+  if (!session || session.status !== "active" || new Date(session.expiresAt) <= new Date())
+    throw ApiError.conflict("Sesi quiz sudah tidak berlaku. Mulai quiz kembali.");
+  const answerKey = await quizRepo.findAnswerKeyByIds(quizId, session.questionIds);
 
   if (answerKey.length === 0) {
     throw ApiError.conflict("Kuis ini belum memiliki pertanyaan.");
@@ -165,10 +206,9 @@ export async function submit(courseId, quizId, userId, { sessionId, answers, dur
 
   const missing = answerKey.filter((k) => !submitted.has(k.id));
   if (missing.length > 0) {
-    throw ApiError.validation(
-      `Masih ada ${missing.length} pertanyaan yang belum dijawab.`,
-      [{ field: "answers", message: `Seluruh ${answerKey.length} pertanyaan wajib dijawab.` }],
-    );
+    throw ApiError.validation(`Masih ada ${missing.length} pertanyaan yang belum dijawab.`, [
+      { field: "answers", message: `Seluruh ${answerKey.length} pertanyaan wajib dijawab.` },
+    ]);
   }
 
   const validIds = new Set(answerKey.map((k) => k.id));
@@ -209,14 +249,25 @@ export async function submit(courseId, quizId, userId, { sessionId, answers, dur
   const passed = score >= quiz.minPassingScore;
 
   let saved;
-  try{saved=await quizRepo.saveSessionResult({
-    sessionId,userId,quizId,score,passed,
-    answers: review.map(({ questionId, questionType, selectedIndex, answerText, mistakes, isCorrect }) =>
-      questionType === "camera-spell"
-        ? { questionId, questionType, answerText, mistakes, isCorrect }
-        : { questionId, questionType, selectedIndex, isCorrect },
-    ),
-  });}catch(error){if(error.code==="QUIZ_SESSION_INVALID")throw ApiError.conflict("Sesi quiz sudah dikirim atau kedaluwarsa.");throw error;}
+  try {
+    saved = await quizRepo.saveSessionResult({
+      sessionId,
+      userId,
+      quizId,
+      score,
+      passed,
+      answers: review.map(
+        ({ questionId, questionType, selectedIndex, answerText, mistakes, isCorrect }) =>
+          questionType === "camera-spell"
+            ? { questionId, questionType, answerText, mistakes, isCorrect }
+            : { questionId, questionType, selectedIndex, isCorrect },
+      ),
+    });
+  } catch (error) {
+    if (error.code === "QUIZ_SESSION_INVALID")
+      throw ApiError.conflict("Sesi quiz sudah dikirim atau kedaluwarsa.");
+    throw error;
+  }
 
   return {
     id: saved.id,

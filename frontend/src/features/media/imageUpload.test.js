@@ -1,9 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
-  IMAGE_UPLOAD_MAX_BYTES,
-  validateImageFile,
-} from "./imageUpload.js";
+import { IMAGE_UPLOAD_MAX_BYTES, validateImageFile } from "./imageUpload.js";
 
 test("menerima JPEG, PNG, dan WebP yang tidak kosong", () => {
   for (const type of ["image/jpeg", "image/png", "image/webp"]) {

@@ -21,11 +21,17 @@ export async function activeSubscription(userId, client = { query }) {
     [userId],
   );
   const row = rows[0];
-  return row ? {
-    id: String(row.id), plan: row.plan_name, status: row.status,
-    startDate: iso(row.start_date), endDate: iso(row.end_date),
-    price: Number(row.price), durationDays: Number(row.duration_days),
-  } : null;
+  return row
+    ? {
+        id: String(row.id),
+        plan: row.plan_name,
+        status: row.status,
+        startDate: iso(row.start_date),
+        endDate: iso(row.end_date),
+        price: Number(row.price),
+        durationDays: Number(row.duration_days),
+      }
+    : null;
 }
 
 export async function subscriptionMe(userId) {
@@ -40,7 +46,8 @@ export async function subscriptionMe(userId) {
     durationDays: Number(row.duration_days),
   }));
   return {
-    isPremium: Boolean(active), subscription: active,
+    isPremium: Boolean(active),
+    subscription: active,
     plans,
     extensionPolicy: buildExtensionPolicy(active, plans),
   };
@@ -48,10 +55,7 @@ export async function subscriptionMe(userId) {
 
 export async function createPendingPayment(userId, planId, orderId, provider) {
   return withTransaction(async (client) => {
-    const owner = await client.query(
-      "SELECT id FROM users WHERE id=$1 FOR UPDATE",
-      [userId],
-    );
+    const owner = await client.query("SELECT id FROM users WHERE id=$1 FOR UPDATE", [userId]);
     if (!owner.rowCount) return null;
 
     const plan = await client.query(
@@ -107,12 +111,20 @@ export async function createPendingPayment(userId, planId, orderId, provider) {
        VALUES($1,$2,$3,$4,$5) RETURNING id`,
       [userId, subscription.rows[0].id, orderId, plan.rows[0].price, provider],
     );
-    return { id: String(payment.rows[0].id), amount: Number(plan.rows[0].price), plan: plan.rows[0] };
+    return {
+      id: String(payment.rows[0].id),
+      amount: Number(plan.rows[0].price),
+      plan: plan.rows[0],
+    };
   });
 }
 
 export const saveSnap = (orderId, token, redirectUrl) =>
-  query("UPDATE payments SET snap_token=$2,redirect_url=$3 WHERE order_id=$1", [orderId, token, redirectUrl]);
+  query("UPDATE payments SET snap_token=$2,redirect_url=$3 WHERE order_id=$1", [
+    orderId,
+    token,
+    redirectUrl,
+  ]);
 
 export async function paymentHistory(userId) {
   const { rows } = await query(
@@ -121,9 +133,18 @@ export async function paymentHistory(userId) {
       WHERE pay.user_id=$1 ORDER BY pay.created_at DESC`,
     [userId],
   );
-  return rows.map((row) => ({ id:String(row.id), orderId:row.order_id, plan:row.plan_name,
-    amount:Number(row.amount), paymentMethod:row.payment_method, status:row.transaction_status,
-    provider:row.provider, paidAt:iso(row.paid_at), createdAt:iso(row.created_at), redirectUrl:row.redirect_url }));
+  return rows.map((row) => ({
+    id: String(row.id),
+    orderId: row.order_id,
+    plan: row.plan_name,
+    amount: Number(row.amount),
+    paymentMethod: row.payment_method,
+    status: row.transaction_status,
+    provider: row.provider,
+    paidAt: iso(row.paid_at),
+    createdAt: iso(row.created_at),
+    redirectUrl: row.redirect_url,
+  }));
 }
 
 export async function findUserPayment(userId, orderId) {
@@ -133,10 +154,21 @@ export async function findUserPayment(userId, orderId) {
       WHERE pay.user_id=$1 AND pay.order_id=$2 LIMIT 1`,
     [userId, orderId],
   );
-  const row=rows[0];
-  return row ? { id:String(row.id),orderId:row.order_id,plan:row.plan_name,amount:Number(row.amount),
-    paymentMethod:row.payment_method,status:row.transaction_status,paidAt:iso(row.paid_at),
-    provider:row.provider,createdAt:iso(row.created_at),redirectUrl:row.redirect_url } : null;
+  const row = rows[0];
+  return row
+    ? {
+        id: String(row.id),
+        orderId: row.order_id,
+        plan: row.plan_name,
+        amount: Number(row.amount),
+        paymentMethod: row.payment_method,
+        status: row.transaction_status,
+        paidAt: iso(row.paid_at),
+        provider: row.provider,
+        createdAt: iso(row.created_at),
+        redirectUrl: row.redirect_url,
+      }
+    : null;
 }
 
 export async function markCheckoutFailed(orderId, reason) {
@@ -162,10 +194,11 @@ export async function processNotification(notification) {
     const found = await client.query(
       `SELECT pay.*,s.plan_id,p.duration_days FROM payments pay
        JOIN subscriptions s ON s.id=pay.subscription_id JOIN subscription_plans p ON p.id=s.plan_id
-       WHERE pay.order_id=$1 FOR UPDATE OF pay`, [notification.order_id],
+       WHERE pay.order_id=$1 FOR UPDATE OF pay`,
+      [notification.order_id],
     );
     if (!found.rowCount) return null;
-    const payment=found.rows[0];
+    const payment = found.rows[0];
     if (payment.provider === "mock" && payment.transaction_status !== "pending") {
       return {
         duplicate: true,
@@ -173,18 +206,38 @@ export async function processNotification(notification) {
         status: payment.transaction_status,
       };
     }
-    if (Math.round(Number(notification.gross_amount)) !== Math.round(Number(payment.amount))) return { amountMismatch:true };
-    const paid=notification.transaction_status==="settlement" || (notification.transaction_status==="capture" && notification.fraud_status==="accept");
-    const mapped=paid?"paid":({pending:"pending",expire:"expired",cancel:"cancelled",deny:"failed",failure:"failed",refund:"refunded"}[notification.transaction_status]??"failed");
-    if (payment.processed_at && payment.transaction_status==="paid") return {duplicate:true,activated:true,status:"paid"};
+    if (Math.round(Number(notification.gross_amount)) !== Math.round(Number(payment.amount)))
+      return { amountMismatch: true };
+    const paid =
+      notification.transaction_status === "settlement" ||
+      (notification.transaction_status === "capture" && notification.fraud_status === "accept");
+    const mapped = paid
+      ? "paid"
+      : ({
+          pending: "pending",
+          expire: "expired",
+          cancel: "cancelled",
+          deny: "failed",
+          failure: "failed",
+          refund: "refunded",
+        }[notification.transaction_status] ?? "failed");
+    if (payment.processed_at && payment.transaction_status === "paid")
+      return { duplicate: true, activated: true, status: "paid" };
     await client.query(
       `UPDATE payments SET transaction_status=$2,payment_method=$3,transaction_id=$4,
        paid_at=CASE WHEN $5 THEN COALESCE(paid_at,NOW()) ELSE paid_at END,processed_at=NOW(),raw_notification=$6 WHERE id=$1`,
-      [payment.id,mapped,notification.payment_type,notification.transaction_id,paid,notification],
+      [
+        payment.id,
+        mapped,
+        notification.payment_type,
+        notification.transaction_id,
+        paid,
+        notification,
+      ],
     );
     if (paid) {
       await client.query("SELECT id FROM users WHERE id=$1 FOR UPDATE", [payment.user_id]);
-      const current=await activeSubscription(payment.user_id,client);
+      const current = await activeSubscription(payment.user_id, client);
       const nowMs = Date.now();
       const startMs = Math.max(nowMs, current?.endDate ? Date.parse(current.endDate) : nowMs);
       const projectedEndMs = startMs + Number(payment.duration_days) * MILLISECONDS_PER_DAY;
@@ -197,10 +250,9 @@ export async function processNotification(notification) {
             WHERE id=$1`,
           [payment.id, { ...notification, reason: "premium_extension_limit" }],
         );
-        await client.query(
-          "UPDATE subscriptions SET status='cancelled' WHERE id=$1",
-          [payment.subscription_id],
-        );
+        await client.query("UPDATE subscriptions SET status='cancelled' WHERE id=$1", [
+          payment.subscription_id,
+        ]);
         return {
           duplicate: false,
           activated: false,
@@ -209,25 +261,50 @@ export async function processNotification(notification) {
           maxAdvanceDays: PREMIUM_MAX_ADVANCE_DAYS,
         };
       }
-      const start=new Date(startMs).toISOString();
+      const start = new Date(startMs).toISOString();
       await client.query(
         `UPDATE subscriptions SET status='active',start_date=$2::timestamptz,
          end_date=$2::timestamptz+($3||' days')::interval WHERE id=$1`,
-        [payment.subscription_id,start,payment.duration_days],
+        [payment.subscription_id, start, payment.duration_days],
       );
-    } else if (["expired","cancelled","failed"].includes(mapped)) {
-      await client.query("UPDATE subscriptions SET status=$2 WHERE id=$1",[payment.subscription_id,mapped==="expired"?"expired":"cancelled"]);
+    } else if (["expired", "cancelled", "failed"].includes(mapped)) {
+      await client.query("UPDATE subscriptions SET status=$2 WHERE id=$1", [
+        payment.subscription_id,
+        mapped === "expired" ? "expired" : "cancelled",
+      ]);
     }
-    return {duplicate:false,activated:paid,status:mapped};
+    return { duplicate: false, activated: paid, status: mapped };
   });
 }
 
 export async function adminSubscriptions() {
-  const {rows}=await query(`SELECT s.*,u.name user_name,u.email,p.name plan_name FROM subscriptions s JOIN users u ON u.id=s.user_id JOIN subscription_plans p ON p.id=s.plan_id ORDER BY s.created_at DESC`);
-  return rows.map(r=>({id:String(r.id),user:{name:r.user_name,email:r.email},plan:r.plan_name,startDate:iso(r.start_date),endDate:iso(r.end_date),status:r.status}));
+  const { rows } = await query(
+    `SELECT s.*,u.name user_name,u.email,p.name plan_name FROM subscriptions s JOIN users u ON u.id=s.user_id JOIN subscription_plans p ON p.id=s.plan_id ORDER BY s.created_at DESC`,
+  );
+  return rows.map((r) => ({
+    id: String(r.id),
+    user: { name: r.user_name, email: r.email },
+    plan: r.plan_name,
+    startDate: iso(r.start_date),
+    endDate: iso(r.end_date),
+    status: r.status,
+  }));
 }
 
 export async function adminPayments() {
-  const {rows}=await query(`SELECT pay.*,u.name user_name,u.email,p.name plan_name FROM payments pay JOIN users u ON u.id=pay.user_id JOIN subscriptions s ON s.id=pay.subscription_id JOIN subscription_plans p ON p.id=s.plan_id ORDER BY pay.created_at DESC`);
-  return rows.map(r=>({id:String(r.id),orderId:r.order_id,user:{name:r.user_name,email:r.email},plan:r.plan_name,amount:Number(r.amount),provider:r.provider,paymentMethod:r.payment_method,status:r.transaction_status,createdAt:iso(r.created_at),paidAt:iso(r.paid_at)}));
+  const { rows } = await query(
+    `SELECT pay.*,u.name user_name,u.email,p.name plan_name FROM payments pay JOIN users u ON u.id=pay.user_id JOIN subscriptions s ON s.id=pay.subscription_id JOIN subscription_plans p ON p.id=s.plan_id ORDER BY pay.created_at DESC`,
+  );
+  return rows.map((r) => ({
+    id: String(r.id),
+    orderId: r.order_id,
+    user: { name: r.user_name, email: r.email },
+    plan: r.plan_name,
+    amount: Number(r.amount),
+    provider: r.provider,
+    paymentMethod: r.payment_method,
+    status: r.transaction_status,
+    createdAt: iso(r.created_at),
+    paidAt: iso(r.paid_at),
+  }));
 }

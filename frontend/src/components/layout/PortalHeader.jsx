@@ -1,11 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  BellIcon,
-  ChevronDownIcon,
-  SettingsIcon,
-  UserIcon,
-} from "../ui/Icons";
+import { BellIcon, ChevronDownIcon, SettingsIcon, UserIcon } from "../ui/Icons";
 import { SignLearnAvatar, resolveAvatarId } from "../common/SignLearnAvatar";
 import { useNotifications, timeAgo } from "../../features/notifications/useNotifications";
 
@@ -50,20 +45,22 @@ export default function PortalHeader({
 
   return (
     <header
-      className={`h-20 ${
-        !sidebarOpen ? "portal-header-sidebar-closed" : ""
-      } ${
-        variant === "admin"
-          ? "admin-header"
-          : "user-header"
+      className={`h-20 ${!sidebarOpen ? "portal-header-sidebar-closed" : ""} ${
+        variant === "admin" ? "admin-header" : "user-header"
       } flex items-center justify-between px-5 sm:px-6 xl:px-8 flex-shrink-0`}
     >
       <div className="flex items-center gap-3">
         <div>
-          <h1 className={`text-base font-extrabold ${variant === "admin" ? "admin-header-title" : "text-[var(--text)]"}`}>
+          <h1
+            className={`text-base font-extrabold ${variant === "admin" ? "admin-header-title" : "text-[var(--text)]"}`}
+          >
             {title}
           </h1>
-          <p className={`text-xs ${variant === "admin" ? "text-[var(--adm-text-subtle)]" : "text-[var(--text-subtle)]"}`}>{subtitle}</p>
+          <p
+            className={`text-xs ${variant === "admin" ? "text-[var(--adm-text-subtle)]" : "text-[var(--text-subtle)]"}`}
+          >
+            {subtitle}
+          </p>
         </div>
       </div>
 
@@ -92,11 +89,16 @@ export default function PortalHeader({
               className="admin-profile-pill"
               aria-label="Menu profil admin"
             >
-              <span className="admin-header-avatar" aria-hidden="true">A</span>
+              <span className="admin-header-avatar" aria-hidden="true">
+                A
+              </span>
               <span className="admin-profile-name text-sm font-extrabold hidden sm:block">
                 {firstName}
               </span>
-              <ChevronDownIcon size={14} className={`text-[var(--adm-text-subtle)] transition-transform duration-200 ${profileOpen ? "rotate-180" : ""}`} />
+              <ChevronDownIcon
+                size={14}
+                className={`text-[var(--adm-text-subtle)] transition-transform duration-200 ${profileOpen ? "rotate-180" : ""}`}
+              />
             </button>
 
             {profileOpen && (
@@ -145,7 +147,9 @@ export default function PortalHeader({
             </button>
             {notifOpen && (
               <div className="user-header-dropdown absolute right-0 top-12 z-50 w-80 overflow-hidden rounded-2xl animate-scale-in">
-                <div className="border-b border-[var(--border)] px-4 py-3"><p className="text-sm font-semibold text-[var(--text)]">Notifikasi</p></div>
+                <div className="border-b border-[var(--border)] px-4 py-3">
+                  <p className="text-sm font-semibold text-[var(--text)]">Notifikasi</p>
+                </div>
                 {notifications.items.length === 0 ? (
                   <p className="px-4 py-6 text-center text-sm text-[var(--text-muted)]">
                     Belum ada aktivitas. Mulai sebuah kursus untuk melihat kabarnya di sini.
@@ -162,11 +166,15 @@ export default function PortalHeader({
                       className={`w-full border-b border-[var(--border-light)] px-4 py-3 text-left last:border-0 transition-colors hover:bg-[var(--surface-3)] ${item.unread ? "bg-[var(--surface-2)]" : ""}`}
                     >
                       <div className="flex items-start gap-2">
-                        {item.unread && <div className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-[#4F8EF7]" />}
+                        {item.unread && (
+                          <div className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-[#4F8EF7]" />
+                        )}
                         <div className={item.unread ? "" : "ml-4"}>
                           <p className="text-sm font-medium text-[var(--text)]">{item.title}</p>
                           <p className="mt-0.5 text-xs text-[var(--text-muted)]">{item.body}</p>
-                          <p className="mt-1 text-xs text-[var(--text-subtle)]">{timeAgo(item.at)}</p>
+                          <p className="mt-1 text-xs text-[var(--text-subtle)]">
+                            {timeAgo(item.at)}
+                          </p>
                         </div>
                       </div>
                     </button>
@@ -188,7 +196,11 @@ export default function PortalHeader({
               <span className="text-sm font-medium text-[var(--text)] hidden sm:block">
                 {firstName}
               </span>
-              {isPremium && <span className="user-header-premium-star" aria-label="Premium aktif">⭐</span>}
+              {isPremium && (
+                <span className="user-header-premium-star" aria-label="Premium aktif">
+                  ⭐
+                </span>
+              )}
               <ChevronDownIcon
                 size={14}
                 className={`text-[var(--text-subtle)] transition-transform duration-200 ${profileOpen ? "rotate-180" : ""}`}
@@ -197,16 +209,32 @@ export default function PortalHeader({
             {profileOpen && (
               <div className="user-header-dropdown absolute right-0 top-12 z-50 w-56 overflow-hidden rounded-2xl animate-scale-in">
                 <div className="px-4 py-3 border-b border-[var(--border)]">
-                  <p className="text-sm font-bold text-[var(--text)]">{currentUser?.name || "User"}</p>
+                  <p className="text-sm font-bold text-[var(--text)]">
+                    {currentUser?.name || "User"}
+                  </p>
                   <p className="text-xs text-[var(--text-muted)] mt-0.5">{userEmail}</p>
-                  <span className={`user-header-plan-badge ${isPremium ? "is-premium" : "is-free"}`}>
+                  <span
+                    className={`user-header-plan-badge ${isPremium ? "is-premium" : "is-free"}`}
+                  >
                     {isPremium ? "⭐ Premium" : "Paket Gratis"}
                   </span>
                 </div>
-                <button onClick={() => { navigate("/profile"); setProfileOpen(false); }} className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors">
+                <button
+                  onClick={() => {
+                    navigate("/profile");
+                    setProfileOpen(false);
+                  }}
+                  className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors"
+                >
                   <UserIcon size={15} /> Profil Saya
                 </button>
-                <button onClick={() => { navigate("/settings"); setProfileOpen(false); }} className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors">
+                <button
+                  onClick={() => {
+                    navigate("/settings");
+                    setProfileOpen(false);
+                  }}
+                  className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors"
+                >
                   <SettingsIcon size={15} /> Pengaturan
                 </button>
               </div>

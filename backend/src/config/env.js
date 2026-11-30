@@ -19,9 +19,7 @@ const port = (value, fallback) => {
 };
 
 const bool = (value, fallback = false) =>
-  typeof value === "string"
-    ? ["true", "1", "yes", "on"].includes(value.toLowerCase())
-    : fallback;
+  typeof value === "string" ? ["true", "1", "yes", "on"].includes(value.toLowerCase()) : fallback;
 
 const list = (value) =>
   (value || "")
@@ -37,14 +35,10 @@ const DEV_SECRET_FALLBACK = "dev-only-insecure-secret-do-not-use-in-production";
 function readSecret(key, envValue) {
   if (envValue) {
     if (envValue.length < 32) {
-      errors.push(
-        `${key} terlalu pendek (${envValue.length} karakter, minimal 32).`,
-      );
+      errors.push(`${key} terlalu pendek (${envValue.length} karakter, minimal 32).`);
     }
     if (envValue === DEV_SECRET_FALLBACK) {
-      errors.push(
-        `${key} masih memakai nilai contoh. Ganti dengan secret acak.`,
-      );
+      errors.push(`${key} masih memakai nilai contoh. Ganti dengan secret acak.`);
     }
     return envValue;
   }
@@ -66,16 +60,12 @@ const accessSecret = readSecret(
 );
 
 if (!process.env.DATABASE_URL) {
-  errors.push(
-    "DATABASE_URL wajib diisi — backend tidak dapat berjalan tanpa database PostgreSQL.",
-  );
+  errors.push("DATABASE_URL wajib diisi — backend tidak dapat berjalan tanpa database PostgreSQL.");
 }
 
 const corsOrigins = list(process.env.CORS_ORIGINS);
 if (isProduction && corsOrigins.length === 0) {
-  errors.push(
-    "CORS_ORIGINS wajib diisi di produksi — cookie kredensial menolak origin wildcard.",
-  );
+  errors.push("CORS_ORIGINS wajib diisi di produksi — cookie kredensial menolak origin wildcard.");
 }
 
 const cloudinaryCredentials = [
@@ -108,7 +98,9 @@ if (!Number.isInteger(imageMaxBytes) || imageMaxBytes < 1024) {
 
 const paymentProvider = (
   process.env.PAYMENT_PROVIDER || (process.env.MIDTRANS_SERVER_KEY ? "midtrans" : "mock")
-).trim().toLowerCase();
+)
+  .trim()
+  .toLowerCase();
 if (!["mock", "midtrans"].includes(paymentProvider)) {
   errors.push("PAYMENT_PROVIDER harus bernilai mock atau midtrans.");
 }

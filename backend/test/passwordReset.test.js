@@ -16,14 +16,23 @@ test("generates codes that are always six digits, zero padding included", () => 
     assert.match(code, /^[0-9]{6}$/, `kode tidak sah: ${code}`);
     assert.equal(code.length, RESET_CODE_LENGTH);
   }
-  assert.ok(codes.some((code) => code.startsWith("0")), "nol di depan harus dipertahankan");
+  assert.ok(
+    codes.some((code) => code.startsWith("0")),
+    "nol di depan harus dipertahankan",
+  );
 });
 
 test("spreads codes across the whole range", () => {
   const codes = Array.from({ length: 5000 }, generateResetCode);
   assert.ok(new Set(codes).size > 4500, "kode terlalu banyak yang berulang");
-  assert.ok(codes.some((c) => Number(c) < 100_000), "tidak ada kode di paruh bawah");
-  assert.ok(codes.some((c) => Number(c) > 900_000), "tidak ada kode di paruh atas");
+  assert.ok(
+    codes.some((c) => Number(c) < 100_000),
+    "tidak ada kode di paruh bawah",
+  );
+  assert.ok(
+    codes.some((c) => Number(c) > 900_000),
+    "tidak ada kode di paruh atas",
+  );
 });
 
 test("binds the code hash to its owner", () => {

@@ -14,8 +14,11 @@ function text(value, field, label, { required = false, min = 0, max = 5000 } = {
 const IMAGE_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg", ".avif"];
 const VIDEO_EXTENSIONS = [".mp4", ".webm", ".ogv", ".mov", ".m4v"];
 const YOUTUBE_HOSTS = [
-  "youtu.be", "youtube.com", "m.youtube.com",
-  "music.youtube.com", "youtube-nocookie.com",
+  "youtu.be",
+  "youtube.com",
+  "m.youtube.com",
+  "music.youtube.com",
+  "youtube-nocookie.com",
 ];
 const YOUTUBE_VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 const YOUTUBE_PATH_PREFIXES = ["/embed/", "/shorts/", "/live/", "/v/"];
@@ -78,12 +81,19 @@ function videoUrl(value, field, label) {
   if (!url) return [err(field, `${label} harus berupa URL http/https yang valid.`)];
   if (YOUTUBE_HOSTS.includes(hostOf(url))) {
     if (!youtubeVideoId(url)) {
-      return [err(field, `${label} harus menunjuk satu video YouTube yang valid, bukan kanal atau playlist.`)];
+      return [
+        err(
+          field,
+          `${label} harus menunjuk satu video YouTube yang valid, bukan kanal atau playlist.`,
+        ),
+      ];
     }
     return tooLong(value, field, label);
   }
   if (hasExtension(url, VIDEO_EXTENSIONS)) return tooLong(value, field, label);
-  return [err(field, `${label} harus berkas video (${VIDEO_EXTENSIONS.join(", ")}) atau tautan YouTube.`)];
+  return [
+    err(field, `${label} harus berkas video (${VIDEO_EXTENSIONS.join(", ")}) atau tautan YouTube.`),
+  ];
 }
 
 function aliases(value) {
@@ -98,22 +108,37 @@ function aliases(value) {
 function fields(body, required) {
   const errors = [
     ...text(body.word, "word", "Kata", { required, min: 1, max: 120 }),
-    ...text(body.translation, "translation", "Representasi BISINDO", { required, min: 1, max: 240 }),
+    ...text(body.translation, "translation", "Representasi BISINDO", {
+      required,
+      min: 1,
+      max: 240,
+    }),
     ...text(body.description, "description", "Deskripsi", { max: 2000 }),
     ...text(body.category, "category", "Kategori", { max: 100 }),
     ...imageUrl(body.signImage, "signImage", "Gambar gerakan"),
     ...videoUrl(body.signVideo, "signVideo", "Video gerakan"),
     ...aliases(body.aliases),
   ];
-  if (body.status !== undefined && !STATUSES.includes(body.status)) errors.push(err("status", "Status harus active atau inactive."));
+  if (body.status !== undefined && !STATUSES.includes(body.status))
+    errors.push(err("status", "Status harus active atau inactive."));
   return errors;
 }
 
 export const validateCreateTranslation = (body = {}) => fields(body, true);
 export function validateUpdateTranslation(body = {}) {
   const errors = fields(body, false);
-  const allowed = ["word", "translation", "description", "category", "status", "signImage", "signVideo", "aliases"];
-  if (!allowed.some((key) => body[key] !== undefined)) errors.push(err("body", "Tidak ada field yang dapat diperbarui."));
+  const allowed = [
+    "word",
+    "translation",
+    "description",
+    "category",
+    "status",
+    "signImage",
+    "signVideo",
+    "aliases",
+  ];
+  if (!allowed.some((key) => body[key] !== undefined))
+    errors.push(err("body", "Tidak ada field yang dapat diperbarui."));
   return errors;
 }
 
@@ -122,7 +147,8 @@ export function validateTranslationQuery(_body, _params, query = {}) {
   if (query.q !== undefined && String(query.q).trim().length > 120) {
     errors.push(err("q", "Pencarian maksimal 120 karakter."));
   }
-  if (query.status !== undefined && !STATUSES.includes(query.status)) errors.push(err("status", "Filter status tidak valid."));
+  if (query.status !== undefined && !STATUSES.includes(query.status))
+    errors.push(err("status", "Filter status tidak valid."));
   return errors;
 }
 

@@ -85,9 +85,7 @@ export function errorHandler(err, req, res, _next) {
   }
 
   const safeMessage =
-    status >= 500 && !(err instanceof ApiError)
-      ? "Terjadi kesalahan pada server."
-      : message;
+    status >= 500 && !(err instanceof ApiError) ? "Terjadi kesalahan pada server." : message;
 
   const body = { success: false, status, code, message: safeMessage };
   if (errors?.length) body.errors = errors;

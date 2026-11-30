@@ -118,10 +118,7 @@ export async function findByIdWithSecret(id) {
 
 export async function emailExists(email, client) {
   const run = client ? client.query.bind(client) : query;
-  const { rows } = await run(
-    `SELECT 1 FROM users WHERE LOWER(email) = LOWER($1) LIMIT 1`,
-    [email],
-  );
+  const { rows } = await run(`SELECT 1 FROM users WHERE LOWER(email) = LOWER($1) LIMIT 1`, [email]);
   return rows.length > 0;
 }
 
@@ -212,10 +209,9 @@ export async function updateProfile(userId, fields) {
 }
 
 export async function findAvatarMedia(userId) {
-  const { rows } = await query(
-    "SELECT avatar, avatar_public_id FROM users WHERE id = $1 LIMIT 1",
-    [userId],
-  );
+  const { rows } = await query("SELECT avatar, avatar_public_id FROM users WHERE id = $1 LIMIT 1", [
+    userId,
+  ]);
   if (!rows[0]) return null;
   return { url: rows[0].avatar ?? null, publicId: rows[0].avatar_public_id ?? null };
 }
@@ -243,7 +239,9 @@ function buildFilters({ q, role, status }, startIndex = 1) {
   let i = startIndex;
 
   if (q && String(q).trim().length >= 2) {
-    const escaped = String(q).trim().replace(/[\\%_]/g, (ch) => `\\${ch}`);
+    const escaped = String(q)
+      .trim()
+      .replace(/[\\%_]/g, (ch) => `\\${ch}`);
     values.push(`%${escaped}%`);
     clauses.push(`(u.name ILIKE $${i} ESCAPE '\\' OR u.email ILIKE $${i} ESCAPE '\\')`);
     i++;
@@ -324,7 +322,13 @@ export async function statsFor(userId) {
 }
 
 export async function adminUpdate(userId, fields) {
-  const allowed = { name: "name", phone: "phone", avatar: "avatar", profile: "profile", status: "status" };
+  const allowed = {
+    name: "name",
+    phone: "phone",
+    avatar: "avatar",
+    profile: "profile",
+    status: "status",
+  };
   const sets = [];
   const values = [userId];
 

@@ -30,9 +30,12 @@ export default function AccessibilityMenu({ open, onClose }) {
     restoreFocusRef.current = document.activeElement;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const focusable = () => [...(panelRef.current?.querySelectorAll(
-      "button, input, select, [href], [tabindex]:not([tabindex='-1'])",
-    ) ?? [])].filter((element) => !element.disabled);
+    const focusable = () =>
+      [
+        ...(panelRef.current?.querySelectorAll(
+          "button, input, select, [href], [tabindex]:not([tabindex='-1'])",
+        ) ?? []),
+      ].filter((element) => !element.disabled);
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -60,17 +63,20 @@ export default function AccessibilityMenu({ open, onClose }) {
       const previousTrigger = restoreFocusRef.current;
       if (previousTrigger?.getClientRects?.().length) previousTrigger.focus();
       else {
-        [...document.querySelectorAll('[aria-label="Buka pengaturan aksesibilitas"], .kids-menu-toggle')]
-          .find((element) => element.getClientRects().length)?.focus();
+        [
+          ...document.querySelectorAll(
+            '[aria-label="Buka pengaturan aksesibilitas"], .kids-menu-toggle',
+          ),
+        ]
+          .find((element) => element.getClientRects().length)
+          ?.focus();
       }
     };
   }, [onClose, open]);
 
   if (!open) return null;
 
-  const toggles = [
-    { label: "Kontras tinggi", checked: highContrast, onChange: setHighContrast },
-  ];
+  const toggles = [{ label: "Kontras tinggi", checked: highContrast, onChange: setHighContrast }];
 
   return createPortal(
     <div
@@ -115,7 +121,10 @@ export default function AccessibilityMenu({ open, onClose }) {
                   checked={textSize === option.value}
                   onChange={() => setTextSize(option.value)}
                 />
-                <span><strong>{option.label}</strong><small>{option.hint}</small></span>
+                <span>
+                  <strong>{option.label}</strong>
+                  <small>{option.hint}</small>
+                </span>
               </label>
             ))}
           </div>
@@ -124,8 +133,24 @@ export default function AccessibilityMenu({ open, onClose }) {
         <div className="kids-a11y-toggles">
           <fieldset className="kids-theme-options">
             <legend>Tampilan</legend>
-            <label><input type="radio" name="a11y-theme" checked={theme === "light"} onChange={() => setTheme("light")} /><span>☀️ Terang</span></label>
-            <label><input type="radio" name="a11y-theme" checked={theme === "dark"} onChange={() => setTheme("dark")} /><span>🌙 Gelap</span></label>
+            <label>
+              <input
+                type="radio"
+                name="a11y-theme"
+                checked={theme === "light"}
+                onChange={() => setTheme("light")}
+              />
+              <span>☀️ Terang</span>
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="a11y-theme"
+                checked={theme === "dark"}
+                onChange={() => setTheme("dark")}
+              />
+              <span>🌙 Gelap</span>
+            </label>
           </fieldset>
           {toggles.map((toggle) => (
             <label key={toggle.label} className="kids-toggle-row">
@@ -141,10 +166,20 @@ export default function AccessibilityMenu({ open, onClose }) {
         </div>
 
         <div className="kids-a11y-footer">
-          <button type="button" className="kids-reset-button" onClick={() => { resetAccessibility(); setResetMessage("Pengaturan default dipulihkan"); window.setTimeout(() => setResetMessage(""), 2500); }}>
+          <button
+            type="button"
+            className="kids-reset-button"
+            onClick={() => {
+              resetAccessibility();
+              setResetMessage("Pengaturan default dipulihkan");
+              window.setTimeout(() => setResetMessage(""), 2500);
+            }}
+          >
             Kembalikan ke default
           </button>
-          <span role="status" aria-live="polite">{resetMessage || "Tersimpan otomatis"}</span>
+          <span role="status" aria-live="polite">
+            {resetMessage || "Tersimpan otomatis"}
+          </span>
         </div>
       </section>
     </div>,

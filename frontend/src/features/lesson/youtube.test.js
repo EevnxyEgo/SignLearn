@@ -27,8 +27,16 @@ test("reads the id from every YouTube link shape an admin might paste", () => {
 
 test("keeps the whole seeded catalogue parseable", () => {
   const seeded = [
-    "Hx8IU6CfMIM", "xnxydJPDD1M", "lio9OmhZa5I", "4icuKB1w5Z0", "lor4YdtK8tU",
-    "MIIh0EVnbJI", "Cls9oklykKo", "5UN60jB4eKg", "mssWGGRUMiw", "Qhx0_ctwd_4",
+    "Hx8IU6CfMIM",
+    "xnxydJPDD1M",
+    "lio9OmhZa5I",
+    "4icuKB1w5Z0",
+    "lor4YdtK8tU",
+    "MIIh0EVnbJI",
+    "Cls9oklykKo",
+    "5UN60jB4eKg",
+    "mssWGGRUMiw",
+    "Qhx0_ctwd_4",
   ];
   for (const id of seeded) {
     assert.equal(parseYouTubeId(`https://www.youtube.com/watch?v=${id}`), id);

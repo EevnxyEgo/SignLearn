@@ -2,12 +2,7 @@ import { useCallback, useState } from "react";
 import { Button, Alert } from "../ui/ui";
 import { PlusIcon, EditIcon, TrashIcon } from "../ui/Icons";
 import { quizService } from "../../services";
-import {
-  useAdminResource,
-  useFlash,
-  runMutation,
-  fieldErrors,
-} from "../../hooks/useAdminResource";
+import { useAdminResource, useFlash, runMutation, fieldErrors } from "../../hooks/useAdminResource";
 
 const MIN_OPTIONS = 2;
 const MAX_OPTIONS = 6;
@@ -21,7 +16,10 @@ const EMPTY_DRAFT = {
 };
 
 const normalizeSpellTarget = (value) =>
-  String(value ?? "").trim().toUpperCase().replace(/\s+/g, " ");
+  String(value ?? "")
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, " ");
 
 function removeOption(options, correctIndex, removedIndex) {
   const next = options.filter((_, i) => i !== removedIndex);
@@ -90,10 +88,7 @@ export default function QuestionEditor({ courseId, quizId, quizTitle, onChanged 
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [warnCorrectMoved, setWarnCorrectMoved] = useState(false);
 
-  const load = useCallback(
-    () => quizService.getQuestions(courseId, quizId),
-    [courseId, quizId],
-  );
+  const load = useCallback(() => quizService.getQuestions(courseId, quizId), [courseId, quizId]);
   const { data, loading, error, reload } = useAdminResource(load, [courseId, quizId]);
   const questions = data ?? [];
 
@@ -137,9 +132,7 @@ export default function QuestionEditor({ courseId, quizId, quizTitle, onChanged 
   }
 
   function addOption() {
-    setDraft((d) =>
-      d.options.length >= MAX_OPTIONS ? d : { ...d, options: [...d.options, ""] },
-    );
+    setDraft((d) => (d.options.length >= MAX_OPTIONS ? d : { ...d, options: [...d.options, ""] }));
   }
 
   function handleRemoveOption(index) {
@@ -378,9 +371,7 @@ export default function QuestionEditor({ courseId, quizId, quizTitle, onChanged 
               placeholder="Huruf apakah yang ditunjukkan gambar ini?"
               className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm outline-none focus:border-[#4F8EF7] resize-none"
             />
-            {errors.question && (
-              <p className="text-xs text-[#E74C3C] mt-1">{errors.question}</p>
-            )}
+            {errors.question && <p className="text-xs text-[#E74C3C] mt-1">{errors.question}</p>}
           </div>
 
           {draft.questionType === "camera-spell" ? (
@@ -396,94 +387,89 @@ export default function QuestionEditor({ courseId, quizId, quizTitle, onChanged 
                 className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm uppercase tracking-widest outline-none focus:border-[#4F8EF7]"
               />
               <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-subtle)]">
-                Peserta memperagakan kata ini huruf demi huruf dengan abjad BISINDO.
-                Model pengenal hanya menguasai A-Z, jadi angka dan tanda baca tidak
-                dapat dipakai. Spasi dilewati otomatis, sehingga frasa seperti
-                &ldquo;SELAMAT PAGI&rdquo; tetap bisa dikerjakan.
+                Peserta memperagakan kata ini huruf demi huruf dengan abjad BISINDO. Model pengenal
+                hanya menguasai A-Z, jadi angka dan tanda baca tidak dapat dipakai. Spasi dilewati
+                otomatis, sehingga frasa seperti &ldquo;SELAMAT PAGI&rdquo; tetap bisa dikerjakan.
               </p>
               {errors.answerText && (
                 <p className="text-xs text-[#E74C3C] mt-1">{errors.answerText}</p>
               )}
             </div>
           ) : (
-          <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="text-sm font-medium text-[var(--text)]">
-                Pilihan jawaban
-              </label>
-              <span className="text-xs text-[var(--text-subtle)]">
-                Klik lingkaran untuk menandai kunci jawaban
-              </span>
-            </div>
-
-            <div className="space-y-2">
-              {draft.options.map((option, i) => (
-                <div key={i} className="flex items-center gap-2">
-                  <input
-                    type="radio"
-                    name="correct-option"
-                    checked={draft.correctIndex === i}
-                    onChange={() => {
-                      setDraft((d) => ({ ...d, correctIndex: i }));
-                      setWarnCorrectMoved(false);
-                    }}
-                    className="w-4 h-4 accent-[#2ECC71] flex-shrink-0"
-                    aria-label={`Tandai pilihan ${String.fromCharCode(65 + i)} sebagai jawaban benar`}
-                  />
-                  <span className="text-xs font-bold text-[var(--text-muted)] w-4">
-                    {String.fromCharCode(65 + i)}
-                  </span>
-                  <input
-                    value={option}
-                    onChange={(e) => setOption(i, e.target.value)}
-                    maxLength={200}
-                    placeholder={`Pilihan ${String.fromCharCode(65 + i)}`}
-                    className={`flex-1 rounded-xl border bg-[var(--surface)] px-3 py-2 text-sm outline-none focus:border-[#4F8EF7] ${
-                      draft.correctIndex === i
-                        ? "border-[#2ECC71]/50"
-                        : "border-[var(--border)]"
-                    }`}
-                  />
-                  <button
-                    onClick={() => handleRemoveOption(i)}
-                    disabled={draft.options.length <= MIN_OPTIONS}
-                    className="w-7 h-7 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--danger-light)] hover:text-[#E74C3C] disabled:opacity-30 disabled:cursor-not-allowed"
-                    title={
-                      draft.options.length <= MIN_OPTIONS
-                        ? `Minimal ${MIN_OPTIONS} pilihan`
-                        : "Hapus pilihan"
-                    }
-                  >
-                    ✕
-                  </button>
-                </div>
-              ))}
-            </div>
-
-            {warnCorrectMoved && (
-              <div className="mt-2">
-                <Alert
-                  type="warning"
-                  message="Kunci jawaban ikut terhapus, jadi penanda dipindahkan ke pilihan A. Periksa apakah itu memang jawaban yang benar."
-                  onClose={() => setWarnCorrectMoved(false)}
-                />
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-sm font-medium text-[var(--text)]">Pilihan jawaban</label>
+                <span className="text-xs text-[var(--text-subtle)]">
+                  Klik lingkaran untuk menandai kunci jawaban
+                </span>
               </div>
-            )}
 
-            {errors.options && <p className="text-xs text-[#E74C3C] mt-1">{errors.options}</p>}
-            {errors.correctIndex && (
-              <p className="text-xs text-[#E74C3C] mt-1">{errors.correctIndex}</p>
-            )}
+              <div className="space-y-2">
+                {draft.options.map((option, i) => (
+                  <div key={i} className="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="correct-option"
+                      checked={draft.correctIndex === i}
+                      onChange={() => {
+                        setDraft((d) => ({ ...d, correctIndex: i }));
+                        setWarnCorrectMoved(false);
+                      }}
+                      className="w-4 h-4 accent-[#2ECC71] flex-shrink-0"
+                      aria-label={`Tandai pilihan ${String.fromCharCode(65 + i)} sebagai jawaban benar`}
+                    />
+                    <span className="text-xs font-bold text-[var(--text-muted)] w-4">
+                      {String.fromCharCode(65 + i)}
+                    </span>
+                    <input
+                      value={option}
+                      onChange={(e) => setOption(i, e.target.value)}
+                      maxLength={200}
+                      placeholder={`Pilihan ${String.fromCharCode(65 + i)}`}
+                      className={`flex-1 rounded-xl border bg-[var(--surface)] px-3 py-2 text-sm outline-none focus:border-[#4F8EF7] ${
+                        draft.correctIndex === i ? "border-[#2ECC71]/50" : "border-[var(--border)]"
+                      }`}
+                    />
+                    <button
+                      onClick={() => handleRemoveOption(i)}
+                      disabled={draft.options.length <= MIN_OPTIONS}
+                      className="w-7 h-7 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:bg-[var(--danger-light)] hover:text-[#E74C3C] disabled:opacity-30 disabled:cursor-not-allowed"
+                      title={
+                        draft.options.length <= MIN_OPTIONS
+                          ? `Minimal ${MIN_OPTIONS} pilihan`
+                          : "Hapus pilihan"
+                      }
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+              </div>
 
-            {draft.options.length < MAX_OPTIONS && (
-              <button
-                onClick={addOption}
-                className="mt-2 text-xs font-semibold text-[var(--primary)] hover:underline"
-              >
-                + Tambah pilihan ({draft.options.length}/{MAX_OPTIONS})
-              </button>
-            )}
-          </div>
+              {warnCorrectMoved && (
+                <div className="mt-2">
+                  <Alert
+                    type="warning"
+                    message="Kunci jawaban ikut terhapus, jadi penanda dipindahkan ke pilihan A. Periksa apakah itu memang jawaban yang benar."
+                    onClose={() => setWarnCorrectMoved(false)}
+                  />
+                </div>
+              )}
+
+              {errors.options && <p className="text-xs text-[#E74C3C] mt-1">{errors.options}</p>}
+              {errors.correctIndex && (
+                <p className="text-xs text-[#E74C3C] mt-1">{errors.correctIndex}</p>
+              )}
+
+              {draft.options.length < MAX_OPTIONS && (
+                <button
+                  onClick={addOption}
+                  className="mt-2 text-xs font-semibold text-[var(--primary)] hover:underline"
+                >
+                  + Tambah pilihan ({draft.options.length}/{MAX_OPTIONS})
+                </button>
+              )}
+            </div>
           )}
 
           <div className="flex gap-3">

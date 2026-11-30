@@ -15,7 +15,9 @@ export async function createLesson(courseId, data) {
 
 export async function updateLesson(courseId, lessonId, data) {
   const payload = await request({
-    method: "put", url: `/courses/${courseId}/lessons/${lessonId}`, data,
+    method: "put",
+    url: `/courses/${courseId}/lessons/${lessonId}`,
+    data,
   });
   return payload.lesson;
 }
@@ -26,7 +28,9 @@ export async function deleteLesson(courseId, lessonId) {
 
 export async function reorderLessons(courseId, order) {
   const payload = await request({
-    method: "patch", url: `/courses/${courseId}/lessons/reorder`, data: { order },
+    method: "patch",
+    url: `/courses/${courseId}/lessons/reorder`,
+    data: { order },
   });
   return payload.items;
 }

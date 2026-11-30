@@ -56,9 +56,7 @@ export default function UserDashboard() {
   const resume = dashboard?.continueLearning ?? null;
 
   const currentCourse =
-    COURSES.find((course) => course.id === resume?.courseId) ??
-    COURSES[0] ??
-    null;
+    COURSES.find((course) => course.id === resume?.courseId) ?? COURSES[0] ?? null;
 
   const currentLesson = resume
     ? {
@@ -71,48 +69,42 @@ export default function UserDashboard() {
 
   const completedLessons = AVAILABLE_COURSES.reduce(
     (total, course) => total + (course.completedLessons ?? 0),
-    0
+    0,
   );
 
   const totalLessons = AVAILABLE_COURSES.reduce(
     (total, course) => total + (course.totalLessons ?? 0),
-    0
+    0,
   );
 
-  const overallPct = totalLessons
-    ? Math.round((completedLessons / totalLessons) * 100)
-    : 0;
+  const overallPct = totalLessons ? Math.round((completedLessons / totalLessons) * 100) : 0;
 
-  const encouragement = completedLessons < 4
-    ? {
-        title: "Yuk mulai petualangan!",
-        copy: "Setiap pelajaran adalah satu langkah kecil menuju makin jago.",
-      }
-    : completedLessons < 8
+  const encouragement =
+    completedLessons < 4
       ? {
-          title: "Wow, kamu hebat!",
-          copy: "Progress-mu sudah mulai terlihat. Pertahankan semangat belajarmu!",
+          title: "Yuk mulai petualangan!",
+          copy: "Setiap pelajaran adalah satu langkah kecil menuju makin jago.",
         }
-      : {
-          title: "Luar biasa, kamu makin jago!",
-          copy: "Kamu sudah melangkah jauh. Siap menaklukkan level berikutnya?",
-        };
+      : completedLessons < 8
+        ? {
+            title: "Wow, kamu hebat!",
+            copy: "Progress-mu sudah mulai terlihat. Pertahankan semangat belajarmu!",
+          }
+        : {
+            title: "Luar biasa, kamu makin jago!",
+            copy: "Kamu sudah melangkah jauh. Siap menaklukkan level berikutnya?",
+          };
 
   const activeCourses = COURSES.filter(
-    (course) =>
-      !course.isLocked &&
-      (course.completedLessons ?? 0) < (course.totalLessons ?? 0)
+    (course) => !course.isLocked && (course.completedLessons ?? 0) < (course.totalLessons ?? 0),
   ).length;
 
-  const firstName =
-    currentUser?.name?.split(" ")?.[0] ??
-    currentUser?.username ??
-    "Kamu";
+  const firstName = currentUser?.name?.split(" ")?.[0] ?? currentUser?.username ?? "Kamu";
 
   const avgScore = QUIZ_HISTORY.length
     ? Math.round(
         QUIZ_HISTORY.reduce((sum, quiz) => sum + (Number(quiz.score) || 0), 0) /
-          QUIZ_HISTORY.length
+          QUIZ_HISTORY.length,
       )
     : 0;
 
@@ -162,30 +154,21 @@ export default function UserDashboard() {
         <div className="dashboard-hero-content">
           <div className="dashboard-hero-mascot">
             <div className="mascot-character">
-              <SignLearnAvatar
-                id={currentUser?.avatar ?? currentUser?.profile?.avatar}
-                size="xl"
-              />
+              <SignLearnAvatar id={currentUser?.avatar ?? currentUser?.profile?.avatar} size="xl" />
             </div>
             <MascotBubble message={mascotGreeting} />
           </div>
 
           <div className="dashboard-hero-text">
-            <h1 className="dashboard-greeting">
-              Halo, {firstName}!
-            </h1>
-            <p className="dashboard-subtitle">
-              Siap belajar BISINDO hari ini?
-            </p>
+            <h1 className="dashboard-greeting">Halo, {firstName}!</h1>
+            <p className="dashboard-subtitle">Siap belajar BISINDO hari ini?</p>
 
             <div className="dashboard-hero-chips">
               <span className="user-chip">
                 {PROFILE_LABEL[currentUser?.profileType] || "Pelajar"}
               </span>
               {stats?.streakDays > 0 && (
-                <span className="user-chip user-chip-fire">
-                  🔥 {stats.streakDays} hari streak
-                </span>
+                <span className="user-chip user-chip-fire">🔥 {stats.streakDays} hari streak</span>
               )}
               {avgScore > 0 && (
                 <span className="user-chip user-chip-green">
@@ -225,29 +208,27 @@ export default function UserDashboard() {
               )}
               <div className="dashboard-continue-info">
                 <h3>{currentCourse?.title}</h3>
-                <p className="dashboard-continue-lesson">
-                  {currentLesson.title}
-                </p>
+                <p className="dashboard-continue-lesson">{currentLesson.title}</p>
                 <div className="dashboard-continue-progress">
                   <div className="dashboard-progress-bar">
                     <div
                       style={{
-                        width: `${currentCourse?.totalLessons
-                          ? ((currentCourse.completedLessons ?? 0) / currentCourse.totalLessons) * 100
-                          : 0}%`,
+                        width: `${
+                          currentCourse?.totalLessons
+                            ? ((currentCourse.completedLessons ?? 0) / currentCourse.totalLessons) *
+                              100
+                            : 0
+                        }%`,
                       }}
                     />
                   </div>
                   <span className="dashboard-progress-text">
-                    {currentCourse?.completedLessons ?? 0}/{currentCourse?.totalLessons ?? 0} pelajaran
+                    {currentCourse?.completedLessons ?? 0}/{currentCourse?.totalLessons ?? 0}{" "}
+                    pelajaran
                   </span>
                 </div>
               </div>
-              <button
-                type="button"
-                className="dashboard-continue-btn"
-                onClick={continueLearning}
-              >
+              <button type="button" className="dashboard-continue-btn" onClick={continueLearning}>
                 <PlayIcon size={16} />
                 Lanjutkan
                 <ArrowRightIcon size={14} className="dashboard-continue-arrow" />
@@ -287,7 +268,12 @@ export default function UserDashboard() {
           <div className="dashboard-stat-card animate-slide-up" style={{ animationDelay: "180ms" }}>
             <StatCard
               label="Streak Belajar"
-              value={<><AnimatedCounter value={stats?.streakDays ?? 0} /> <span className="text-base">hari</span></>}
+              value={
+                <>
+                  <AnimatedCounter value={stats?.streakDays ?? 0} />{" "}
+                  <span className="text-base">hari</span>
+                </>
+              }
               icon={<FireIcon size={20} />}
               color="var(--chart-red)"
             />
@@ -303,7 +289,10 @@ export default function UserDashboard() {
             <p className="dashboard-encouragement-kicker">{encouragement.title}</p>
             <p className="dashboard-encouragement-copy">
               {encouragement.copy} Kamu sudah menyelesaikan{" "}
-              <strong>{completedLessons} dari {totalLessons}</strong> pelajaran.
+              <strong>
+                {completedLessons} dari {totalLessons}
+              </strong>{" "}
+              pelajaran.
             </p>
           </div>
           <div className="dashboard-encouragement-progress">
@@ -321,7 +310,7 @@ export default function UserDashboard() {
               <span>
                 {overallPct >= 100
                   ? "Level maksimum"
-                  : `${Math.max(0, ((Math.floor(overallPct / 25) + 1) * 25) - overallPct)}% menuju level berikutnya`}
+                  : `${Math.max(0, (Math.floor(overallPct / 25) + 1) * 25 - overallPct)}% menuju level berikutnya`}
               </span>
             </div>
           </div>
@@ -340,10 +329,7 @@ export default function UserDashboard() {
             </span>
           </div>
 
-          <div
-            className="user-activity-chart"
-            aria-label="Grafik aktivitas belajar minggu ini"
-          >
+          <div className="user-activity-chart" aria-label="Grafik aktivitas belajar minggu ini">
             {weekActivity.map((item, index) => {
               const active = activeDay === index;
               return (
@@ -367,8 +353,8 @@ export default function UserDashboard() {
 
           <div className="user-activity-summary">
             <span>
-              <strong>{weekActivity[activeDay].day}</strong>{" "}
-              kamu mengakses <strong>{weekActivity[activeDay].count} kursus</strong>.
+              <strong>{weekActivity[activeDay].day}</strong> kamu mengakses{" "}
+              <strong>{weekActivity[activeDay].count} kursus</strong>.
             </span>
             <button type="button" onClick={() => navigate("/progress")}>
               Lihat progress
@@ -390,11 +376,7 @@ export default function UserDashboard() {
             </div>
 
             {[
-              [
-                "90 - 100",
-                QUIZ_HISTORY.filter((quiz) => quiz.score >= 90).length,
-                "green",
-              ],
+              ["90 - 100", QUIZ_HISTORY.filter((quiz) => quiz.score >= 90).length, "green"],
               [
                 "70 - 89",
                 QUIZ_HISTORY.filter((quiz) => quiz.score >= 70 && quiz.score < 90).length,
@@ -405,11 +387,7 @@ export default function UserDashboard() {
                 QUIZ_HISTORY.filter((quiz) => quiz.score >= 50 && quiz.score < 70).length,
                 "yellow",
               ],
-              [
-                "< 50",
-                QUIZ_HISTORY.filter((quiz) => quiz.score < 50).length,
-                "coral",
-              ],
+              ["< 50", QUIZ_HISTORY.filter((quiz) => quiz.score < 50).length, "coral"],
             ].map(([label, count, tone]) => (
               <div className="user-progress-row" key={label}>
                 <div>
@@ -458,9 +436,7 @@ export default function UserDashboard() {
             </div>
 
             <div className="user-course-summary">
-              {currentCourse.thumbnail && (
-                <img src={currentCourse.thumbnail} alt="" />
-              )}
+              {currentCourse.thumbnail && <img src={currentCourse.thumbnail} alt="" />}
               <div className="min-w-0 flex-1">
                 <div className="user-course-meta">
                   <span>Progress kursus</span>
@@ -473,7 +449,8 @@ export default function UserDashboard() {
                     style={{
                       width: `${
                         currentCourse.totalLessons
-                          ? ((currentCourse.completedLessons ?? 0) / currentCourse.totalLessons) * 100
+                          ? ((currentCourse.completedLessons ?? 0) / currentCourse.totalLessons) *
+                            100
                           : 0
                       }%`,
                     }}
@@ -602,11 +579,7 @@ export default function UserDashboard() {
             <h3>Semua Kursus</h3>
             <p>Pilih petualangan belajar yang ingin kamu lanjutkan.</p>
           </div>
-          <button
-            type="button"
-            className="user-text-button"
-            onClick={() => navigate("/courses")}
-          >
+          <button type="button" className="user-text-button" onClick={() => navigate("/courses")}>
             Lihat semua
             <ArrowRightIcon size={14} />
           </button>

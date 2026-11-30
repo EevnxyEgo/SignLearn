@@ -30,9 +30,12 @@ export function usePointerMotion({ maxShift = 0, maxRotate = 0 } = {}) {
     node.removeAttribute("data-pointer-active");
   }, []);
 
-  useEffect(() => () => {
-    if (frameRef.current) cancelAnimationFrame(frameRef.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (frameRef.current) cancelAnimationFrame(frameRef.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     const handleResize = () => {
@@ -56,8 +59,14 @@ export function usePointerMotion({ maxShift = 0, maxRotate = 0 } = {}) {
       if (!canAnimate()) return;
       const node = event.currentTarget;
       const rect = rectRef.current ?? node.getBoundingClientRect();
-      const normalizedX = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1));
-      const normalizedY = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1));
+      const normalizedX = Math.max(
+        -1,
+        Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1),
+      );
+      const normalizedY = Math.max(
+        -1,
+        Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1),
+      );
 
       if (frameRef.current) cancelAnimationFrame(frameRef.current);
       frameRef.current = requestAnimationFrame(() => {

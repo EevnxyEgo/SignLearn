@@ -25,9 +25,7 @@ export async function getProfile(userId) {
 
 export async function updateProfile(userId, payload) {
   const patch = { ...payload };
-  const previous = patch.avatar !== undefined
-    ? await userRepo.findAvatarMedia(userId)
-    : null;
+  const previous = patch.avatar !== undefined ? await userRepo.findAvatarMedia(userId) : null;
 
   if (previous && patch.avatar === previous.url) delete patch.avatar;
 
@@ -59,9 +57,7 @@ export async function getById(id) {
 
 export async function updateByAdmin(id, payload, actor) {
   const target = await requireUser(id);
-  const previousAvatar = payload.avatar !== undefined
-    ? await userRepo.findAvatarMedia(id)
-    : null;
+  const previousAvatar = payload.avatar !== undefined ? await userRepo.findAvatarMedia(id) : null;
   const isSelf = String(target.id) === String(actor.id);
 
   const changingRole = payload.role !== undefined && payload.role !== target.role;

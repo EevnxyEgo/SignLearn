@@ -2,12 +2,7 @@ import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "../../context/app";
 import { Button, FloatingShapes } from "../../components/ui/ui";
-import {
-  StarIcon,
-  ArrowRightIcon,
-  RefreshIcon,
-  BookIcon,
-} from "../../components/ui/Icons";
+import { StarIcon, ArrowRightIcon, RefreshIcon, BookIcon } from "../../components/ui/Icons";
 
 const PASS_METRICS = [
   { label: "Nilai Anda", value: "", color: "var(--chart-green)" },
@@ -44,14 +39,7 @@ function ScoreRing({ score, color }) {
   return (
     <div className="relative inline-flex items-center justify-center w-32 h-32 mb-3">
       <svg className="absolute" width="128" height="128" viewBox="0 0 128 128">
-        <circle
-          cx="64"
-          cy="64"
-          r="56"
-          fill="none"
-          stroke="#E2E8F0"
-          strokeWidth="8"
-        />
+        <circle cx="64" cy="64" r="56" fill="none" stroke="#E2E8F0" strokeWidth="8" />
         <circle
           cx="64"
           cy="64"
@@ -100,11 +88,7 @@ function MetricGrid({ items, score }) {
           style={{ animationDelay: `${i * 100}ms` }}
         >
           <p className="text-lg font-extrabold" style={{ color: s.color }}>
-            {s.label === "Nilai Anda"
-              ? score
-              : s.label === "Selisih"
-                ? 70 - score
-                : s.value}
+            {s.label === "Nilai Anda" ? score : s.label === "Selisih" ? 70 - score : s.value}
           </p>
           <p className="text-xs text-[var(--text-subtle)] mt-0.5">{s.label}</p>
         </div>
@@ -141,12 +125,8 @@ export default function QuizResult() {
               <div className="absolute inset-0 opacity-10 quiz-result-dots" />
               <div className="relative">
                 <div className="text-6xl mb-3 animate-bounce-in">🎉</div>
-                <h1 className="text-2xl font-extrabold mb-1">
-                  Selamat! Kamu Lulus!
-                </h1>
-                <p className="text-white/80 text-sm">
-                  Pelajaran berikutnya telah terbuka untukmu
-                </p>
+                <h1 className="text-2xl font-extrabold mb-1">Selamat! Kamu Lulus!</h1>
+                <p className="text-white/80 text-sm">Pelajaran berikutnya telah terbuka untukmu</p>
               </div>
             </div>
             <div className="p-8">
@@ -178,18 +158,10 @@ export default function QuizResult() {
               </div>
 
               <div className="space-y-3">
-                <Button
-                  fullWidth
-                  size="lg"
-                  onClick={() => navigate("/course-detail")}
-                >
+                <Button fullWidth size="lg" onClick={() => navigate("/course-detail")}>
                   Lanjut ke Pelajaran Berikutnya <ArrowRightIcon size={16} />
                 </Button>
-                <Button
-                  variant="ghost"
-                  fullWidth
-                  onClick={() => navigate("/dashboard")}
-                >
+                <Button variant="ghost" fullWidth onClick={() => navigate("/dashboard")}>
                   Kembali ke Dashboard
                 </Button>
               </div>
@@ -201,9 +173,7 @@ export default function QuizResult() {
               <div className="absolute inset-0 opacity-10 quiz-result-dots" />
               <div className="relative">
                 <div className="text-6xl mb-3">💪</div>
-                <h1 className="text-2xl font-extrabold mb-1">
-                  Semangat Terus!
-                </h1>
+                <h1 className="text-2xl font-extrabold mb-1">Semangat Terus!</h1>
                 <p className="text-white/80 text-sm">
                   Kamu bisa mencoba lagi setelah me-review pelajaran
                 </p>
@@ -227,9 +197,8 @@ export default function QuizResult() {
                     Pelajaran Berikutnya Masih Terkunci
                   </p>
                   <p className="text-xs text-[#9A7300] mt-0.5">
-                    Nilai minimum yang dibutuhkan adalah <strong>70</strong>.
-                    Pelajari kembali materi pelajaran ini dan coba kuis lagi.
-                    Kamu pasti bisa!
+                    Nilai minimum yang dibutuhkan adalah <strong>70</strong>. Pelajari kembali
+                    materi pelajaran ini dan coba kuis lagi. Kamu pasti bisa!
                   </p>
                 </div>
               </div>
@@ -246,22 +215,13 @@ export default function QuizResult() {
               </div>
 
               <div className="space-y-3">
-                <Button
-                  fullWidth
-                  size="lg"
-                  variant="secondary"
-                  onClick={() => navigate("/lesson")}
-                >
+                <Button fullWidth size="lg" variant="secondary" onClick={() => navigate("/lesson")}>
                   <BookIcon size={16} /> Review Pelajaran Kembali
                 </Button>
                 <Button fullWidth onClick={() => navigate("/quiz")}>
                   <RefreshIcon size={16} /> Coba Kuis Lagi
                 </Button>
-                <Button
-                  variant="ghost"
-                  fullWidth
-                  onClick={() => navigate("/dashboard")}
-                >
+                <Button variant="ghost" fullWidth onClick={() => navigate("/dashboard")}>
                   Kembali ke Dashboard
                 </Button>
               </div>

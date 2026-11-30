@@ -2,18 +2,41 @@ import { Card, AnimatedCounter } from "../../components/ui/ui";
 import { BookIcon } from "../../components/ui/Icons";
 
 const encouragements = [
-  { min: 0, max: 3, title: "Baru dimulai!", copy: "Setiap pelajaran adalah satu langkah kecil menuju makin jago." },
-  { min: 4, max: 7, title: "Meningkat Pesat!", copy: "Progress-mu sudah mulai terlihat. Pertahankan semangat belajarmu!" },
-  { min: 8, max: Infinity, title: "Luar biasa!", copy: "Kamu sudah melangkah jauh. Siap menaklukkan level berikutnya?" },
+  {
+    min: 0,
+    max: 3,
+    title: "Baru dimulai!",
+    copy: "Setiap pelajaran adalah satu langkah kecil menuju makin jago.",
+  },
+  {
+    min: 4,
+    max: 7,
+    title: "Meningkat Pesat!",
+    copy: "Progress-mu sudah mulai terlihat. Pertahankan semangat belajarmu!",
+  },
+  {
+    min: 8,
+    max: Infinity,
+    title: "Luar biasa!",
+    copy: "Kamu sudah melangkah jauh. Siap menaklukkan level berikutnya?",
+  },
 ];
 
 export default function ProgressHero({ completedLessons, totalLessons, overallPct }) {
-  const enc = encouragements.find((e) => completedLessons >= e.min && completedLessons <= e.max) ?? encouragements[2];
+  const enc =
+    encouragements.find((e) => completedLessons >= e.min && completedLessons <= e.max) ??
+    encouragements[2];
 
   return (
     <Card className="progress-hero-card relative overflow-hidden group">
-      <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-[#ffe8a6]/50 transition-transform duration-500 group-hover:scale-125" aria-hidden="true" />
-      <div className="absolute -bottom-12 left-6 h-28 w-28 rounded-full bg-[#dff3ff]/60 transition-transform duration-500 group-hover:scale-125" aria-hidden="true" />
+      <div
+        className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-[#ffe8a6]/50 transition-transform duration-500 group-hover:scale-125"
+        aria-hidden="true"
+      />
+      <div
+        className="absolute -bottom-12 left-6 h-28 w-28 rounded-full bg-[#dff3ff]/60 transition-transform duration-500 group-hover:scale-125"
+        aria-hidden="true"
+      />
 
       <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0 flex-1 transition-transform duration-300 group-hover:-translate-y-0.5">
@@ -23,9 +46,7 @@ export default function ProgressHero({ completedLessons, totalLessons, overallPc
             </span>
             <p className="text-sm font-bold text-[var(--primary)]">Perjalanan belajarmu</p>
           </div>
-          <h2 className="text-2xl font-extrabold text-[var(--text)] sm:text-3xl">
-            {enc.title}
-          </h2>
+          <h2 className="text-2xl font-extrabold text-[var(--text)] sm:text-3xl">{enc.title}</h2>
           <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)] max-w-lg">
             {enc.copy}
           </p>

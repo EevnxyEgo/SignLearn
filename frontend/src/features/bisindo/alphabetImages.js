@@ -1,11 +1,11 @@
-const files = import.meta.glob([
-  "../../assets/bisindo/*.webp",
-  "!../../assets/bisindo/contact-sheet.webp",
-], {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
+const files = import.meta.glob(
+  ["../../assets/bisindo/*.webp", "!../../assets/bisindo/contact-sheet.webp"],
+  {
+    eager: true,
+    query: "?url",
+    import: "default",
+  },
+);
 
 export const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 

@@ -91,8 +91,13 @@ export function validateUpdateLesson(body = {}) {
   }
 
   const updatable = [
-    "title", "description", "duration", "videoUrl",
-    "sortOrder", "isLocked", "courseId",
+    "title",
+    "description",
+    "duration",
+    "videoUrl",
+    "sortOrder",
+    "isLocked",
+    "courseId",
   ];
   if (!updatable.some((k) => body[k] !== undefined)) {
     errors.push(err("body", "Tidak ada field yang dapat diperbarui."));

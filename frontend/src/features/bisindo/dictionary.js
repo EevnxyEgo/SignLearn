@@ -1,7 +1,9 @@
 export const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
 export function matchLetters(query) {
-  const cleaned = String(query ?? "").trim().toUpperCase();
+  const cleaned = String(query ?? "")
+    .trim()
+    .toUpperCase();
   if (!cleaned) return LETTERS;
 
   const wanted = new Set(cleaned.split("").filter((char) => /[A-Z]/.test(char)));
@@ -20,8 +22,7 @@ export function groupByCategory(items = []) {
   return [...groups.entries()]
     .map(([category, entries]) => ({
       category,
-      items: entries.slice().sort((a, b) =>
-        String(a.word).localeCompare(String(b.word), "id-ID")),
+      items: entries.slice().sort((a, b) => String(a.word).localeCompare(String(b.word), "id-ID")),
     }))
     .sort((a, b) => a.category.localeCompare(b.category, "id-ID"));
 }

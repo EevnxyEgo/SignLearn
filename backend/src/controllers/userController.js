@@ -5,10 +5,7 @@ import * as userService from "../services/userService.js";
 export const getAllUsers = asyncHandler(async (req, res) => {
   const { q, role, status, page, limit, sortBy, sortDir } = req.query;
 
-  const result = await userService.list(
-    { q, role, status },
-    { page, limit, sortBy, sortDir },
-  );
+  const result = await userService.list({ q, role, status }, { page, limit, sortBy, sortDir });
 
   success(res, result, "Daftar pengguna berhasil diambil.");
 });

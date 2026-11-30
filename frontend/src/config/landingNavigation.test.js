@@ -35,9 +35,9 @@ test("unknown or malformed hashes are ignored safely", () => {
 });
 
 test("footer sections use absolute landing URLs for cross-page navigation", () => {
-  const sectionLinks = FOOTER_NAV_GROUPS
-    .flatMap(({ links }) => links)
-    .filter(({ kind }) => kind === "landing-section");
+  const sectionLinks = FOOTER_NAV_GROUPS.flatMap(({ links }) => links).filter(
+    ({ kind }) => kind === "landing-section",
+  );
 
   assert.deepEqual(
     sectionLinks.map(({ href }) => href),
@@ -49,16 +49,13 @@ test("footer sections use absolute landing URLs for cross-page navigation", () =
 });
 
 test("footer public pages reuse valid route destinations", () => {
-  const routeLinks = FOOTER_NAV_GROUPS
-    .flatMap(({ links }) => links)
-    .filter(({ kind }) => kind === "route");
-
-  assert.deepEqual(
-    routeLinks,
-    [
-      APP_DESTINATIONS.parentGuide,
-      APP_DESTINATIONS.aboutBisindo,
-      APP_DESTINATIONS.privacyPolicy,
-    ],
+  const routeLinks = FOOTER_NAV_GROUPS.flatMap(({ links }) => links).filter(
+    ({ kind }) => kind === "route",
   );
+
+  assert.deepEqual(routeLinks, [
+    APP_DESTINATIONS.parentGuide,
+    APP_DESTINATIONS.aboutBisindo,
+    APP_DESTINATIONS.privacyPolicy,
+  ]);
 });

@@ -14,21 +14,30 @@ test("normalizes Indonesian word-bank queries consistently", () => {
 });
 
 test("accepts a valid word-bank entry", () => {
-  assert.deepEqual(validateCreateTranslation({
-    word: "Terima kasih",
-    translation: "TERIMA KASIH",
-    category: "Sapaan",
-    status: "active",
-    aliases: ["makasih"],
-    signVideo: "https://cdn.example.test/terima-kasih.mp4",
-  }), []);
+  assert.deepEqual(
+    validateCreateTranslation({
+      word: "Terima kasih",
+      translation: "TERIMA KASIH",
+      category: "Sapaan",
+      status: "active",
+      aliases: ["makasih"],
+      signVideo: "https://cdn.example.test/terima-kasih.mp4",
+    }),
+    [],
+  );
 });
 
 test("rejects invalid media, status, and empty required fields", () => {
   const errors = validateCreateTranslation({
-    word: " ", translation: "", status: "draft", signImage: "javascript:alert(1)",
+    word: " ",
+    translation: "",
+    status: "draft",
+    signImage: "javascript:alert(1)",
   });
-  assert.deepEqual(errors.map((error) => error.field), ["word", "translation", "signImage", "status"]);
+  assert.deepEqual(
+    errors.map((error) => error.field),
+    ["word", "translation", "signImage", "status"],
+  );
 });
 
 test("requires at least one update field", () => {
@@ -46,11 +55,14 @@ test("allows a one-character search because the dictionary is an alphabet", () =
 });
 
 test("allows a one-letter entry because the word bank includes the alphabet", () => {
-  assert.deepEqual(validateCreateTranslation({
-    word: "B",
-    translation: "B",
-    category: "Abjad",
-  }), []);
+  assert.deepEqual(
+    validateCreateTranslation({
+      word: "B",
+      translation: "B",
+      category: "Abjad",
+    }),
+    [],
+  );
 });
 
 test("still rejects an absurdly long search", () => {
@@ -70,7 +82,9 @@ test("rejects a YouTube page pasted into the image field", () => {
 
 test("rejects an image URL that points at no image file", () => {
   const errors = validateCreateTranslation({
-    word: "Halo", translation: "H-A-L-O", signImage: "https://example.test/gambar",
+    word: "Halo",
+    translation: "H-A-L-O",
+    signImage: "https://example.test/gambar",
   });
   assert.equal(errors.length, 1);
   assert.equal(errors[0].field, "signImage");
@@ -80,7 +94,8 @@ test("accepts every image extension we can actually render", () => {
   for (const extension of ["jpg", "jpeg", "png", "webp", "gif", "svg", "avif"]) {
     assert.deepEqual(
       validateCreateTranslation({
-        word: "Halo", translation: "H-A-L-O",
+        word: "Halo",
+        translation: "H-A-L-O",
         signImage: `https://cdn.example.test/halo.${extension}`,
       }),
       [],
@@ -90,10 +105,14 @@ test("accepts every image extension we can actually render", () => {
 });
 
 test("ignores query strings and casing when reading the extension", () => {
-  assert.deepEqual(validateCreateTranslation({
-    word: "Halo", translation: "H-A-L-O",
-    signImage: "https://cdn.example.test/Halo.PNG?v=2&w=400",
-  }), []);
+  assert.deepEqual(
+    validateCreateTranslation({
+      word: "Halo",
+      translation: "H-A-L-O",
+      signImage: "https://cdn.example.test/Halo.PNG?v=2&w=400",
+    }),
+    [],
+  );
 });
 
 test("accepts YouTube in the video field, where a player exists for it", () => {
@@ -104,7 +123,8 @@ test("accepts YouTube in the video field, where a player exists for it", () => {
   ]) {
     assert.deepEqual(
       validateCreateTranslation({ word: "Halo", translation: "H-A-L-O", signVideo: url }),
-      [], `seharusnya diterima: ${url}`,
+      [],
+      `seharusnya diterima: ${url}`,
     );
   }
 });
@@ -117,7 +137,9 @@ test("rejects a YouTube channel, playlist, or malformed video id", () => {
     "https://www.youtube.com/watch?v=invalid",
   ]) {
     const errors = validateCreateTranslation({
-      word: "Halo", translation: "H-A-L-O", signVideo,
+      word: "Halo",
+      translation: "H-A-L-O",
+      signVideo,
     });
     assert.equal(errors.length, 1, signVideo);
     assert.equal(errors[0].field, "signVideo", signVideo);
@@ -126,7 +148,9 @@ test("rejects a YouTube channel, playlist, or malformed video id", () => {
 
 test("rejects a video URL that is neither a video file nor YouTube", () => {
   const errors = validateCreateTranslation({
-    word: "Halo", translation: "H-A-L-O", signVideo: "https://vimeo.com/12345",
+    word: "Halo",
+    translation: "H-A-L-O",
+    signVideo: "https://vimeo.com/12345",
   });
   assert.equal(errors.length, 1);
   assert.equal(errors[0].field, "signVideo");
@@ -135,7 +159,9 @@ test("rejects a video URL that is neither a video file nor YouTube", () => {
 test("rejects non-http protocols in both media fields", () => {
   for (const field of ["signImage", "signVideo"]) {
     const errors = validateCreateTranslation({
-      word: "Halo", translation: "H-A-L-O", [field]: "javascript:alert(1)",
+      word: "Halo",
+      translation: "H-A-L-O",
+      [field]: "javascript:alert(1)",
     });
     assert.equal(errors.length, 1, field);
     assert.equal(errors[0].field, field);

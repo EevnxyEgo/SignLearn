@@ -15,10 +15,7 @@ import {
 } from "../../components/common/SignLearnAvatar";
 import * as authService from "../../services/authService";
 import { normalizeError } from "../../services/api";
-import {
-  IMAGE_UPLOAD_ACCEPT,
-  validateImageFile,
-} from "../../features/media/imageUpload";
+import { IMAGE_UPLOAD_ACCEPT, validateImageFile } from "../../features/media/imageUpload";
 
 const PROFILE_OPTIONS = [
   { id: "parent", label: "Orang Tua", emoji: "👨‍👩‍👧" },
@@ -67,9 +64,7 @@ function ProfileRow({ icon, title, description, onClick, active, disabled, trail
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-extrabold text-[var(--text)]">{title}</span>
-        <span className="mt-1 block text-xs leading-5 text-[var(--text-muted)]">
-          {description}
-        </span>
+        <span className="mt-1 block text-xs leading-5 text-[var(--text-muted)]">{description}</span>
       </span>
       {trailing || <ChevronRightIcon size={19} className="shrink-0 text-[var(--text-subtle)]" />}
     </button>
@@ -89,9 +84,7 @@ export default function Profile() {
   const [email] = useState(currentUser?.email || "");
   const [phone, setPhone] = useState(currentUser?.phone ?? currentUser?.profile?.phone ?? "");
   const [profile, setProfile] = useState(currentUser?.profileType || "general");
-  const [avatar, setAvatar] = useState(
-    persistedPhoto ? "luna" : resolveAvatarId(persistedAvatar),
-  );
+  const [avatar, setAvatar] = useState(persistedPhoto ? "luna" : resolveAvatarId(persistedAvatar));
   const [profilePhoto, setProfilePhoto] = useState(persistedPhoto);
 
   const [currentPass, setCurrentPass] = useState("");
@@ -240,15 +233,11 @@ export default function Profile() {
       <header>
         <p className="mb-1 text-sm font-bold text-[#2e86bf]">AKUN SAYA</p>
         <h1 className="text-2xl font-extrabold text-[var(--text)]">Profil Saya</h1>
-        <p className="mt-1 text-[var(--text-muted)]">
-          Kelola informasi dan pengaturan akun kamu
-        </p>
+        <p className="mt-1 text-[var(--text-muted)]">Kelola informasi dan pengaturan akun kamu</p>
       </header>
 
       {saved && <Alert type="success" message={saved} onClose={() => setSaved("")} />}
-      {saveError && (
-        <Alert type="danger" message={saveError} onClose={() => setSaveError("")} />
-      )}
+      {saveError && <Alert type="danger" message={saveError} onClose={() => setSaveError("")} />}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
@@ -310,21 +299,32 @@ export default function Profile() {
                             : "border-[var(--border)] hover:border-[#9cc8e2]"
                         }`}
                       >
-                        <div className="mb-1 text-xl" aria-hidden="true">{item.emoji}</div>
-                        <p className={`text-xs font-bold ${profile === item.id ? "text-[var(--primary)]" : "text-[var(--text-muted)]"}`}>
+                        <div className="mb-1 text-xl" aria-hidden="true">
+                          {item.emoji}
+                        </div>
+                        <p
+                          className={`text-xs font-bold ${profile === item.id ? "text-[var(--primary)]" : "text-[var(--text-muted)]"}`}
+                        >
                           {item.label}
                         </p>
                       </button>
                     ))}
                   </div>
                   <p className="mt-2 text-xs text-[var(--text-subtle)]">
-                    Profil belajar bukan peran sistem — hanya membantu personalisasi pengalaman belajar kamu.
+                    Profil belajar bukan peran sistem — hanya membantu personalisasi pengalaman
+                    belajar kamu.
                   </p>
                 </div>
 
                 <div className="flex justify-end border-t border-[var(--border-light)] pt-4">
                   <Button type="submit" disabled={saving} size="lg">
-                    {saving ? "Menyimpan..." : <><CheckCircleIcon size={16} /> Simpan Perubahan</>}
+                    {saving ? (
+                      "Menyimpan..."
+                    ) : (
+                      <>
+                        <CheckCircleIcon size={16} /> Simpan Perubahan
+                      </>
+                    )}
                   </Button>
                 </div>
               </form>
@@ -385,7 +385,9 @@ export default function Profile() {
           <ProfileRow
             icon={<CameraIcon size={22} />}
             title="Foto Profil"
-            description={profilePhoto ? "Foto profil kamu sudah digunakan" : "Upload foto profil kamu"}
+            description={
+              profilePhoto ? "Foto profil kamu sudah digunakan" : "Upload foto profil kamu"
+            }
             active={openSection === "photo"}
             onClick={() => setOpenSection((value) => (value === "photo" ? "" : "photo"))}
           />
@@ -406,7 +408,9 @@ export default function Profile() {
                   <p className="mt-1 text-sm text-[var(--text-muted)]">
                     Upload foto profil untuk digunakan di halaman SignLearn Kids.
                   </p>
-                  {photoError && <p className="mt-2 text-xs font-semibold text-[var(--danger)]">{photoError}</p>}
+                  {photoError && (
+                    <p className="mt-2 text-xs font-semibold text-[var(--danger)]">{photoError}</p>
+                  )}
                   <div className="mt-4 flex flex-wrap gap-2">
                     <Button
                       type="button"
@@ -417,7 +421,13 @@ export default function Profile() {
                       {uploadingPhoto ? "Memproses..." : "Upload Foto"}
                     </Button>
                     {profilePhoto && (
-                      <Button type="button" variant="outline" size="sm" disabled={uploadingPhoto} onClick={handleRemovePhoto}>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={uploadingPhoto}
+                        onClick={handleRemovePhoto}
+                      >
                         Hapus Foto
                       </Button>
                     )}
@@ -435,9 +445,17 @@ export default function Profile() {
           )}
 
           <ProfileRow
-            icon={<span className="text-xl" aria-hidden="true">🎨</span>}
+            icon={
+              <span className="text-xl" aria-hidden="true">
+                🎨
+              </span>
+            }
             title="Avatar (Opsional)"
-            description={profilePhoto ? "Hapus foto profil jika ingin menggunakan avatar" : "Pilih avatar jika kamu tidak ingin menggunakan foto"}
+            description={
+              profilePhoto
+                ? "Hapus foto profil jika ingin menggunakan avatar"
+                : "Pilih avatar jika kamu tidak ingin menggunakan foto"
+            }
             active={openSection === "avatar"}
             disabled={Boolean(profilePhoto)}
             onClick={() => {
@@ -449,7 +467,11 @@ export default function Profile() {
 
           {openSection === "avatar" && !profilePhoto && (
             <Card className="border-[#d4e0e7]">
-              <div className="grid grid-cols-3 gap-3" role="radiogroup" aria-label="Pilih avatar profil">
+              <div
+                className="grid grid-cols-3 gap-3"
+                role="radiogroup"
+                aria-label="Pilih avatar profil"
+              >
                 {SIGNLEARN_AVATARS.map((item) => {
                   const selected = avatar === item.id;
                   return (
@@ -466,8 +488,12 @@ export default function Profile() {
                       }`}
                     >
                       <SignLearnAvatar id={item.id} size="lg" className="mx-auto" />
-                      <span className="mt-2 block text-sm font-extrabold text-[var(--text)]">{item.name}</span>
-                      <span className="mt-0.5 block text-xs text-[var(--text-muted)]">{item.role}</span>
+                      <span className="mt-2 block text-sm font-extrabold text-[var(--text)]">
+                        {item.name}
+                      </span>
+                      <span className="mt-0.5 block text-xs text-[var(--text-muted)]">
+                        {item.role}
+                      </span>
                     </button>
                   );
                 })}
@@ -500,11 +526,15 @@ export default function Profile() {
             <div className="mt-6 grid grid-cols-2 border-t border-[#dce8f2] pt-5 text-left">
               <div className="pr-4">
                 <p className="text-xs text-[var(--text-muted)]">Kursus Aktif</p>
-                <p className="mt-1 text-xl font-extrabold text-[var(--text)]">{stats?.coursesStarted ?? 0}</p>
+                <p className="mt-1 text-xl font-extrabold text-[var(--text)]">
+                  {stats?.coursesStarted ?? 0}
+                </p>
               </div>
               <div className="border-l border-[#dce8f2] pl-4">
                 <p className="text-xs text-[var(--text-muted)]">Streak Belajar</p>
-                <p className="mt-1 text-xl font-extrabold text-[var(--text)]">{stats?.streakDays ?? 0} hari</p>
+                <p className="mt-1 text-xl font-extrabold text-[var(--text)]">
+                  {stats?.streakDays ?? 0} hari
+                </p>
               </div>
             </div>
           </Card>
@@ -512,9 +542,13 @@ export default function Profile() {
           {profileIncomplete && (
             <Card className="profile-incomplete-card border-[#f2dfae] bg-[#fffaf0]">
               <div className="flex gap-3">
-                <span className="text-xl" aria-hidden="true">⚠️</span>
+                <span className="text-xl" aria-hidden="true">
+                  ⚠️
+                </span>
                 <div>
-                  <h3 className="text-sm font-extrabold text-[var(--text)]">Profil belum lengkap</h3>
+                  <h3 className="text-sm font-extrabold text-[var(--text)]">
+                    Profil belum lengkap
+                  </h3>
                   <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">
                     Tambahkan nomor telepon kamu agar profil lebih aman dan lengkap.
                   </p>
@@ -551,7 +585,10 @@ export default function Profile() {
                     <span className="text-[var(--text-muted)]">{stat.label}</span>
                     <span className="font-extrabold text-[var(--primary)]">
                       {stat.suffix !== undefined ? (
-                        <><AnimatedCounter value={stat.value} />{stat.suffix}</>
+                        <>
+                          <AnimatedCounter value={stat.value} />
+                          {stat.suffix}
+                        </>
                       ) : typeof stat.value === "number" ? (
                         <AnimatedCounter value={stat.value} />
                       ) : (

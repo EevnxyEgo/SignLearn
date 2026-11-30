@@ -59,7 +59,8 @@ test("no alias collides with another entry's word", () => {
   for (const entry of WORD_BANK) {
     for (const alias of entry.aliases) {
       assert.equal(
-        words.has(normalizeWord(alias)), false,
+        words.has(normalizeWord(alias)),
+        false,
         `alias "${alias}" pada "${entry.word}" bertabrakan dengan kata lain`,
       );
     }
@@ -72,7 +73,8 @@ test("no alias is claimed by two entries", () => {
     for (const alias of entry.aliases) {
       const key = normalizeWord(alias);
       assert.equal(
-        owner.has(key), false,
+        owner.has(key),
+        false,
         `alias "${alias}" dipakai "${entry.word}" dan "${owner.get(key)}"`,
       );
       owner.set(key, entry.word);

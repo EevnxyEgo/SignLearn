@@ -248,13 +248,21 @@ export default function AdminReports() {
         <>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <StatTile label="Total Pengguna" value={totals.users ?? 0} color="var(--chart-blue)" />
-            <StatTile label="Pengguna Aktif" value={totals.activeUsers ?? 0} color="var(--chart-green)" />
+            <StatTile
+              label="Pengguna Aktif"
+              value={totals.activeUsers ?? 0}
+              color="var(--chart-green)"
+            />
             <StatTile
               label="Rata-rata Skor"
               value={`${quizSummary?.avgScore ?? engagement.avgQuizScore ?? 0}%`}
               color="var(--chart-yellow)"
             />
-            <StatTile label="Tingkat Kelulusan" value={`${passRate}%`} color="var(--chart-purple)" />
+            <StatTile
+              label="Tingkat Kelulusan"
+              value={`${passRate}%`}
+              color="var(--chart-purple)"
+            />
           </div>
 
           <div className="grid lg:grid-cols-3 gap-5">
@@ -286,8 +294,8 @@ export default function AdminReports() {
           <Card>
             <h2 className="font-bold text-[var(--text)] mb-1">Distribusi Nilai Kuis</h2>
             <p className="text-xs text-[var(--text-subtle)] mb-4">
-              Rentang 90/70 adalah pengelompokan tampilan. Kelulusan sendiri ditentukan
-              KKM masing-masing kuis, yang bisa berbeda-beda.
+              Rentang 90/70 adalah pengelompokan tampilan. Kelulusan sendiri ditentukan KKM
+              masing-masing kuis, yang bisa berbeda-beda.
             </p>
             {!quizSummary || quizSummary.total === 0 ? (
               <p className="text-sm text-[var(--text-subtle)] py-6 text-center">
@@ -383,8 +391,8 @@ export default function AdminReports() {
           <div className="px-5 pt-5">
             <h2 className="font-bold text-[var(--text)]">Kursus Paling Aktif</h2>
             <p className="text-xs text-[var(--text-subtle)] mb-4">
-              Pembelajar dihitung dari yang menyentuh kursus pada rentang ini; penyelesaian
-              dihitung dari progres menyeluruh mereka.
+              Pembelajar dihitung dari yang menyentuh kursus pada rentang ini; penyelesaian dihitung
+              dari progres menyeluruh mereka.
             </p>
           </div>
           <div className="overflow-x-auto">
@@ -417,7 +425,8 @@ export default function AdminReports() {
                               className="h-full rounded-full"
                               style={{
                                 width: `${pct}%`,
-                                background: pct >= 60 ? "var(--chart-green)" : "var(--chart-yellow)",
+                                background:
+                                  pct >= 60 ? "var(--chart-green)" : "var(--chart-yellow)",
                               }}
                             />
                           </div>
@@ -444,8 +453,8 @@ export default function AdminReports() {
             <h2 className="font-bold text-[var(--text)]">Riwayat Pengerjaan Kuis</h2>
             {quizSummary && (
               <p className="text-xs text-[var(--text-muted)]">
-                {quizSummary.total} pengerjaan · {quizSummary.passedCount} lulus ·
-                rata-rata {quizSummary.avgScore}
+                {quizSummary.total} pengerjaan · {quizSummary.passedCount} lulus · rata-rata{" "}
+                {quizSummary.avgScore}
               </p>
             )}
           </div>

@@ -47,11 +47,7 @@ export function thumbnailUrl(videoId, quality = "maxresdefault") {
   return `https://img.youtube.com/vi/${videoId}/${quality}.jpg`;
 }
 
-export const THUMBNAIL_QUALITY_CHAIN = [
-  "maxresdefault",
-  "sddefault",
-  "hqdefault",
-];
+export const THUMBNAIL_QUALITY_CHAIN = ["maxresdefault", "sddefault", "hqdefault"];
 
 export const FALLBACK_THUMBNAIL_QUALITY = "hqdefault";
 

@@ -112,10 +112,7 @@ const RESULT_JOINS = `
 
 export async function countQuizResults(filters = {}) {
   const { where, values } = buildResultFilters(filters);
-  const { rows } = await query(
-    `SELECT COUNT(*)::int AS total ${RESULT_JOINS} ${where}`,
-    values,
-  );
+  const { rows } = await query(`SELECT COUNT(*)::int AS total ${RESULT_JOINS} ${where}`, values);
   return rows[0].total;
 }
 

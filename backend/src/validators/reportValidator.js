@@ -46,7 +46,9 @@ export function validateReportQuery(_body, _params, query = {}) {
     } else {
       const days = Math.round((to - from) / 86_400_000) + 1;
       if (days > MAX_RANGE_DAYS) {
-        errors.push(err("to", `Rentang laporan maksimal ${MAX_RANGE_DAYS} hari (diminta ${days} hari).`));
+        errors.push(
+          err("to", `Rentang laporan maksimal ${MAX_RANGE_DAYS} hari (diminta ${days} hari).`),
+        );
       }
     }
   }

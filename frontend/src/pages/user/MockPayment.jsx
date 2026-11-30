@@ -73,7 +73,9 @@ export default function PaymentConfirmation() {
   return (
     <div className="payment-result-wrap">
       <Card className="payment-result-card payment-confirmation-card">
-        <div className="payment-confirmation-icon" aria-hidden="true">✓</div>
+        <div className="payment-confirmation-icon" aria-hidden="true">
+          ✓
+        </div>
         <Badge variant="success">Pembayaran Aman</Badge>
         <h1>Konfirmasi Pembayaran</h1>
         <p className="text-sm text-[var(--text-muted)]">
@@ -109,7 +111,11 @@ export default function PaymentConfirmation() {
               <Button onClick={() => finish("complete")} disabled={Boolean(submitting)}>
                 {submitting === "complete" ? "Memproses..." : "Bayar & Aktifkan Premium"}
               </Button>
-              <Button variant="secondary" onClick={() => finish("cancel")} disabled={Boolean(submitting)}>
+              <Button
+                variant="secondary"
+                onClick={() => finish("cancel")}
+                disabled={Boolean(submitting)}
+              >
                 {submitting === "cancel" ? "Membatalkan..." : "Batalkan Pesanan"}
               </Button>
             </div>

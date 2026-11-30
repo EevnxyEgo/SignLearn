@@ -176,13 +176,7 @@ export const CheckCircleIcon = icon(
 );
 
 export const PlayIcon = ({ size = 20, className = "" }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    className={className}
-  >
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className}>
     <polygon points="5 3 19 12 5 21 5 3" />
   </svg>
 );
@@ -305,9 +299,7 @@ export const MenuIcon = icon(
   </>,
 );
 
-export const ShieldIcon = icon(
-  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />,
-);
+export const ShieldIcon = icon(<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />);
 
 export const EyeIcon = icon(
   <>
@@ -423,6 +415,4 @@ export const MicIcon = icon(
   </>,
 );
 
-export const BookmarkIcon = icon(
-  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />,
-);
+export const BookmarkIcon = icon(<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />);

@@ -103,9 +103,7 @@ export function validateChangePassword(body = {}) {
   if (!body.currentPassword) {
     errors.push(err("currentPassword", "Kata sandi saat ini wajib diisi."));
   }
-  errors.push(
-    ...validatePassword(body.newPassword).map((e) => ({ ...e, field: "newPassword" })),
-  );
+  errors.push(...validatePassword(body.newPassword).map((e) => ({ ...e, field: "newPassword" })));
   if (body.currentPassword && body.newPassword && body.currentPassword === body.newPassword) {
     errors.push(err("newPassword", "Kata sandi baru harus berbeda dari kata sandi saat ini."));
   }

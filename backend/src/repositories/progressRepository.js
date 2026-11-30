@@ -96,7 +96,8 @@ export async function streakDays(userId) {
   let streak = 1;
   for (let i = 1; i < days.length; i++) {
     const expected = new Date(new Date(days[i - 1]).getTime() - 86_400_000)
-      .toISOString().slice(0, 10);
+      .toISOString()
+      .slice(0, 10);
     if (days[i] !== expected) break;
     streak++;
   }

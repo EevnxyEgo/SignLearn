@@ -39,8 +39,7 @@ import Subscription from "../pages/user/Subscription";
 
 export default function AppRoutes() {
   const { currentUser } = useApp();
-  const userFallback =
-    currentUser?.role === "admin" ? "/admin/dashboard" : "/login";
+  const userFallback = currentUser?.role === "admin" ? "/admin/dashboard" : "/login";
   const adminFallback = currentUser?.role === "user" ? "/dashboard" : "/login";
 
   return (
@@ -55,19 +54,8 @@ export default function AppRoutes() {
       <Route path="/about-bisindo" element={<AboutBisindo />} />
       <Route path="/privacy-policy" element={<PrivacyPolicy />} />
 
-      <Route
-        element={
-          <ProtectedRoute allowedRoles={["user"]} fallbackPath={userFallback} />
-        }
-      >
-        <Route
-          element={
-            <RoleBasedLayout
-              allowedRoles={["user"]}
-              fallbackPath={userFallback}
-            />
-          }
-        >
+      <Route element={<ProtectedRoute allowedRoles={["user"]} fallbackPath={userFallback} />}>
+        <Route element={<RoleBasedLayout allowedRoles={["user"]} fallbackPath={userFallback} />}>
           <Route element={<PortalLayout variant="user" />}>
             <Route path="/dashboard" element={<UserDashboard />} />
             <Route path="/courses" element={<UserCourses />} />
@@ -89,40 +77,15 @@ export default function AppRoutes() {
         </Route>
       </Route>
 
-      <Route
-        element={
-          <ProtectedRoute allowedRoles={["user"]} fallbackPath={userFallback} />
-        }
-      >
-        <Route
-          element={
-            <RoleBasedLayout
-              allowedRoles={["user"]}
-              fallbackPath={userFallback}
-            />
-          }
-        >
+      <Route element={<ProtectedRoute allowedRoles={["user"]} fallbackPath={userFallback} />}>
+        <Route element={<RoleBasedLayout allowedRoles={["user"]} fallbackPath={userFallback} />}>
           <Route path="/quiz" element={<Quiz />} />
           <Route path="/quiz-result" element={<QuizResult />} />
         </Route>
       </Route>
 
-      <Route
-        element={
-          <ProtectedRoute
-            allowedRoles={["admin"]}
-            fallbackPath={adminFallback}
-          />
-        }
-      >
-        <Route
-          element={
-            <RoleBasedLayout
-              allowedRoles={["admin"]}
-              fallbackPath={adminFallback}
-            />
-          }
-        >
+      <Route element={<ProtectedRoute allowedRoles={["admin"]} fallbackPath={adminFallback} />}>
+        <Route element={<RoleBasedLayout allowedRoles={["admin"]} fallbackPath={adminFallback} />}>
           <Route element={<PortalLayout variant="admin" />}>
             <Route path="/admin/dashboard" element={<AdminDashboard />} />
             <Route path="/admin/users" element={<AdminUsers />} />
@@ -141,11 +104,7 @@ export default function AppRoutes() {
         element={
           <Navigate
             to={
-              currentUser
-                ? currentUser.role === "admin"
-                  ? "/admin/dashboard"
-                  : "/dashboard"
-                : "/"
+              currentUser ? (currentUser.role === "admin" ? "/admin/dashboard" : "/dashboard") : "/"
             }
             replace
           />

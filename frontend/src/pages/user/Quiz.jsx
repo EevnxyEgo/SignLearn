@@ -8,13 +8,8 @@ import SpellCameraQuestion from "../../features/quiz/SpellCameraQuestion";
 import { quizService } from "../../services";
 
 export default function Quiz() {
-  const {
-    selectedCourse,
-    selectedCourseId,
-    selectedLessonId,
-    submitQuiz,
-    setQuizResult,
-  } = useApp();
+  const { selectedCourse, selectedCourseId, selectedLessonId, submitQuiz, setQuizResult } =
+    useApp();
   const navigate = useNavigate();
 
   const [quiz, setQuiz] = useState(null);
@@ -96,8 +91,17 @@ export default function Quiz() {
     setQuizResult(outcome.result.score, outcome.result.passed);
     navigate("/quiz-result");
   }, [
-    submitted, total, answers, questions, quiz, timeLeft,
-    submitQuiz, selectedCourseId, sessionId, setQuizResult, navigate,
+    submitted,
+    total,
+    answers,
+    questions,
+    quiz,
+    timeLeft,
+    submitQuiz,
+    selectedCourseId,
+    sessionId,
+    setQuizResult,
+    navigate,
   ]);
 
   useEffect(() => {
@@ -161,7 +165,9 @@ export default function Quiz() {
     return (
       <div className="fixed inset-0 bg-[var(--surface-2)] z-50 flex flex-col items-center justify-center gap-4">
         <div className="quiz-loading-mascot">📝</div>
-        <p className="text-[var(--text-muted)] font-medium">Sebentar ya, kuisnya sedang disiapkan ✨</p>
+        <p className="text-[var(--text-muted)] font-medium">
+          Sebentar ya, kuisnya sedang disiapkan ✨
+        </p>
       </div>
     );
   }
@@ -171,9 +177,7 @@ export default function Quiz() {
       <div className="fixed inset-0 bg-[var(--surface-2)] z-50 flex items-center justify-center p-6">
         <div className="bg-[var(--surface)] rounded-2xl p-8 max-w-sm w-full text-center shadow-xl animate-scale-in">
           <div className="text-4xl mb-4">📝</div>
-          <h2 className="text-xl font-bold text-[var(--text)] mb-2">
-            Kuis belum tersedia
-          </h2>
+          <h2 className="text-xl font-bold text-[var(--text)] mb-2">Kuis belum tersedia</h2>
           <p className="text-sm text-[var(--text-muted)] mb-6">
             {loadError ?? "Kuis ini belum memiliki pertanyaan."}
           </p>
@@ -195,12 +199,10 @@ export default function Quiz() {
           <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
           <div className="relative bg-[var(--surface)] rounded-2xl p-8 max-w-sm w-full shadow-xl text-center animate-scale-in">
             <div className="text-4xl mb-4">⚠️</div>
-            <h2 className="text-xl font-bold text-[var(--text)] mb-2">
-              Keluar dari Kuis?
-            </h2>
+            <h2 className="text-xl font-bold text-[var(--text)] mb-2">Keluar dari Kuis?</h2>
             <p className="text-sm text-[var(--text-muted)] mb-6">
-              Progres kuis Anda akan hilang jika keluar sekarang. Anda harus
-              mengulang kuis dari awal.
+              Progres kuis Anda akan hilang jika keluar sekarang. Anda harus mengulang kuis dari
+              awal.
             </p>
             <div className="flex gap-3">
               <Button variant="outline" fullWidth onClick={() => setShowExit(false)}>
@@ -216,11 +218,13 @@ export default function Quiz() {
 
       <header className="bg-[var(--surface)] border-b border-[var(--border)] px-6 py-3 flex items-center justify-between flex-shrink-0">
         <div className="flex items-center gap-3">
-          <BrandLogo className="quiz-brand" to="/dashboard" ariaLabel="SignLearn Kids, buka dashboard" />
+          <BrandLogo
+            className="quiz-brand"
+            to="/dashboard"
+            ariaLabel="SignLearn Kids, buka dashboard"
+          />
           <div>
-            <p className="text-sm font-bold text-[var(--text)]">
-              {quiz?.title ?? "Kuis"}
-            </p>
+            <p className="text-sm font-bold text-[var(--text)]">{quiz?.title ?? "Kuis"}</p>
             <p className="text-xs text-[var(--text-subtle)]">
               Nilai minimum lulus: {quiz?.minPassingScore ?? 70}
             </p>
@@ -229,11 +233,13 @@ export default function Quiz() {
         <div className="flex items-center gap-4">
           <div
             className="quiz-timer flex items-center gap-2 px-4 py-2 rounded-xl font-mono font-bold text-sm"
-            style={{ background: `color-mix(in srgb, ${timerColor} 12%, transparent)`, color: timerColor }}
+            style={{
+              background: `color-mix(in srgb, ${timerColor} 12%, transparent)`,
+              color: timerColor,
+            }}
           >
             <ClockIcon size={15} />
-            {String(minutes).padStart(2, "0")}:
-            {String(seconds).padStart(2, "0")}
+            {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
           </div>
           <button
             onClick={() => setShowExit(true)}

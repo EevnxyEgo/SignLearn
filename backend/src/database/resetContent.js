@@ -17,14 +17,16 @@ async function summarize() {
 async function confirm(before) {
   if (process.argv.includes("--yes")) return true;
   if (!process.stdin.isTTY) {
-    console.error("  ✗ Tidak ada terminal interaktif. Ulangi dengan flag --yes bila memang disengaja.");
+    console.error(
+      "  ✗ Tidak ada terminal interaktif. Ulangi dengan flag --yes bila memang disengaja.",
+    );
     return false;
   }
 
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   const answer = await rl.question(
     `\n  Ketik "HAPUS" untuk menimpa ${before.courses} kursus ` +
-    `beserta ${before.progress} progres dan ${before.results} hasil kuis: `,
+      `beserta ${before.progress} progres dan ${before.results} hasil kuis: `,
   );
   rl.close();
   return answer.trim() === "HAPUS";
@@ -35,8 +37,12 @@ async function main() {
 
   const before = await summarize();
   console.log("\n  Isi saat ini:");
-  console.log(`    kursus ${before.courses} · pelajaran ${before.lessons} · kuis ${before.quizzes} · soal ${before.questions}`);
-  console.log(`    progres belajar ${before.progress} · hasil kuis ${before.results}   <- ikut terhapus`);
+  console.log(
+    `    kursus ${before.courses} · pelajaran ${before.lessons} · kuis ${before.quizzes} · soal ${before.questions}`,
+  );
+  console.log(
+    `    progres belajar ${before.progress} · hasil kuis ${before.results}   <- ikut terhapus`,
+  );
   console.log(`\n  Akan diganti dengan ${COURSE_CATALOGUE.length} kursus dari courseCatalogue.js.`);
 
   if (!(await confirm(before))) {
@@ -51,7 +57,9 @@ async function main() {
 
   const after = await summarize();
   console.log("\n  ✓ Selesai:");
-  console.log(`    kursus ${after.courses} · pelajaran ${after.lessons} · kuis ${after.quizzes} · soal ${after.questions}`);
+  console.log(
+    `    kursus ${after.courses} · pelajaran ${after.lessons} · kuis ${after.quizzes} · soal ${after.questions}`,
+  );
 }
 
 main()

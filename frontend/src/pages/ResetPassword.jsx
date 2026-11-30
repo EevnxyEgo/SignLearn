@@ -17,13 +17,16 @@ export default function ResetPassword() {
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
 
-  const checks = useMemo(() => [
-    { id: "length", label: "Minimal 8 karakter", ok: password.length >= 8 },
-    { id: "upper", label: "Ada huruf kapital (A-Z)", ok: /[A-Z]/.test(password) },
-    { id: "lower", label: "Ada huruf kecil (a-z)", ok: /[a-z]/.test(password) },
-    { id: "digit", label: "Ada angka (0-9)", ok: /[0-9]/.test(password) },
-    { id: "symbol", label: "Ada simbol (! @ # $ %)", ok: /[^A-Za-z0-9]/.test(password) },
-  ], [password]);
+  const checks = useMemo(
+    () => [
+      { id: "length", label: "Minimal 8 karakter", ok: password.length >= 8 },
+      { id: "upper", label: "Ada huruf kapital (A-Z)", ok: /[A-Z]/.test(password) },
+      { id: "lower", label: "Ada huruf kecil (a-z)", ok: /[a-z]/.test(password) },
+      { id: "digit", label: "Ada angka (0-9)", ok: /[0-9]/.test(password) },
+      { id: "symbol", label: "Ada simbol (! @ # $ %)", ok: /[^A-Za-z0-9]/.test(password) },
+    ],
+    [password],
+  );
 
   const meetsPolicy = checks.every((c) => c.ok);
   const matches = Boolean(confirmPassword) && password === confirmPassword;
@@ -78,7 +81,10 @@ export default function ResetPassword() {
           Kembali ke halaman masuk
         </button>
 
-        <BrandLogo className="forgot-password-brand" ariaLabel="SignLearn Kids, kembali ke beranda" />
+        <BrandLogo
+          className="forgot-password-brand"
+          ariaLabel="SignLearn Kids, kembali ke beranda"
+        />
 
         {done ? (
           <div className="animate-scale-in rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center shadow-sm">
@@ -89,8 +95,8 @@ export default function ResetPassword() {
               Kata Sandi Diperbarui
             </h1>
             <p className="mb-6 text-sm leading-relaxed text-[var(--text-muted)]">
-              Seluruh sesi lama telah dikeluarkan demi keamanan. Masuk kembali
-              dengan kata sandi barumu.
+              Seluruh sesi lama telah dikeluarkan demi keamanan. Masuk kembali dengan kata sandi
+              barumu.
             </p>
             <Button fullWidth onClick={() => navigate("/login")}>
               Masuk sekarang
@@ -102,8 +108,8 @@ export default function ResetPassword() {
               Atur Kata Sandi Baru
             </h1>
             <p className="mb-6 text-sm text-[var(--text-muted)]">
-              Masukkan kode 6 angka dari emailmu, lalu pilih kata sandi yang
-              belum pernah kamu pakai di tempat lain.
+              Masukkan kode 6 angka dari emailmu, lalu pilih kata sandi yang belum pernah kamu pakai
+              di tempat lain.
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -145,26 +151,26 @@ export default function ResetPassword() {
 
               <ul className="space-y-1">
                 {checks.map((check) => (
-                    <li
-                      key={check.id}
-                      className={`flex items-center gap-2 text-xs ${
-                        check.ok ? "text-[#2ECC71]" : "text-[var(--text-subtle)]"
-                      }`}
-                    >
-                      <span aria-hidden="true">{check.ok ? "✓" : "○"}</span>
-                      {check.label}
-                    </li>
-                  ))}
+                  <li
+                    key={check.id}
+                    className={`flex items-center gap-2 text-xs ${
+                      check.ok ? "text-[#2ECC71]" : "text-[var(--text-subtle)]"
+                    }`}
+                  >
+                    <span aria-hidden="true">{check.ok ? "✓" : "○"}</span>
+                    {check.label}
+                  </li>
+                ))}
               </ul>
 
               <Input
                 id="reset-confirm"
                 label="Ulangi kata sandi baru"
-                  type="password"
-                  icon={LockIcon}
+                type="password"
+                icon={LockIcon}
                 value={confirmPassword}
                 onChange={(event) => setConfirmPassword(event.target.value)}
-                  autoComplete="new-password"
+                autoComplete="new-password"
                 placeholder="Ulangi kata sandi"
                 error={confirmPassword && !matches ? "Konfirmasi belum sama." : undefined}
               />

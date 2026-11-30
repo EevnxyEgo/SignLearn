@@ -3,16 +3,8 @@ import { Card, Button, Badge, Modal, Alert, Input } from "../../components/ui/ui
 import { PlusIcon, EditIcon, TrashIcon, SearchIcon } from "../../components/ui/Icons";
 import { courseService } from "../../services";
 import { getCourseThumbnail } from "../../utils/courseThumbnail";
-import {
-  IMAGE_UPLOAD_ACCEPT,
-  validateImageFile,
-} from "../../features/media/imageUpload";
-import {
-  useAdminResource,
-  useFlash,
-  runMutation,
-  fieldErrors,
-} from "../../hooks/useAdminResource";
+import { IMAGE_UPLOAD_ACCEPT, validateImageFile } from "../../features/media/imageUpload";
+import { useAdminResource, useFlash, runMutation, fieldErrors } from "../../hooks/useAdminResource";
 
 const LEVELS = ["Pemula", "Menengah", "Lanjutan"];
 
@@ -447,9 +439,7 @@ export default function AdminCourses() {
           </div>
 
           <div>
-            <label className="text-sm font-medium text-[var(--text)] mb-1.5 block">
-              Deskripsi
-            </label>
+            <label className="text-sm font-medium text-[var(--text)] mb-1.5 block">Deskripsi</label>
             <textarea
               value={form.description}
               onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
@@ -521,8 +511,8 @@ export default function AdminCourses() {
           </div>
           <h3 className="font-bold text-[var(--text)] mb-2">Hapus Kursus?</h3>
           <p className="text-sm text-[var(--text-muted)] mb-5">
-            <strong>{deleteTarget?.title}</strong> beserta seluruh pelajaran dan kuis di
-            dalamnya akan dihapus permanen.
+            <strong>{deleteTarget?.title}</strong> beserta seluruh pelajaran dan kuis di dalamnya
+            akan dihapus permanen.
           </p>
           <div className="flex gap-3">
             <Button variant="outline" fullWidth onClick={() => setDeleteTarget(null)}>

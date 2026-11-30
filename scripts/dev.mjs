@@ -17,11 +17,9 @@ function killStaleProcessOnPort(port) {
       try {
         process.kill(Number(pid), "SIGTERM");
         console.log(`[cleanup] Killed stale process PID ${pid} on port ${port}`);
-      } catch {
-      }
+      } catch {}
     }
-  } catch {
-  }
+  } catch {}
 }
 
 const services = [

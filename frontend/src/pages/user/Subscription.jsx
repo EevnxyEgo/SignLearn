@@ -10,9 +10,7 @@ const money = new Intl.NumberFormat("id-ID", {
 });
 
 const dateFmt = (v) =>
-  v
-    ? new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" }).format(new Date(v))
-    : "—";
+  v ? new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" }).format(new Date(v)) : "—";
 
 const statusVariant = (s) => {
   if (s === "paid") return "success";
@@ -38,10 +36,7 @@ export default function Subscription() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    Promise.all([
-      subscriptionService.getSubscription(),
-      subscriptionService.getPaymentHistory(),
-    ])
+    Promise.all([subscriptionService.getSubscription(), subscriptionService.getPaymentHistory()])
       .then(([s, h]) => {
         setData(s);
         setHistory(h.items ?? []);
@@ -62,12 +57,7 @@ export default function Subscription() {
   }
 
   const days = data?.subscription?.endDate
-    ? Math.max(
-        0,
-        Math.ceil(
-          (new Date(data.subscription.endDate) - Date.now()) / 86400000
-        )
-      )
+    ? Math.max(0, Math.ceil((new Date(data.subscription.endDate) - Date.now()) / 86400000))
     : 0;
   const extensionPolicy = data?.extensionPolicy;
   const canExtend = Boolean(extensionPolicy?.canExtend);
@@ -75,9 +65,7 @@ export default function Subscription() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-extrabold text-[var(--text)]">
-        Langganan Saya
-      </h1>
+      <h1 className="text-2xl font-extrabold text-[var(--text)]">Langganan Saya</h1>
 
       {error && <Alert type="danger" message={error} />}
 
@@ -86,11 +74,7 @@ export default function Subscription() {
           <Badge variant={data?.isPremium ? "warning" : "muted"}>
             {data?.isPremium ? "⭐ PREMIUM AKTIF" : "FREE"}
           </Badge>
-          <h2>
-            {data?.isPremium
-              ? `${days} hari tersisa`
-              : "Akun Free"}
-          </h2>
+          <h2>{data?.isPremium ? `${days} hari tersisa` : "Akun Free"}</h2>
           <p>
             {data?.isPremium
               ? `Aktif hingga ${dateFmt(data.subscription.endDate)}`
@@ -117,20 +101,28 @@ export default function Subscription() {
             </Badge>
             <h2>Perpanjangan fleksibel, tanpa tagihan otomatis</h2>
             <p>
-              Setiap pembelian menambah 30 hari dari tanggal berakhir saat ini.
-              Masa aktif dapat disimpan hingga maksimal {maxDays} hari ke depan.
+              Setiap pembelian menambah 30 hari dari tanggal berakhir saat ini. Masa aktif dapat
+              disimpan hingga maksimal {maxDays} hari ke depan.
             </p>
           </div>
-          <div className="subscription-policy-meter" aria-label={`${Math.min(days, maxDays)} dari ${maxDays} hari masa aktif`}>
+          <div
+            className="subscription-policy-meter"
+            aria-label={`${Math.min(days, maxDays)} dari ${maxDays} hari masa aktif`}
+          >
             <div className="subscription-policy-meter-copy">
               <span>Masa aktif tersimpan</span>
-              <strong>{days} / {maxDays} hari</strong>
+              <strong>
+                {days} / {maxDays} hari
+              </strong>
             </div>
             <div className="subscription-policy-track">
               <span style={{ width: `${Math.min(100, (days / maxDays) * 100)}%` }} />
             </div>
             {!canExtend && (
-              <small>Kamu bisa menambah 30 hari lagi setelah sisa masa aktif menjadi 150 hari atau kurang.</small>
+              <small>
+                Kamu bisa menambah 30 hari lagi setelah sisa masa aktif menjadi 150 hari atau
+                kurang.
+              </small>
             )}
           </div>
         </Card>
@@ -161,9 +153,7 @@ export default function Subscription() {
                     <td>{money.format(p.amount)}</td>
                     <td>{p.provider === "mock" ? "SignLearn Checkout" : "Midtrans"}</td>
                     <td>
-                      <Badge variant={statusVariant(p.status)}>
-                        {statusLabel(p.status)}
-                      </Badge>
+                      <Badge variant={statusVariant(p.status)}>{statusLabel(p.status)}</Badge>
                     </td>
                     <td>{dateFmt(p.paidAt ?? p.createdAt)}</td>
                   </tr>

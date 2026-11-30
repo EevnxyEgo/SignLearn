@@ -6,10 +6,7 @@ import {
 } from "./accessibility.js";
 
 test("accessibility preferences use safe defaults", () => {
-  assert.deepEqual(
-    sanitizeAccessibilityPreferences(null),
-    DEFAULT_ACCESSIBILITY_PREFERENCES,
-  );
+  assert.deepEqual(sanitizeAccessibilityPreferences(null), DEFAULT_ACCESSIBILITY_PREFERENCES);
 });
 
 test("invalid accessibility values are sanitized", () => {

@@ -9,13 +9,20 @@ import {
 import * as progressService from "../../services/progressService";
 
 const scoreTone = (score, passing) =>
-  score >= passing ? "var(--chart-green)" : score >= passing * 0.6 ? "var(--chart-yellow)" : "var(--chart-red)";
+  score >= passing
+    ? "var(--chart-green)"
+    : score >= passing * 0.6
+      ? "var(--chart-yellow)"
+      : "var(--chart-red)";
 
 const formatWhen = (iso) => {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
   return date.toLocaleString("id-ID", {
-    day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
   });
 };
 
@@ -53,7 +60,10 @@ export default function QuizHistory({ quizzes }) {
               <div className="flex flex-wrap items-center gap-3 p-4">
                 <div
                   className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-base font-extrabold"
-                  style={{ background: `color-mix(in srgb, ${tone} 10.2%, transparent)`, color: tone }}
+                  style={{
+                    background: `color-mix(in srgb, ${tone} 10.2%, transparent)`,
+                    color: tone,
+                  }}
                 >
                   {quiz.bestScore}
                 </div>
@@ -148,7 +158,8 @@ function AttemptDetail({ resultId, onClose }) {
       .catch((error) => {
         if (!cancelled) {
           setState({
-            status: "error", data: null,
+            status: "error",
+            data: null,
             error: error?.message ?? "Gagal memuat detail percobaan.",
           });
         }
@@ -217,7 +228,9 @@ function AttemptDetail({ resultId, onClose }) {
                 <div className="flex items-start gap-3">
                   <span
                     className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                      q.isCorrect ? "bg-[#2ECC71] text-white" : "bg-[var(--surface-3)] text-[var(--text-muted)]"
+                      q.isCorrect
+                        ? "bg-[#2ECC71] text-white"
+                        : "bg-[var(--surface-3)] text-[var(--text-muted)]"
                     }`}
                   >
                     {q.isCorrect ? "✓" : index + 1}

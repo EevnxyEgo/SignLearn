@@ -1,11 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Badge } from "../../components/ui/ui";
-import {
-  UsersIcon,
-  BookIcon,
-  ChartIcon,
-  TrophyIcon,
-} from "../../components/ui/Icons";
+import { UsersIcon, BookIcon, ChartIcon, TrophyIcon } from "../../components/ui/Icons";
 import { adminService, courseService, userService } from "../../services";
 import { getCourseThumbnail } from "../../utils/courseThumbnail";
 import { useAdminResource } from "../../hooks/useAdminResource";
@@ -87,9 +82,7 @@ function useCountUp(target, duration = 900) {
   useEffect(() => {
     if (!isNumeric) return undefined;
 
-    const prefersReducedMotion = window.matchMedia?.(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
     if (prefersReducedMotion || document.hidden) {
       setDisplay(numericTarget);
@@ -233,7 +226,15 @@ function GrowthChart({ series }) {
         aria-label={`Grafik pendaftaran pengguna harian, ${series.length} hari terakhir`}
       >
         {[45, 95, 145, 195].map((y) => (
-          <line key={y} x1="18" x2="622" y1={y} y2={y} stroke="var(--adm-border-soft)" strokeWidth="1" />
+          <line
+            key={y}
+            x1="18"
+            x2="622"
+            y1={y}
+            y2={y}
+            stroke="var(--adm-border-soft)"
+            strokeWidth="1"
+          />
         ))}
 
         <polygon points={area} fill="var(--adm-blue-soft)" opacity="0.9" />
@@ -570,7 +571,9 @@ export default function AdminDashboard() {
 
         {interactiveCourses.length === 0 ? (
           <div className="admin-course-empty">
-            <span className="admin-course-empty-icon" aria-hidden="true">📚</span>
+            <span className="admin-course-empty-icon" aria-hidden="true">
+              📚
+            </span>
             <div>
               <strong>Belum ada aktivitas kursus</strong>
               <p>Kursus akan muncul di sini ketika mulai dipelajari pengguna.</p>
@@ -585,9 +588,15 @@ export default function AdminDashboard() {
                 <div key={course.id} className="admin-course-insight-card">
                   <div className="admin-course-insight-main">
                     {course.thumbnail ? (
-                      <img src={getCourseThumbnail(course)} alt="" className="admin-course-insight-thumb" />
+                      <img
+                        src={getCourseThumbnail(course)}
+                        alt=""
+                        className="admin-course-insight-thumb"
+                      />
                     ) : (
-                      <div className="admin-course-insight-thumb is-empty" aria-hidden="true">📚</div>
+                      <div className="admin-course-insight-thumb is-empty" aria-hidden="true">
+                        📚
+                      </div>
                     )}
                     <div className="min-w-0">
                       <div className="admin-course-insight-title-row">
@@ -595,13 +604,19 @@ export default function AdminDashboard() {
                         <span className="admin-course-insight-level">{course.level ?? "—"}</span>
                       </div>
                       <p className="admin-course-insight-meta">
-                        {course.category ?? "Tanpa kategori"} · {course.totalLessons ?? 0} pelajaran · {course.enrollments} pendaftar
+                        {course.category ?? "Tanpa kategori"} · {course.totalLessons ?? 0} pelajaran
+                        · {course.enrollments} pendaftar
                       </p>
                       <div className="admin-course-insight-progress-row">
-                        <div className="admin-course-insight-progress" aria-label={`Penyelesaian ${completion}%`}>
+                        <div
+                          className="admin-course-insight-progress"
+                          aria-label={`Penyelesaian ${completion}%`}
+                        >
                           <span style={{ width: `${completion}%`, background: tone }} />
                         </div>
-                        <strong style={{ color: tone }}>{course.completion === null ? "—" : `${completion}%`}</strong>
+                        <strong style={{ color: tone }}>
+                          {course.completion === null ? "—" : `${completion}%`}
+                        </strong>
                       </div>
                     </div>
                   </div>

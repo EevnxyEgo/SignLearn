@@ -19,7 +19,12 @@ export function validateSpellTarget(value, field = "answerText") {
   }
   const normalized = normalizeSpellTarget(value);
   if (!/^[A-Z]+( [A-Z]+)*$/.test(normalized)) {
-    return [err(field, "Hanya huruf A-Z dan spasi yang dapat diperagakan; angka, tanda baca, dan huruf beraksen tidak dikenali model.")];
+    return [
+      err(
+        field,
+        "Hanya huruf A-Z dan spasi yang dapat diperagakan; angka, tanda baca, dan huruf beraksen tidak dikenali model.",
+      ),
+    ];
   }
   const letters = normalized.replace(/ /g, "").length;
   if (letters < MIN_SPELL_TARGET) {
@@ -60,7 +65,11 @@ export function validateCreateQuiz(body = {}) {
     ...validateTitle(body.title, true),
     ...validateLessonId(body.lessonId),
     ...validateInt(body.minPassingScore, "minPassingScore", { min: 0, max: 100, label: "KKM" }),
-    ...validateInt(body.durationSeconds, "durationSeconds", { min: 30, max: 7200, label: "Durasi" }),
+    ...validateInt(body.durationSeconds, "durationSeconds", {
+      min: 30,
+      max: 7200,
+      label: "Durasi",
+    }),
   ];
 }
 
@@ -69,7 +78,11 @@ export function validateUpdateQuiz(body = {}) {
     ...validateTitle(body.title, false),
     ...validateLessonId(body.lessonId),
     ...validateInt(body.minPassingScore, "minPassingScore", { min: 0, max: 100, label: "KKM" }),
-    ...validateInt(body.durationSeconds, "durationSeconds", { min: 30, max: 7200, label: "Durasi" }),
+    ...validateInt(body.durationSeconds, "durationSeconds", {
+      min: 30,
+      max: 7200,
+      label: "Durasi",
+    }),
   ];
 
   const updatable = ["title", "lessonId", "minPassingScore", "durationSeconds"];
@@ -132,7 +145,9 @@ export function validateCreateQuestion(body = {}) {
 
   const type = body.questionType ?? "multiple-choice";
   if (!QUESTION_TYPES.includes(type)) {
-    errors.push(err("questionType", `questionType harus salah satu dari: ${QUESTION_TYPES.join(", ")}.`));
+    errors.push(
+      err("questionType", `questionType harus salah satu dari: ${QUESTION_TYPES.join(", ")}.`),
+    );
   } else if (type === "camera-spell") {
     errors.push(...validateSpellTarget(body.answerText));
   } else {
@@ -154,7 +169,9 @@ export function validateUpdateQuestion(body = {}) {
     }
   }
   if (body.questionType !== undefined && !QUESTION_TYPES.includes(body.questionType)) {
-    errors.push(err("questionType", `questionType harus salah satu dari: ${QUESTION_TYPES.join(", ")}.`));
+    errors.push(
+      err("questionType", `questionType harus salah satu dari: ${QUESTION_TYPES.join(", ")}.`),
+    );
   }
 
   if (body.questionType === "camera-spell") {
@@ -167,17 +184,26 @@ export function validateUpdateQuestion(body = {}) {
   const hasIndex = body.correctIndex !== undefined;
 
   if (hasOptions !== hasIndex && (hasOptions || hasIndex)) {
-    errors.push(err(
-      hasOptions ? "correctIndex" : "options",
-      "options dan correctIndex harus diperbarui bersamaan.",
-    ));
+    errors.push(
+      err(
+        hasOptions ? "correctIndex" : "options",
+        "options dan correctIndex harus diperbarui bersamaan.",
+      ),
+    );
   } else if (hasOptions && hasIndex) {
     errors.push(...validateOptions(body.options, body.correctIndex, true));
   }
 
   errors.push(...validateInt(body.sortOrder, "sortOrder", { min: 0, max: 9999, label: "Urutan" }));
 
-  const updatable = ["question", "questionType", "options", "correctIndex", "answerText", "sortOrder"];
+  const updatable = [
+    "question",
+    "questionType",
+    "options",
+    "correctIndex",
+    "answerText",
+    "sortOrder",
+  ];
   if (!updatable.some((k) => body[k] !== undefined)) {
     errors.push(err("body", "Tidak ada field yang dapat diperbarui."));
   }
@@ -188,7 +214,13 @@ export function validateUpdateQuestion(body = {}) {
 export function validateSubmitQuiz(body = {}) {
   const errors = [];
 
-  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(body.sessionId??""))){errors.push(err("sessionId","sessionId quiz tidak valid."));}
+  if (
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      String(body.sessionId ?? ""),
+    )
+  ) {
+    errors.push(err("sessionId", "sessionId quiz tidak valid."));
+  }
 
   if (!Array.isArray(body.answers)) {
     return [err("answers", "answers harus berupa array.")];
@@ -196,7 +228,8 @@ export function validateSubmitQuiz(body = {}) {
   if (body.answers.length === 0) {
     return [err("answers", "answers tidak boleh kosong.")];
   }
-  if(body.answers.length!==5)errors.push(err("answers","Quiz Premium harus berisi tepat 5 jawaban."));
+  if (body.answers.length !== 5)
+    errors.push(err("answers", "Quiz Premium harus berisi tepat 5 jawaban."));
 
   for (const [i, a] of body.answers.entries()) {
     if (!a || typeof a !== "object") {
@@ -214,7 +247,9 @@ export function validateSubmitQuiz(body = {}) {
       errors.push(err(`answers[${i}]`, "Jawaban harus berisi selectedIndex atau answerText."));
     }
     if (hasIndex && (!Number.isInteger(Number(a.selectedIndex)) || Number(a.selectedIndex) < 0)) {
-      errors.push(err(`answers[${i}].selectedIndex`, "selectedIndex harus bilangan bulat tidak negatif."));
+      errors.push(
+        err(`answers[${i}].selectedIndex`, "selectedIndex harus bilangan bulat tidak negatif."),
+      );
     }
     if (hasText && typeof a.answerText !== "string") {
       errors.push(err(`answers[${i}].answerText`, "answerText harus berupa teks."));
@@ -231,7 +266,12 @@ export function validateSubmitQuiz(body = {}) {
           ([letter, count]) => /^[A-Z]$/.test(letter) && Number.isInteger(count) && count > 0,
         );
       if (!shapeOk) {
-        errors.push(err(`answers[${i}].mistakes`, "mistakes harus berupa peta huruf A-Z ke jumlah kesalahan."));
+        errors.push(
+          err(
+            `answers[${i}].mistakes`,
+            "mistakes harus berupa peta huruf A-Z ke jumlah kesalahan.",
+          ),
+        );
       }
     }
   }
@@ -241,13 +281,16 @@ export function validateSubmitQuiz(body = {}) {
     errors.push(err("answers", "Terdapat questionId yang dijawab lebih dari sekali."));
   }
 
-  errors.push(...validateInt(body.durationSeconds, "durationSeconds", { min: 0, max: 7200, label: "Durasi" }));
+  errors.push(
+    ...validateInt(body.durationSeconds, "durationSeconds", { min: 0, max: 7200, label: "Durasi" }),
+  );
 
   return errors;
 }
 
 export function validateReorderQuestions(body = {}) {
-  if (!Array.isArray(body.order)) return [err("order", "order harus berupa array berisi id pertanyaan.")];
+  if (!Array.isArray(body.order))
+    return [err("order", "order harus berupa array berisi id pertanyaan.")];
   if (body.order.length === 0) return [err("order", "order tidak boleh kosong.")];
   if (body.order.some((id) => !/^\d+$/.test(String(id)))) {
     return [err("order", "Seluruh id pada order harus berupa angka.")];

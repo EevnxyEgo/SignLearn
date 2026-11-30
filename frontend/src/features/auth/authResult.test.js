@@ -24,7 +24,10 @@ test("shows the server's reason rather than a guess", () => {
     "Kata sandi terlalu umum.",
   );
   assert.equal(
-    authErrorMessage({ success: false, message: "Terlalu banyak pendaftaran dari perangkat ini. Coba lagi dalam 1 jam." }),
+    authErrorMessage({
+      success: false,
+      message: "Terlalu banyak pendaftaran dari perangkat ini. Coba lagi dalam 1 jam.",
+    }),
     "Terlalu banyak pendaftaran dari perangkat ini. Coba lagi dalam 1 jam.",
   );
 });

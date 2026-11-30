@@ -25,7 +25,5 @@ export const STORAGE_KEYS = {
 
 export const API_DEFAULT_BASE_URL = "http://localhost:4788/api/v1";
 
-export const AI_SUBTITLE_PLACEHOLDER =
-  "AI subtitle generation is not implemented yet.";
-export const AI_QUIZ_GENERATOR_PLACEHOLDER =
-  "AI quiz generation is not implemented yet.";
+export const AI_SUBTITLE_PLACEHOLDER = "AI subtitle generation is not implemented yet.";
+export const AI_QUIZ_GENERATOR_PLACEHOLDER = "AI quiz generation is not implemented yet.";

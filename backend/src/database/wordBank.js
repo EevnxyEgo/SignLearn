@@ -3,7 +3,12 @@ export function spellOut(word) {
     .toUpperCase()
     .split(/\s+/)
     .filter(Boolean)
-    .map((part) => part.split("").filter((c) => /[A-Z]/.test(c)).join("-"))
+    .map((part) =>
+      part
+        .split("")
+        .filter((c) => /[A-Z]/.test(c))
+        .join("-"),
+    )
     .filter(Boolean)
     .join(" ");
 }

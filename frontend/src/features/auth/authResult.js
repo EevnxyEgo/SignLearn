@@ -5,9 +5,8 @@ export function isAuthFailure(result) {
 export function authErrorMessage(result, fallback = "Terjadi kendala. Coba lagi sebentar, ya.") {
   if (!result) return fallback;
 
-  const fieldMessage = Array.isArray(result.errors) && result.errors.length
-    ? result.errors[0]?.message
-    : null;
+  const fieldMessage =
+    Array.isArray(result.errors) && result.errors.length ? result.errors[0]?.message : null;
 
   return result.message || fieldMessage || fallback;
 }

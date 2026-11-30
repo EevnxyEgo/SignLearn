@@ -25,11 +25,19 @@ export const getById = asyncHandler(async (req, res) => {
 });
 
 export const createItem = asyncHandler(async (req, res) => {
-  created(res, { translation: await service.create(req.body) }, "Kata BISINDO berhasil ditambahkan.");
+  created(
+    res,
+    { translation: await service.create(req.body) },
+    "Kata BISINDO berhasil ditambahkan.",
+  );
 });
 
 export const updateItem = asyncHandler(async (req, res) => {
-  success(res, { translation: await service.update(req.params.id, req.body) }, "Kata BISINDO berhasil diperbarui.");
+  success(
+    res,
+    { translation: await service.update(req.params.id, req.body) },
+    "Kata BISINDO berhasil diperbarui.",
+  );
 });
 
 export const uploadImage = asyncHandler(async (req, res) => {

@@ -6,8 +6,14 @@ import { ApiError } from "../src/utils/ApiError.js";
 function capture(err, { method = "GET", url = "/api/v1/uji" } = {}) {
   const sent = {};
   const res = {
-    status(code) { sent.status = code; return this; },
-    json(body) { sent.body = body; return this; },
+    status(code) {
+      sent.status = code;
+      return this;
+    },
+    json(body) {
+      sent.body = body;
+      return this;
+    },
   };
   const errors = [];
   const realError = console.error;
@@ -76,7 +82,8 @@ test("multipart parse failures are client errors, not server errors", () => {
 
 test("known library errors keep their translated status", () => {
   const tooLarge = Object.assign(new Error("File too large"), {
-    name: "MulterError", code: "LIMIT_FILE_SIZE",
+    name: "MulterError",
+    code: "LIMIT_FILE_SIZE",
   });
   assert.equal(capture(tooLarge).status, 413);
 
@@ -91,20 +98,21 @@ test("known library errors keep their translated status", () => {
 });
 
 test("translated library errors do not carry the library's own wording", () => {
-  const duplicate = Object.assign(new Error("duplicate key value violates unique constraint \"users_email_key\""), {
-    code: "23505",
-  });
+  const duplicate = Object.assign(
+    new Error('duplicate key value violates unique constraint "users_email_key"'),
+    {
+      code: "23505",
+    },
+  );
   const result = capture(duplicate);
   assert.ok(!result.body.message.includes("users_email_key"), result.body.message);
 });
 
 test("the 404 handler does not echo an unbounded url back", () => {
   let captured = null;
-  notFoundHandler(
-    { method: "GET", originalUrl: "/api/v1/tidak-ada" },
-    {},
-    (err) => { captured = err; },
-  );
+  notFoundHandler({ method: "GET", originalUrl: "/api/v1/tidak-ada" }, {}, (err) => {
+    captured = err;
+  });
   assert.equal(captured.status, 404);
   assert.equal(captured.code, "NOT_FOUND");
 });

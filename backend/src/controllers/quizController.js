@@ -12,11 +12,7 @@ export const getQuizzesByCourse = asyncHandler(async (req, res) => {
 });
 
 export const getQuizById = asyncHandler(async (req, res) => {
-  const result = await quizService.getById(
-    req.params.courseId,
-    req.params.quizId,
-    req.user,
-  );
+  const result = await quizService.getById(req.params.courseId, req.params.quizId, req.user);
   success(res, result, "Kuis berhasil diambil.");
 });
 
@@ -64,38 +60,50 @@ export const createQuestion = asyncHandler(async (req, res) => {
 
 export const updateQuestion = asyncHandler(async (req, res) => {
   const patch = {};
-  for (const key of ["question", "questionType", "options", "correctIndex", "answerText", "sortOrder"]) {
+  for (const key of [
+    "question",
+    "questionType",
+    "options",
+    "correctIndex",
+    "answerText",
+    "sortOrder",
+  ]) {
     if (req.body[key] !== undefined) patch[key] = req.body[key];
   }
 
   const question = await quizService.updateQuestion(
-    req.params.courseId, req.params.quizId, req.params.questionId, patch,
+    req.params.courseId,
+    req.params.quizId,
+    req.params.questionId,
+    patch,
   );
   success(res, { question }, "Pertanyaan berhasil diperbarui.");
 });
 
 export const deleteQuestion = asyncHandler(async (req, res) => {
-  await quizService.removeQuestion(
-    req.params.courseId, req.params.quizId, req.params.questionId,
-  );
+  await quizService.removeQuestion(req.params.courseId, req.params.quizId, req.params.questionId);
   success(res, null, "Pertanyaan berhasil dihapus.");
 });
 
 export const reorderQuestions = asyncHandler(async (req, res) => {
   const items = await quizService.reorderQuestions(
-    req.params.courseId, req.params.quizId, req.body.order,
+    req.params.courseId,
+    req.params.quizId,
+    req.body.order,
   );
   success(res, { items }, "Urutan pertanyaan berhasil diperbarui.");
 });
 
 export const submitQuiz = asyncHandler(async (req, res) => {
-  const result = await quizService.submit(
-    req.params.courseId,
-    req.params.quizId,
-    req.user.id,
-    { sessionId:req.body.sessionId, answers: req.body.answers, durationSeconds: req.body.durationSeconds },
-  );
+  const result = await quizService.submit(req.params.courseId, req.params.quizId, req.user.id, {
+    sessionId: req.body.sessionId,
+    answers: req.body.answers,
+    durationSeconds: req.body.durationSeconds,
+  });
   created(res, { result }, result.passed ? "Selamat, Anda lulus!" : "Belum lulus. Coba lagi.");
 });
 
-export const startQuiz=asyncHandler(async(req,res)=>{const result=await quizService.start(req.params.courseId,req.params.quizId,req.user.id);created(res,result,"Quiz Premium siap dimulai.");});
+export const startQuiz = asyncHandler(async (req, res) => {
+  const result = await quizService.start(req.params.courseId, req.params.quizId, req.user.id);
+  created(res, result, "Quiz Premium siap dimulai.");
+});

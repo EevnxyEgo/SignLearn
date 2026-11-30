@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { PlayIcon, AlertCircleIcon, ArrowRightIcon, ClockIcon, RefreshIcon } from "../../components/ui/Icons";
+import {
+  PlayIcon,
+  AlertCircleIcon,
+  ArrowRightIcon,
+  ClockIcon,
+  RefreshIcon,
+} from "../../components/ui/Icons";
 import {
   THUMBNAIL_QUALITY_CHAIN,
   parseYouTubeId,
@@ -36,14 +42,22 @@ export default function YouTubeLesson({
   const [showResumePrompt, setShowResumePrompt] = useState(false);
   const resumeStartTime = useRef(null);
 
-  const currentThumbQuality = THUMBNAIL_QUALITY_CHAIN[thumbIndex] || THUMBNAIL_QUALITY_CHAIN[THUMBNAIL_QUALITY_CHAIN.length - 1];
+  const currentThumbQuality =
+    THUMBNAIL_QUALITY_CHAIN[thumbIndex] ||
+    THUMBNAIL_QUALITY_CHAIN[THUMBNAIL_QUALITY_CHAIN.length - 1];
 
   const endedCallback = useRef(onEnded);
   const durationCallback = useRef(onDurationKnown);
   const startedCallback = useRef(onStarted);
-  useEffect(() => { endedCallback.current = onEnded; }, [onEnded]);
-  useEffect(() => { durationCallback.current = onDurationKnown; }, [onDurationKnown]);
-  useEffect(() => { startedCallback.current = onStarted; }, [onStarted]);
+  useEffect(() => {
+    endedCallback.current = onEnded;
+  }, [onEnded]);
+  useEffect(() => {
+    durationCallback.current = onDurationKnown;
+  }, [onDurationKnown]);
+  useEffect(() => {
+    startedCallback.current = onStarted;
+  }, [onStarted]);
 
   useEffect(() => {
     if (!videoId) return;
@@ -54,20 +68,26 @@ export default function YouTubeLesson({
     }
   }, [videoId]);
 
-  const savePosition = useCallback((position) => {
-    if (!videoId || !Number.isFinite(position)) return;
-    writeItem(resumeKey(videoId), Math.floor(position));
-  }, [videoId]);
+  const savePosition = useCallback(
+    (position) => {
+      if (!videoId || !Number.isFinite(position)) return;
+      writeItem(resumeKey(videoId), Math.floor(position));
+    },
+    [videoId],
+  );
 
   const clearResume = useCallback(() => {
     if (!videoId) return;
     removeItem(resumeKey(videoId));
   }, [videoId]);
 
-  useEffect(() => () => {
-    playerRef.current?.destroy?.();
-    playerRef.current = null;
-  }, []);
+  useEffect(
+    () => () => {
+      playerRef.current?.destroy?.();
+      playerRef.current = null;
+    },
+    [],
+  );
 
   const handleThumbError = useCallback(() => {
     setThumbIndex((prev) => {
@@ -76,76 +96,79 @@ export default function YouTubeLesson({
     });
   }, []);
 
-  const start = useCallback(async (startFrom) => {
-    if (!videoId || (phase !== "idle" && phase !== "resuming")) return;
-    setPhase("loading");
-    resumeStartTime.current = startFrom || null;
+  const start = useCallback(
+    async (startFrom) => {
+      if (!videoId || (phase !== "idle" && phase !== "resuming")) return;
+      setPhase("loading");
+      resumeStartTime.current = startFrom || null;
 
-    let YT;
-    try {
-      YT = await loadYouTubeApi();
-    } catch {
-      if (!startedRef.current) {
-        startedRef.current = true;
-        startedCallback.current?.();
+      let YT;
+      try {
+        YT = await loadYouTubeApi();
+      } catch {
+        if (!startedRef.current) {
+          startedRef.current = true;
+          startedCallback.current?.();
+        }
+        setPhase("iframe");
+        return;
       }
-      setPhase("iframe");
-      return;
-    }
-    if (!containerRef.current) return;
+      if (!containerRef.current) return;
 
-    const playerVars = {
-      autoplay: 1,
-      rel: 0,
-      modestbranding: 1,
-      playsinline: 1,
-    };
+      const playerVars = {
+        autoplay: 1,
+        rel: 0,
+        modestbranding: 1,
+        playsinline: 1,
+      };
 
-    if (startFrom && startFrom > 0) {
-      playerVars.start = Math.floor(startFrom);
-    }
+      if (startFrom && startFrom > 0) {
+        playerVars.start = Math.floor(startFrom);
+      }
 
-    playerRef.current = new YT.Player(containerRef.current, {
-      videoId,
-      playerVars,
-      events: {
-        onReady: (event) => {
-          setPhase("playing");
-          const duration = event.target?.getDuration?.();
-          if (Number.isFinite(duration) && duration > 0) {
-            durationCallback.current?.(duration);
-          }
-          if (startFrom && startFrom > 0 && playerVars.start === undefined) {
-            event.target.seekTo(startFrom, true);
-          }
+      playerRef.current = new YT.Player(containerRef.current, {
+        videoId,
+        playerVars,
+        events: {
+          onReady: (event) => {
+            setPhase("playing");
+            const duration = event.target?.getDuration?.();
+            if (Number.isFinite(duration) && duration > 0) {
+              durationCallback.current?.(duration);
+            }
+            if (startFrom && startFrom > 0 && playerVars.start === undefined) {
+              event.target.seekTo(startFrom, true);
+            }
+          },
+          onStateChange: (event) => {
+            if (event.data === YT.PlayerState.PLAYING && !startedRef.current) {
+              startedRef.current = true;
+              startedCallback.current?.();
+            }
+            if (event.data === YT.PlayerState.PLAYING) {
+              const intervalId = setInterval(() => {
+                const pos = playerRef.current?.getCurrentTime?.();
+                if (Number.isFinite(pos)) savePosition(pos);
+              }, 5000);
+              playerRef.current._positionInterval = intervalId;
+            } else if (playerRef.current?._positionInterval) {
+              clearInterval(playerRef.current._positionInterval);
+              playerRef.current._positionInterval = null;
+            }
+            if (event.data !== YT.PlayerState.ENDED || endedRef.current) return;
+            endedRef.current = true;
+            clearResume();
+            endedCallback.current?.();
+          },
+          onError: (event) => {
+            if (EMBED_BLOCKED_CODES.has(event.data)) setPhase("blocked");
+            else setPhase("iframe");
+          },
         },
-        onStateChange: (event) => {
-          if (event.data === YT.PlayerState.PLAYING && !startedRef.current) {
-            startedRef.current = true;
-            startedCallback.current?.();
-          }
-          if (event.data === YT.PlayerState.PLAYING) {
-            const intervalId = setInterval(() => {
-              const pos = playerRef.current?.getCurrentTime?.();
-              if (Number.isFinite(pos)) savePosition(pos);
-            }, 5000);
-            playerRef.current._positionInterval = intervalId;
-          } else if (playerRef.current?._positionInterval) {
-            clearInterval(playerRef.current._positionInterval);
-            playerRef.current._positionInterval = null;
-          }
-          if (event.data !== YT.PlayerState.ENDED || endedRef.current) return;
-          endedRef.current = true;
-          clearResume();
-          endedCallback.current?.();
-        },
-        onError: (event) => {
-          if (EMBED_BLOCKED_CODES.has(event.data)) setPhase("blocked");
-          else setPhase("iframe");
-        },
-      },
-    });
-  }, [videoId, phase, savePosition, clearResume]);
+      });
+    },
+    [videoId, phase, savePosition, clearResume],
+  );
 
   const handleResumeFromSaved = useCallback(() => {
     setShowResumePrompt(false);
@@ -232,9 +255,7 @@ export default function YouTubeLesson({
         aria-label={`Putar video: ${title || "pelajaran"}`}
         className="lesson-yt-play-area"
       >
-        {!thumbLoaded && (
-          <div className="absolute inset-0 lesson-yt-thumb-skeleton" />
-        )}
+        {!thumbLoaded && <div className="absolute inset-0 lesson-yt-thumb-skeleton" />}
 
         <img
           src={thumbSrc}
@@ -251,21 +272,25 @@ export default function YouTubeLesson({
           <span className="lesson-yt-play-btn">
             <PlayIcon size={32} className="ml-1 text-white" />
           </span>
-          {title && (
-            <span className="lesson-yt-title">{title}</span>
-          )}
+          {title && <span className="lesson-yt-title">{title}</span>}
         </span>
       </button>
 
       {showResumePrompt && resumePosition && (
-        <div className="lesson-yt-resume-overlay" role="dialog" aria-label="Lanjutkan dari terakhir ditonton">
+        <div
+          className="lesson-yt-resume-overlay"
+          role="dialog"
+          aria-label="Lanjutkan dari terakhir ditonton"
+        >
           <div className="lesson-yt-resume-card">
             <div className="lesson-yt-resume-icon">
               <ClockIcon size={20} />
             </div>
             <div className="lesson-yt-resume-text">
               <p className="lesson-yt-resume-heading">Lanjutkan dari terakhir kamu belajar?</p>
-              <p className="lesson-yt-resume-time">Terakhir ditonton: {formatDuration(resumePosition)}</p>
+              <p className="lesson-yt-resume-time">
+                Terakhir ditonton: {formatDuration(resumePosition)}
+              </p>
             </div>
             <div className="lesson-yt-resume-actions">
               <button
@@ -293,19 +318,13 @@ export default function YouTubeLesson({
 }
 
 function Frame({ children, className = "" }) {
-  return (
-    <div className={`lesson-yt-frame ${className}`}>
-      {children}
-    </div>
-  );
+  return <div className={`lesson-yt-frame ${className}`}>{children}</div>;
 }
 
 function Notice({ icon, title, detail, action }) {
   return (
     <div className="lesson-yt-notice">
-      <span className="lesson-yt-notice-icon">
-        {icon}
-      </span>
+      <span className="lesson-yt-notice-icon">{icon}</span>
       <p className="text-sm font-semibold text-white">{title}</p>
       <p className="max-w-md text-xs leading-relaxed text-white/70">{detail}</p>
       {action}

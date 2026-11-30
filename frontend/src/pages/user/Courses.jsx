@@ -52,22 +52,25 @@ export default function Courses() {
 
   const updateParams = useCallback(
     (next) => {
-      setSearchParams((prev) => {
-        const params = new URLSearchParams(prev);
-        if (next.search !== undefined) {
-          if (next.search) params.set("search", next.search);
-          else params.delete("search");
-        }
-        if (next.level !== undefined) {
-          if (next.level && next.level !== "Semua") params.set("level", next.level);
-          else params.delete("level");
-        }
-        if (next.page !== undefined) {
-          if (next.page > 1) params.set("page", String(next.page));
-          else params.delete("page");
-        }
-        return params;
-      }, { replace: true });
+      setSearchParams(
+        (prev) => {
+          const params = new URLSearchParams(prev);
+          if (next.search !== undefined) {
+            if (next.search) params.set("search", next.search);
+            else params.delete("search");
+          }
+          if (next.level !== undefined) {
+            if (next.level && next.level !== "Semua") params.set("level", next.level);
+            else params.delete("level");
+          }
+          if (next.page !== undefined) {
+            if (next.page > 1) params.set("page", String(next.page));
+            else params.delete("page");
+          }
+          return params;
+        },
+        { replace: true },
+      );
     },
     [setSearchParams],
   );
@@ -132,9 +135,7 @@ export default function Courses() {
   const locked = paginatedCourses.filter((course) => course.isLocked);
 
   const getProgress = (course) =>
-    course.totalLessons
-      ? Math.round((course.completedLessons / course.totalLessons) * 100)
-      : 0;
+    course.totalLessons ? Math.round((course.completedLessons / course.totalLessons) * 100) : 0;
 
   const openCourse = async (course) => {
     if (course.isLocked) return;
@@ -198,8 +199,14 @@ export default function Courses() {
             <span
               style={{
                 width: `${(() => {
-                  const total = COURSES.reduce((sum, course) => sum + (course.totalLessons ?? 0), 0);
-                  const completed = COURSES.reduce((sum, course) => sum + (course.completedLessons ?? 0), 0);
+                  const total = COURSES.reduce(
+                    (sum, course) => sum + (course.totalLessons ?? 0),
+                    0,
+                  );
+                  const completed = COURSES.reduce(
+                    (sum, course) => sum + (course.completedLessons ?? 0),
+                    0,
+                  );
                   return total ? Math.round((completed / total) * 100) : 0;
                 })()}%`,
               }}
@@ -263,9 +270,7 @@ export default function Courses() {
         <div className="courses-section-heading">
           <div>
             <h2>Pelajaran Untukmu</h2>
-            <p>
-              {filtered.length} pilihan belajar ditemukan
-            </p>
+            <p>{filtered.length} pilihan belajar ditemukan</p>
           </div>
           {(search || filter !== "Semua") && (
             <button type="button" onClick={handleReset} className="courses-reset">
@@ -439,11 +444,7 @@ export default function Courses() {
             </div>
             <strong>Pelajaran belum ditemukan</strong>
             <span>Coba gunakan kata kunci lain atau ubah tingkat pembelajaran.</span>
-            <button
-              type="button"
-              onClick={handleReset}
-              className="courses-empty-reset"
-            >
+            <button type="button" onClick={handleReset} className="courses-empty-reset">
               Reset pencarian
             </button>
           </div>

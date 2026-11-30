@@ -48,8 +48,13 @@ export async function categories(viewer = null) {
 export async function create(data) {
   try {
     return await repository.create({
-      category: "Umum", status: "active", description: null,
-      signImage: null, signVideo: null, aliases: [], ...clean(data),
+      category: "Umum",
+      status: "active",
+      description: null,
+      signImage: null,
+      signVideo: null,
+      aliases: [],
+      ...clean(data),
     });
   } catch (error) {
     if (error.code === "23505") throw ApiError.conflict("Kata atau alias tersebut sudah tersedia.");
@@ -58,11 +63,9 @@ export async function create(data) {
 }
 
 export async function update(id, data) {
-  if (!await repository.findById(id)) throw ApiError.notFound("Kata BISINDO tidak ditemukan.");
+  if (!(await repository.findById(id))) throw ApiError.notFound("Kata BISINDO tidak ditemukan.");
   const patch = clean(data);
-  const previousImage = patch.signImage !== undefined
-    ? await repository.findImageMedia(id)
-    : null;
+  const previousImage = patch.signImage !== undefined ? await repository.findImageMedia(id) : null;
   if (previousImage && patch.signImage === previousImage.url) delete patch.signImage;
   try {
     const item = await repository.update(id, patch);
@@ -78,7 +81,7 @@ export async function update(id, data) {
 
 export async function remove(id) {
   const image = await repository.findImageMedia(id);
-  if (!image || !await repository.remove(id)) {
+  if (!image || !(await repository.remove(id))) {
     throw ApiError.notFound("Kata BISINDO tidak ditemukan.");
   }
   await destroyImageBestEffort(image.publicId);

@@ -48,12 +48,7 @@ export async function authenticate(req, _res, next) {
   const token = extractBearer(req);
 
   if (!token) {
-    return next(
-      ApiError.unauthorized(
-        "Token autentikasi diperlukan.",
-        ERROR_CODES.TOKEN_MISSING,
-      ),
-    );
+    return next(ApiError.unauthorized("Token autentikasi diperlukan.", ERROR_CODES.TOKEN_MISSING));
   }
 
   try {

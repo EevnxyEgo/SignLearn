@@ -35,8 +35,8 @@ export function spellPhrase(text) {
 }
 
 export function toSpellingText(text) {
-  return spellPhrase(text).words
-    .map((word) => word.letters.join("-"))
+  return spellPhrase(text)
+    .words.map((word) => word.letters.join("-"))
     .join(" ");
 }
 

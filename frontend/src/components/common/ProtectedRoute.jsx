@@ -23,10 +23,7 @@ export default function ProtectedRoute({ allowedRoles, fallbackPath }) {
   if (allowedRoles && !allowedRoles.includes(currentUser.role)) {
     return (
       <Navigate
-        to={
-          fallbackPath ||
-          (currentUser.role === "admin" ? "/admin/dashboard" : "/dashboard")
-        }
+        to={fallbackPath || (currentUser.role === "admin" ? "/admin/dashboard" : "/dashboard")}
         replace
       />
     );

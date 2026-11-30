@@ -15,9 +15,8 @@ export default function SpelledPhrase({ spelled, reducedMotion }) {
   const timerRef = useRef(null);
 
   const flat = useMemo(
-    () => spelled.words.flatMap((word, wordIndex) =>
-      word.letters.map((char) => ({ char, wordIndex })),
-    ),
+    () =>
+      spelled.words.flatMap((word, wordIndex) => word.letters.map((char) => ({ char, wordIndex }))),
     [spelled],
   );
 
@@ -27,13 +26,18 @@ export default function SpelledPhrase({ spelled, reducedMotion }) {
     setCursor(-1);
   }, []);
 
-  useEffect(() => { stop(); }, [spelled, stop]);
+  useEffect(() => {
+    stop();
+  }, [spelled, stop]);
   useEffect(() => stop, [stop]);
 
   const playing = cursor >= 0;
 
   const play = () => {
-    if (playing) { stop(); return; }
+    if (playing) {
+      stop();
+      return;
+    }
     if (!flat.length) return;
 
     setCursor(0);

@@ -35,29 +35,26 @@ export function AccessibilityProvider({ children }) {
   }, [preferences]);
 
   const updatePreference = useCallback((key, value) => {
-    setPreferences((current) =>
-      sanitizeAccessibilityPreferences({ ...current, [key]: value }),
-    );
+    setPreferences((current) => sanitizeAccessibilityPreferences({ ...current, [key]: value }));
   }, []);
 
   const resetAccessibility = useCallback(() => {
     setPreferences({ ...DEFAULT_ACCESSIBILITY_PREFERENCES });
   }, []);
 
-  const value = useMemo(() => ({
-    ...preferences,
-    setTextSize: (textSize) => updatePreference("textSize", textSize),
-    setHighContrast: (enabled) => updatePreference("highContrast", enabled),
-    setReduceMotion: (enabled) => updatePreference("reduceMotion", enabled),
-    setTheme: (theme) => updatePreference("theme", theme),
-    resetAccessibility,
-  }), [preferences, resetAccessibility, updatePreference]);
-
-  return (
-    <AccessibilityContext.Provider value={value}>
-      {children}
-    </AccessibilityContext.Provider>
+  const value = useMemo(
+    () => ({
+      ...preferences,
+      setTextSize: (textSize) => updatePreference("textSize", textSize),
+      setHighContrast: (enabled) => updatePreference("highContrast", enabled),
+      setReduceMotion: (enabled) => updatePreference("reduceMotion", enabled),
+      setTheme: (theme) => updatePreference("theme", theme),
+      resetAccessibility,
+    }),
+    [preferences, resetAccessibility, updatePreference],
   );
+
+  return <AccessibilityContext.Provider value={value}>{children}</AccessibilityContext.Provider>;
 }
 
 export function useAccessibility() {

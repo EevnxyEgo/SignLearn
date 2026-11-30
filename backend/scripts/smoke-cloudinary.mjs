@@ -17,7 +17,9 @@ const WEBP_A_PATH = new URL("frontend/src/assets/bisindo/a.webp", ROOT);
 const WEBP_B_PATH = new URL("frontend/src/assets/bisindo/b.webp", ROOT);
 
 const stamp = `${Date.now()}-${randomUUID().slice(0, 8)}`;
-const suffix = randomUUID().replace(/[^a-f]/g, "").slice(0, 8);
+const suffix = randomUUID()
+  .replace(/[^a-f]/g, "")
+  .slice(0, 8);
 const adminEmail = `cloudinary-admin-${stamp}@signlearn.test`;
 const userEmail = `cloudinary-user-${stamp}@signlearn.test`;
 const password = "Langit#Uji2026";
@@ -80,7 +82,7 @@ async function cloudinaryResourceExists(publicId) {
 
 async function waitUntilDeleted(publicId) {
   for (let attempt = 0; attempt < 12; attempt += 1) {
-    if (!await cloudinaryResourceExists(publicId)) return true;
+    if (!(await cloudinaryResourceExists(publicId))) return true;
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
   return false;
@@ -128,10 +130,9 @@ async function cleanup() {
   if (courseId) {
     await query("DELETE FROM courses WHERE id = $1", [courseId]).catch(() => {});
   }
-  await query(
-    "DELETE FROM users WHERE email = ANY($1::text[])",
-    [[adminEmail, userEmail]],
-  ).catch(() => {});
+  await query("DELETE FROM users WHERE email = ANY($1::text[])", [[adminEmail, userEmail]]).catch(
+    () => {},
+  );
 }
 
 async function main() {
@@ -168,7 +169,11 @@ async function main() {
     method: "POST",
     body: { email: userEmail, password },
   });
-  check("user terverifikasi dapat login", userLogin.response.status === 200, `${userLogin.response.status}`);
+  check(
+    "user terverifikasi dapat login",
+    userLogin.response.status === 200,
+    `${userLogin.response.status}`,
+  );
   userToken = userLogin.data.accessToken;
   const userId = user.id;
 
@@ -178,10 +183,17 @@ async function main() {
     token: userToken,
     form: await imageForm(PNG_PATH, "image/png", "avatar-smoke.png"),
   });
-  check("upload avatar PNG berhasil", firstAvatar.response.status === 200, `${firstAvatar.response.status}`);
+  check(
+    "upload avatar PNG berhasil",
+    firstAvatar.response.status === 200,
+    `${firstAvatar.response.status}`,
+  );
   const firstAvatarMedia = await readMedia("users", userId, "avatar", "avatar_public_id");
   createdPublicIds.add(firstAvatarMedia.public_id);
-  check("URL dan public ID avatar tersimpan", Boolean(firstAvatarMedia.url && firstAvatarMedia.public_id));
+  check(
+    "URL dan public ID avatar tersimpan",
+    Boolean(firstAvatarMedia.url && firstAvatarMedia.public_id),
+  );
   check("URL avatar memakai HTTPS", firstAvatarMedia.url.startsWith("https://"));
   await assertCdnImage(firstAvatarMedia.url, "avatar PNG");
 
@@ -190,15 +202,25 @@ async function main() {
     token: userToken,
     form: await imageForm(WEBP_A_PATH, "image/webp", "avatar-replacement.webp"),
   });
-  check("penggantian avatar WebP berhasil", secondAvatar.response.status === 200, `${secondAvatar.response.status}`);
+  check(
+    "penggantian avatar WebP berhasil",
+    secondAvatar.response.status === 200,
+    `${secondAvatar.response.status}`,
+  );
   const secondAvatarMedia = await readMedia("users", userId, "avatar", "avatar_public_id");
   createdPublicIds.add(secondAvatarMedia.public_id);
-  check("public ID berubah saat avatar diganti", secondAvatarMedia.public_id !== firstAvatarMedia.public_id);
+  check(
+    "public ID berubah saat avatar diganti",
+    secondAvatarMedia.public_id !== firstAvatarMedia.public_id,
+  );
   check("aset avatar lama terhapus", await waitUntilDeleted(firstAvatarMedia.public_id));
   await assertCdnImage(secondAvatarMedia.url, "avatar WebP");
 
   const profile = await call("/users/profile", { token: userToken });
-  check("GET profil mengembalikan URL Cloudinary", profile.data.user.avatar === secondAvatarMedia.url);
+  check(
+    "GET profil mengembalikan URL Cloudinary",
+    profile.data.user.avatar === secondAvatarMedia.url,
+  );
 
   console.log("\n  Thumbnail kursus");
   const course = await call("/courses", {
@@ -214,7 +236,11 @@ async function main() {
     token: adminToken,
     form: await imageForm(PNG_PATH, "image/png", "course-thumbnail.png"),
   });
-  check("upload thumbnail kursus berhasil", courseUpload.response.status === 200, `${courseUpload.response.status}`);
+  check(
+    "upload thumbnail kursus berhasil",
+    courseUpload.response.status === 200,
+    `${courseUpload.response.status}`,
+  );
   const courseMedia = await readMedia("courses", courseId, "thumbnail", "thumbnail_public_id");
   createdPublicIds.add(courseMedia.public_id);
   check("URL dan public ID thumbnail tersimpan", Boolean(courseMedia.url && courseMedia.public_id));
@@ -233,7 +259,11 @@ async function main() {
       aliases: [],
     },
   });
-  check("kata sementara dibuat", translation.response.status === 201, `${translation.response.status}`);
+  check(
+    "kata sementara dibuat",
+    translation.response.status === 201,
+    `${translation.response.status}`,
+  );
   translationId = translation.data.translation.id;
 
   const translationUpload = await call(`/translations/${translationId}/image`, {
@@ -241,7 +271,11 @@ async function main() {
     token: adminToken,
     form: await imageForm(WEBP_B_PATH, "image/webp", "word-bank.webp"),
   });
-  check("upload gambar bank kata berhasil", translationUpload.response.status === 200, `${translationUpload.response.status}`);
+  check(
+    "upload gambar bank kata berhasil",
+    translationUpload.response.status === 200,
+    `${translationUpload.response.status}`,
+  );
   const translationMedia = await readMedia(
     "translations",
     translationId,
@@ -249,7 +283,10 @@ async function main() {
     "sign_image_public_id",
   );
   createdPublicIds.add(translationMedia.public_id);
-  check("URL dan public ID bank kata tersimpan", Boolean(translationMedia.url && translationMedia.public_id));
+  check(
+    "URL dan public ID bank kata tersimpan",
+    Boolean(translationMedia.url && translationMedia.public_id),
+  );
   await assertCdnImage(translationMedia.url, "gambar bank kata");
 
   const learnerWord = await call(`/translations/${translationId}`, {

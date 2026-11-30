@@ -43,28 +43,25 @@ export default function ForgotPassword() {
           Kembali ke halaman masuk
         </button>
 
-        <BrandLogo className="forgot-password-brand" ariaLabel="SignLearn Kids, kembali ke beranda" />
+        <BrandLogo
+          className="forgot-password-brand"
+          ariaLabel="SignLearn Kids, kembali ke beranda"
+        />
 
         {!sent ? (
           <div className="bg-[var(--surface)] rounded-3xl p-8 shadow-sm border border-[var(--border)]">
             <div className="w-14 h-14 bg-[var(--primary-light)] rounded-2xl flex items-center justify-center mb-5 text-2xl">
               🔐
             </div>
-            <h1 className="text-2xl font-extrabold text-[var(--text)] mb-2">
-              Lupa Kata Sandi?
-            </h1>
+            <h1 className="text-2xl font-extrabold text-[var(--text)] mb-2">Lupa Kata Sandi?</h1>
             <p className="text-sm text-[var(--text-muted)] mb-6">
-              Masukkan alamat email yang terdaftar. Kami akan mengirimkan kode
-              6 angka untuk mengatur ulang kata sandi Anda.
+              Masukkan alamat email yang terdaftar. Kami akan mengirimkan kode 6 angka untuk
+              mengatur ulang kata sandi Anda.
             </p>
 
             {error && (
               <div className="mb-4">
-                <Alert
-                  type="danger"
-                  message={error}
-                  onClose={() => setError("")}
-                />
+                <Alert type="danger" message={error} onClose={() => setError("")} />
               </div>
             )}
 
@@ -80,11 +77,7 @@ export default function ForgotPassword() {
               <Button type="submit" fullWidth size="lg" disabled={loading}>
                 {loading ? (
                   <span className="flex items-center gap-2">
-                    <svg
-                      className="animate-spin w-4 h-4"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                    >
+                    <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
                       <circle
                         className="opacity-25"
                         cx="12"
@@ -122,18 +115,14 @@ export default function ForgotPassword() {
             <div className="w-16 h-16 bg-[var(--success-light)] rounded-full flex items-center justify-center mx-auto mb-5">
               <CheckCircleIcon size={32} className="text-[#2ECC71]" />
             </div>
-            <h1 className="text-2xl font-extrabold text-[var(--text)] mb-3">
-              Permintaan Terkirim
-            </h1>
+            <h1 className="text-2xl font-extrabold text-[var(--text)] mb-3">Permintaan Terkirim</h1>
             <p className="text-sm text-[var(--text-muted)] mb-2">
               Bila email ini terdaftar, kode reset kata sandi telah dikirim ke:
             </p>
             <p className="font-semibold text-[var(--text)] mb-5">{email}</p>
 
             <div className="bg-[var(--surface-2)] rounded-xl p-4 mb-6 text-left text-sm text-[var(--text-muted)]">
-              <p className="font-medium text-[var(--text)] mb-2">
-                📌 Langkah selanjutnya:
-              </p>
+              <p className="font-medium text-[var(--text)] mb-2">📌 Langkah selanjutnya:</p>
               <ol className="space-y-1 list-decimal list-inside">
                 <li>Buka kotak masuk email Anda</li>
                 <li>Salin kode 6 angka dari email</li>
@@ -144,26 +133,14 @@ export default function ForgotPassword() {
 
             <Button
               fullWidth
-              onClick={() =>
-                navigate(`/reset-password?email=${encodeURIComponent(email.trim())}`)
-              }
+              onClick={() => navigate(`/reset-password?email=${encodeURIComponent(email.trim())}`)}
             >
               Masukkan kode dari email
             </Button>
-            <Button
-              variant="secondary"
-              fullWidth
-              onClick={() => setSent(false)}
-              className="mt-2"
-            >
+            <Button variant="secondary" fullWidth onClick={() => setSent(false)} className="mt-2">
               Kirim Ulang Permintaan
             </Button>
-            <Button
-              variant="ghost"
-              fullWidth
-              onClick={() => navigate("/login")}
-              className="mt-2"
-            >
+            <Button variant="ghost" fullWidth onClick={() => navigate("/login")} className="mt-2">
               Kembali ke Masuk
             </Button>
           </div>

@@ -32,7 +32,9 @@ function check(label, condition, detail = "") {
 }
 
 class Jar {
-  constructor() { this.cookies = new Map(); }
+  constructor() {
+    this.cookies = new Map();
+  }
 
   absorb(response) {
     const raw = response.headers.getSetCookie?.() ?? [];
@@ -72,7 +74,9 @@ async function call(path, { method = "GET", body, token, jar } = {}) {
 
   const setCookie = jar ? jar.absorb(res) : [];
   let json = null;
-  try { json = await res.json(); } catch { }
+  try {
+    json = await res.json();
+  } catch {}
 
   return { status: res.status, body: json, setCookie };
 }
@@ -82,10 +86,18 @@ async function main() {
   console.log(c.dim(`  target : ${API}`));
   console.log(c.dim(`  akun   : ${TEST_EMAIL}\n`));
 
-  const health = await fetch(`${BASE}/api/health`).then((r) => r.json()).catch(() => null);
-  check("server merespons", health?.status === "ok", health ? `env=${health.environment}` : "tidak dapat dihubungi");
+  const health = await fetch(`${BASE}/api/health`)
+    .then((r) => r.json())
+    .catch(() => null);
+  check(
+    "server merespons",
+    health?.status === "ok",
+    health ? `env=${health.environment}` : "tidak dapat dihubungi",
+  );
   if (!health) {
-    console.log(`\n  ${c.no("Server tidak dapat dihubungi.")} Jalankan 'npm run dev' lebih dulu.\n`);
+    console.log(
+      `\n  ${c.no("Server tidak dapat dihubungi.")} Jalankan 'npm run dev' lebih dulu.\n`,
+    );
     process.exit(1);
   }
 
@@ -95,8 +107,11 @@ async function main() {
     body: { name: "Uji Lemah", email: `weak+${STAMP}@signlearn.test`, password: "11111111" },
   });
   check("kata sandi lemah ditolak", weak.status === 422, `${weak.status} ${weak.body?.code ?? ""}`);
-  check("error dikembalikan per field", Array.isArray(weak.body?.errors) && weak.body.errors.length > 0,
-    `${weak.body?.errors?.length ?? 0} pelanggaran`);
+  check(
+    "error dikembalikan per field",
+    Array.isArray(weak.body?.errors) && weak.body.errors.length > 0,
+    `${weak.body?.errors?.length ?? 0} pelanggaran`,
+  );
 
   console.log(c.b("\n  Register"));
   const jar = new Jar();
@@ -110,8 +125,10 @@ async function main() {
   check("email dinormalisasi", reg.body?.data?.email === TEST_EMAIL.toLowerCase());
   check("access token belum diterbitkan", !reg.body?.data?.accessToken);
   check("refreshToken TIDAK di body", !("refreshToken" in (reg.body?.data ?? {})));
-  check("kode verifikasi tidak bocor ke frontend",
-    !Object.keys(reg.body?.data ?? {}).some((k) => /code|token/i.test(k)));
+  check(
+    "kode verifikasi tidak bocor ke frontend",
+    !Object.keys(reg.body?.data ?? {}).some((k) => /code|token/i.test(k)),
+  );
 
   const cookieLine = reg.setCookie[0] ?? "";
   check("cookie sesi belum dipasang", cookieLine === "");
@@ -123,8 +140,10 @@ async function main() {
     [TEST_EMAIL],
   );
   const userId = storedUser.rows[0]?.id;
-  check("akun tersimpan sebagai belum terverifikasi",
-    Boolean(userId) && storedUser.rows[0].email_verified_at === null);
+  check(
+    "akun tersimpan sebagai belum terverifikasi",
+    Boolean(userId) && storedUser.rows[0].email_verified_at === null,
+  );
   check("avatar bawaan langsung tersimpan", storedUser.rows[0]?.avatar === "luna");
   check(
     "tanggal bergabung sama dengan tanggal pendaftaran di Jakarta",
@@ -138,31 +157,37 @@ async function main() {
       WHERE user_id=$1 ORDER BY id DESC LIMIT 1`,
     [userId],
   );
-  check("kode hanya tersimpan sebagai HMAC SHA-256",
-    /^[a-f0-9]{64}$/.test(storedCode.rows[0]?.token_hash ?? ""));
+  check(
+    "kode hanya tersimpan sebagai HMAC SHA-256",
+    /^[a-f0-9]{64}$/.test(storedCode.rows[0]?.token_hash ?? ""),
+  );
 
   const unverifiedLogin = await call("/auth/login", {
     method: "POST",
     body: { email: TEST_EMAIL, password: TEST_PASSWORD },
   });
-  check("login ditolak sebelum email terverifikasi",
+  check(
+    "login ditolak sebelum email terverifikasi",
     unverifiedLogin.status === 403 && unverifiedLogin.body?.code === "EMAIL_NOT_VERIFIED",
-    `${unverifiedLogin.status} ${unverifiedLogin.body?.code ?? ""}`);
+    `${unverifiedLogin.status} ${unverifiedLogin.body?.code ?? ""}`,
+  );
 
-  const invalidCode = storedCode.rows[0].token_hash ===
+  const invalidCode =
+    storedCode.rows[0].token_hash ===
     hashEmailVerificationCode(userId, "000000", env.jwt.accessSecret)
-    ? "000001"
-    : "000000";
+      ? "000001"
+      : "000000";
   const invalidVerification = await call("/auth/verify-email", {
     method: "POST",
     body: { email: TEST_EMAIL, code: invalidCode },
   });
-  check("kode salah ditolak tanpa detail sensitif",
-    invalidVerification.status === 401 && invalidVerification.body?.code === "TOKEN_INVALID");
-  const afterInvalid = await query(
-    "SELECT attempts FROM email_verification_tokens WHERE id=$1",
-    [storedCode.rows[0]?.id],
+  check(
+    "kode salah ditolak tanpa detail sensitif",
+    invalidVerification.status === 401 && invalidVerification.body?.code === "TOKEN_INVALID",
   );
+  const afterInvalid = await query("SELECT attempts FROM email_verification_tokens WHERE id=$1", [
+    storedCode.rows[0]?.id,
+  ]);
   check("percobaan kode salah tercatat", Number(afterInvalid.rows[0]?.attempts) === 1);
 
   for (let attempt = 1; attempt < 5; attempt += 1) {
@@ -175,8 +200,10 @@ async function main() {
     "SELECT attempts, used_at FROM email_verification_tokens WHERE id=$1",
     [storedCode.rows[0]?.id],
   );
-  check("kode dibakar setelah lima tebakan salah",
-    Number(burnedCode.rows[0]?.attempts) === 5 && burnedCode.rows[0]?.used_at !== null);
+  check(
+    "kode dibakar setelah lima tebakan salah",
+    Number(burnedCode.rows[0]?.attempts) === 5 && burnedCode.rows[0]?.used_at !== null,
+  );
 
   const immediateResend = await call("/auth/verify-email/resend", {
     method: "POST",
@@ -203,15 +230,19 @@ async function main() {
       WHERE user_id=$1 ORDER BY id DESC`,
     [userId],
   );
-  check("resend membakar kode lama dan membuat satu kode baru",
-    resentCodes.rows.length === 2 && resentCodes.rows[1].used_at !== null && resentCodes.rows[0].used_at === null);
+  check(
+    "resend membakar kode lama dan membuat satu kode baru",
+    resentCodes.rows.length === 2 &&
+      resentCodes.rows[1].used_at !== null &&
+      resentCodes.rows[0].used_at === null,
+  );
 
   const verificationCode = "483921";
   const activeCodeId = resentCodes.rows[0].id;
-  await query(
-    "UPDATE email_verification_tokens SET token_hash=$2 WHERE id=$1",
-    [activeCodeId, hashEmailVerificationCode(userId, verificationCode, env.jwt.accessSecret)],
-  );
+  await query("UPDATE email_verification_tokens SET token_hash=$2 WHERE id=$1", [
+    activeCodeId,
+    hashEmailVerificationCode(userId, verificationCode, env.jwt.accessSecret),
+  ]);
   const verifiedJar = new Jar();
   const verified = await call("/auth/verify-email", {
     method: "POST",
@@ -219,13 +250,21 @@ async function main() {
     body: { email: TEST_EMAIL, code: verificationCode },
   });
   check("kode benar memverifikasi sekaligus masuk", verified.status === 200);
-  check("status email terverifikasi dikembalikan", verified.body?.data?.user?.emailVerified === true);
-  check("access token diterbitkan setelah verifikasi",
-    typeof verified.body?.data?.accessToken === "string");
+  check(
+    "status email terverifikasi dikembalikan",
+    verified.body?.data?.user?.emailVerified === true,
+  );
+  check(
+    "access token diterbitkan setelah verifikasi",
+    typeof verified.body?.data?.accessToken === "string",
+  );
   const verifiedCookie = verified.setCookie[0] ?? "";
   check("cookie HttpOnly dipasang setelah verifikasi", /HttpOnly/i.test(verifiedCookie));
-  check("cookie dibatasi ke path auth", /Path=\/api\/v1\/auth/i.test(verifiedCookie),
-    verifiedCookie.match(/Path=[^;]+/i)?.[0] ?? "");
+  check(
+    "cookie dibatasi ke path auth",
+    /Path=\/api\/v1\/auth/i.test(verifiedCookie),
+    verifiedCookie.match(/Path=[^;]+/i)?.[0] ?? "",
+  );
 
   const replay = await call("/auth/verify-email", {
     method: "POST",
@@ -236,7 +275,8 @@ async function main() {
   console.log(c.b("\n  Login"));
   const loginJar = new Jar();
   const login = await call("/auth/login", {
-    method: "POST", jar: loginJar,
+    method: "POST",
+    jar: loginJar,
     body: { email: TEST_EMAIL, password: TEST_PASSWORD },
   });
   check("login berhasil", login.status === 200, `${login.status}`);
@@ -244,8 +284,10 @@ async function main() {
   check("access token diterbitkan", typeof accessToken === "string" && accessToken.length > 40);
   check("TTL 15 menit", login.body?.data?.expiresIn === 900, `${login.body?.data?.expiresIn}s`);
   const sessionCookie = login.setCookie[0] ?? "";
-  check("tanpa Ingat saya memakai cookie sesi browser",
-    Boolean(sessionCookie) && !/Max-Age=|Expires=/i.test(sessionCookie));
+  check(
+    "tanpa Ingat saya memakai cookie sesi browser",
+    Boolean(sessionCookie) && !/Max-Age=|Expires=/i.test(sessionCookie),
+  );
 
   const rememberedJar = new Jar();
   const rememberedLogin = await call("/auth/login", {
@@ -254,44 +296,62 @@ async function main() {
     body: { email: TEST_EMAIL, password: TEST_PASSWORD, remember: true },
   });
   const rememberedCookie = rememberedLogin.setCookie[0] ?? "";
-  check("Ingat saya memasang cookie persisten",
-    rememberedLogin.status === 200 && /Max-Age=/i.test(rememberedCookie));
+  check(
+    "Ingat saya memasang cookie persisten",
+    rememberedLogin.status === 200 && /Max-Age=/i.test(rememberedCookie),
+  );
   const rememberedRefresh = await call("/auth/refresh", {
     method: "POST",
     jar: rememberedJar,
   });
-  check("preferensi Ingat saya bertahan setelah rotasi token",
-    rememberedRefresh.status === 200 && /Max-Age=/i.test(rememberedRefresh.setCookie[0] ?? ""));
+  check(
+    "preferensi Ingat saya bertahan setelah rotasi token",
+    rememberedRefresh.status === 200 && /Max-Age=/i.test(rememberedRefresh.setCookie[0] ?? ""),
+  );
 
   const invalidRemember = await call("/auth/login", {
     method: "POST",
     body: { email: TEST_EMAIL, password: TEST_PASSWORD, remember: "true" },
   });
-  check("nilai Ingat saya non-boolean ditolak", invalidRemember.status === 422,
-    `${invalidRemember.status}`);
+  check(
+    "nilai Ingat saya non-boolean ditolak",
+    invalidRemember.status === 422,
+    `${invalidRemember.status}`,
+  );
 
   const wrong = await call("/auth/login", {
-    method: "POST", body: { email: TEST_EMAIL, password: "SalahSekali9!" },
+    method: "POST",
+    body: { email: TEST_EMAIL, password: "SalahSekali9!" },
   });
   check("kata sandi salah ditolak", wrong.status === 401, `${wrong.body?.code}`);
 
   const ghost = await call("/auth/login", {
-    method: "POST", body: { email: `hantu+${STAMP}@signlearn.test`, password: "SalahSekali9!" },
+    method: "POST",
+    body: { email: `hantu+${STAMP}@signlearn.test`, password: "SalahSekali9!" },
   });
-  check("email tak dikenal = pesan identik", ghost.body?.message === wrong.body?.message,
-    "anti-enumerasi akun");
+  check(
+    "email tak dikenal = pesan identik",
+    ghost.body?.message === wrong.body?.message,
+    "anti-enumerasi akun",
+  );
 
   console.log(c.b("\n  Endpoint terproteksi"));
   const me = await call("/auth/me", { token: accessToken });
   check("/auth/me dengan token", me.status === 200 && me.body?.data?.user?.email === TEST_EMAIL);
 
   const noToken = await call("/auth/me");
-  check("/auth/me tanpa token ditolak", noToken.status === 401 && noToken.body?.code === "TOKEN_MISSING",
-    noToken.body?.code);
+  check(
+    "/auth/me tanpa token ditolak",
+    noToken.status === 401 && noToken.body?.code === "TOKEN_MISSING",
+    noToken.body?.code,
+  );
 
   const badToken = await call("/auth/me", { token: "token.yang.dipalsukan" });
-  check("token palsu ditolak", badToken.status === 401 && badToken.body?.code === "TOKEN_INVALID",
-    badToken.body?.code);
+  check(
+    "token palsu ditolak",
+    badToken.status === 401 && badToken.body?.code === "TOKEN_INVALID",
+    badToken.body?.code,
+  );
 
   console.log(c.b("\n  Rotasi refresh token"));
   const before = loginJar.header();
@@ -300,14 +360,19 @@ async function main() {
   const refreshed = await call("/auth/refresh", { method: "POST", jar: loginJar });
   check("refresh berhasil", refreshed.status === 200, `${refreshed.status}`);
   check("token dirotasi", loginJar.header() !== before);
-  check("rotasi mempertahankan cookie sesi tanpa Ingat saya",
-    !/Max-Age=|Expires=/i.test(refreshed.setCookie[0] ?? ""));
+  check(
+    "rotasi mempertahankan cookie sesi tanpa Ingat saya",
+    !/Max-Age=|Expires=/i.test(refreshed.setCookie[0] ?? ""),
+  );
   const newToken = refreshed.body?.data?.accessToken;
   check("access token diterbitkan", typeof newToken === "string" && newToken.length > 0);
 
   const withNewToken = await call("/auth/me", { token: newToken });
-  check("access token hasil refresh dapat dipakai", withNewToken.status === 200,
-    `${withNewToken.status}`);
+  check(
+    "access token hasil refresh dapat dipakai",
+    withNewToken.status === 200,
+    `${withNewToken.status}`,
+  );
 
   console.log(c.b("\n  Deteksi pencurian token"));
   const reuse = await call("/auth/refresh", { method: "POST", jar: stolen });
@@ -315,13 +380,18 @@ async function main() {
   check("terdeteksi sebagai reuse", reuse.body?.code === "TOKEN_REUSED", reuse.body?.code);
 
   const afterRevoke = await call("/auth/refresh", { method: "POST", jar: loginJar });
-  check("SELURUH rantai sesi dicabut", afterRevoke.status === 401,
-    "token sah pun ikut mati — ini yang benar");
+  check(
+    "SELURUH rantai sesi dicabut",
+    afterRevoke.status === 401,
+    "token sah pun ikut mati — ini yang benar",
+  );
 
   console.log(c.b("\n  Logout"));
   const freshJar = new Jar();
   await call("/auth/login", {
-    method: "POST", jar: freshJar, body: { email: TEST_EMAIL, password: TEST_PASSWORD },
+    method: "POST",
+    jar: freshJar,
+    body: { email: TEST_EMAIL, password: TEST_PASSWORD },
   });
   const logout = await call("/auth/logout", { method: "POST", jar: freshJar });
   check("logout berhasil", logout.status === 200);

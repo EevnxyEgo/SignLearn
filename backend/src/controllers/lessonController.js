@@ -41,7 +41,15 @@ export const create = asyncHandler(async (req, res) => {
 
 export const update = asyncHandler(async (req, res) => {
   const patch = {};
-  for (const key of ["title", "description", "duration", "videoUrl", "sortOrder", "isLocked", "courseId"]) {
+  for (const key of [
+    "title",
+    "description",
+    "duration",
+    "videoUrl",
+    "sortOrder",
+    "isLocked",
+    "courseId",
+  ]) {
     if (req.body[key] !== undefined) patch[key] = req.body[key];
   }
 

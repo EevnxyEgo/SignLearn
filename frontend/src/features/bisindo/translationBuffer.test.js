@@ -26,6 +26,9 @@ test("long output CSS wraps continuous strings without horizontal overflow", asy
 
 test("continuous alphabet result remains intact before rendering", () => {
   const input = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".repeat(3);
-  const output = [...input].reduce((current, character) => appendCharacter(current, character, 500), []);
+  const output = [...input].reduce(
+    (current, character) => appendCharacter(current, character, 500),
+    [],
+  );
   assert.equal(output.join(""), input);
 });

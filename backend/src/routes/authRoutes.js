@@ -24,12 +24,7 @@ import {
 
 const router = Router();
 
-router.post(
-  "/register",
-  registerLimiter,
-  validate(validateRegister),
-  authController.register,
-);
+router.post("/register", registerLimiter, validate(validateRegister), authController.register);
 
 router.post(
   "/verify-email",
@@ -65,11 +60,7 @@ router.post(
   authController.forgotPassword,
 );
 
-router.post(
-  "/reset-password",
-  validate(validateResetPassword),
-  authController.resetPassword,
-);
+router.post("/reset-password", validate(validateResetPassword), authController.resetPassword);
 
 router.get("/me", authenticate, authController.me);
 router.get("/sessions", authenticate, authController.listSessions);

@@ -42,7 +42,9 @@ export default function AchievementCard({ badge, style }) {
           {icon}
         </div>
         <div className="min-w-0 flex-1">
-          <p className={`font-bold text-sm ${earned ? "text-[var(--text)]" : "text-[var(--text-muted)]"}`}>
+          <p
+            className={`font-bold text-sm ${earned ? "text-[var(--text)]" : "text-[var(--text-muted)]"}`}
+          >
             {badge.title}
           </p>
           <p className="text-xs text-[var(--text-muted)] mt-0.5 leading-relaxed">

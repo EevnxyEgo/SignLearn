@@ -29,9 +29,7 @@ export function verifyPassword(password, hash) {
 export async function register({ name, email, password, profile }, context = {}) {
   const normalizedEmail = email.trim().toLowerCase();
   const passwordHash = await hashPassword(password);
-  const code = env.security.emailVerificationEnabled
-    ? generateEmailVerificationCode()
-    : null;
+  const code = env.security.emailVerificationEnabled ? generateEmailVerificationCode() : null;
 
   let result;
   try {
@@ -52,9 +50,7 @@ export async function register({ name, email, password, profile }, context = {})
       );
 
       if (env.security.emailVerificationEnabled) {
-        const expiresAt = new Date(
-          Date.now() + env.security.emailVerificationTtlMinutes * 60_000,
-        );
+        const expiresAt = new Date(Date.now() + env.security.emailVerificationTtlMinutes * 60_000);
         await verificationRepo.insert(
           {
             userId: user.id,
@@ -154,9 +150,7 @@ export async function resendEmailVerification(email) {
       {
         userId: user.id,
         tokenHash: hashEmailVerificationCode(user.id, code, env.jwt.accessSecret),
-        expiresAt: new Date(
-          Date.now() + env.security.emailVerificationTtlMinutes * 60_000,
-        ),
+        expiresAt: new Date(Date.now() + env.security.emailVerificationTtlMinutes * 60_000),
       },
       client,
     );
@@ -185,10 +179,7 @@ export async function login({ email, password, remember = false }, context = {})
         env.security.lockoutMinutes,
       );
     }
-    throw ApiError.unauthorized(
-      "Email atau kata sandi salah.",
-      ERROR_CODES.INVALID_CREDENTIALS,
-    );
+    throw ApiError.unauthorized("Email atau kata sandi salah.", ERROR_CODES.INVALID_CREDENTIALS);
   }
 
   if (record.lockedUntil && new Date(record.lockedUntil) > new Date()) {
@@ -206,10 +197,7 @@ export async function login({ email, password, remember = false }, context = {})
     );
   }
   if (record.status === "inactive") {
-    throw ApiError.forbidden(
-      "Akun Anda tidak aktif.",
-      ERROR_CODES.ACCOUNT_SUSPENDED,
-    );
+    throw ApiError.forbidden("Akun Anda tidak aktif.", ERROR_CODES.ACCOUNT_SUSPENDED);
   }
 
   if (record.role === "user" && !record.emailVerified) {
@@ -251,10 +239,7 @@ export async function refresh(rawRefreshToken, context = {}) {
   }
   if (user.status !== "active") {
     await tokenService.revokeAllSessions(user.id);
-    throw ApiError.forbidden(
-      "Akun Anda tidak aktif.",
-      ERROR_CODES.ACCOUNT_SUSPENDED,
-    );
+    throw ApiError.forbidden("Akun Anda tidak aktif.", ERROR_CODES.ACCOUNT_SUSPENDED);
   }
   if (user.role === "user" && !user.emailVerified) {
     await tokenService.revokeAllSessions(user.id);
@@ -317,10 +302,7 @@ export async function resetPassword({ email, code, password }) {
   if (!record) throw invalid();
 
   if (record.tokenHash !== hashResetCode(user.id, code)) {
-    await resetRepo.registerFailedAttempt(
-      record.id,
-      env.security.passwordResetMaxAttempts,
-    );
+    await resetRepo.registerFailedAttempt(record.id, env.security.passwordResetMaxAttempts);
     throw invalid();
   }
 

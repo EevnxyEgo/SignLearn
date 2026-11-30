@@ -30,16 +30,8 @@ function buildPageRange(current, total) {
   return pages;
 }
 
-export default function Pagination({
-  currentPage,
-  totalPages,
-  onPageChange,
-  className = "",
-}) {
-  const pages = useMemo(
-    () => buildPageRange(currentPage, totalPages),
-    [currentPage, totalPages],
-  );
+export default function Pagination({ currentPage, totalPages, onPageChange, className = "" }) {
+  const pages = useMemo(() => buildPageRange(currentPage, totalPages), [currentPage, totalPages]);
 
   const hasPrev = currentPage > 1;
   const hasNext = currentPage < totalPages;
@@ -47,10 +39,7 @@ export default function Pagination({
   if (totalPages <= 1) return null;
 
   return (
-    <nav
-      className={`courses-pagination ${className}`}
-      aria-label="Navigasi halaman kursus"
-    >
+    <nav className={`courses-pagination ${className}`} aria-label="Navigasi halaman kursus">
       <div className="courses-pagination-mobile">
         <button
           type="button"
@@ -59,7 +48,16 @@ export default function Pagination({
           className="courses-pagination-btn courses-pagination-nav"
           aria-label="Halaman sebelumnya"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <polyline points="15 18 9 12 15 6" />
           </svg>
         </button>
@@ -73,7 +71,16 @@ export default function Pagination({
           className="courses-pagination-btn courses-pagination-nav"
           aria-label="Halaman berikutnya"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <polyline points="9 18 15 12 9 6" />
           </svg>
         </button>
@@ -87,7 +94,16 @@ export default function Pagination({
           className="courses-pagination-btn courses-pagination-nav"
           aria-label="Halaman sebelumnya"
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <polyline points="15 18 9 12 15 6" />
           </svg>
           <span>Sebelumnya</span>
@@ -96,7 +112,11 @@ export default function Pagination({
         <div className="courses-pagination-pages" role="list">
           {pages.map((page, i) =>
             page === "..." ? (
-              <span key={`ellipsis-${i}`} className="courses-pagination-ellipsis" aria-hidden="true">
+              <span
+                key={`ellipsis-${i}`}
+                className="courses-pagination-ellipsis"
+                aria-hidden="true"
+              >
                 …
               </span>
             ) : (
@@ -124,7 +144,16 @@ export default function Pagination({
           aria-label="Halaman berikutnya"
         >
           <span>Berikutnya</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
             <polyline points="9 18 15 12 9 6" />
           </svg>
         </button>

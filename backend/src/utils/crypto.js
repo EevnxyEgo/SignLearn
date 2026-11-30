@@ -23,10 +23,7 @@ export const RESET_CODE_LENGTH = 6;
 export const EMAIL_VERIFICATION_CODE_LENGTH = 6;
 
 export function generateResetCode() {
-  return String(crypto.randomInt(0, 10 ** RESET_CODE_LENGTH)).padStart(
-    RESET_CODE_LENGTH,
-    "0",
-  );
+  return String(crypto.randomInt(0, 10 ** RESET_CODE_LENGTH)).padStart(RESET_CODE_LENGTH, "0");
 }
 
 export function hashResetCode(userId, code) {

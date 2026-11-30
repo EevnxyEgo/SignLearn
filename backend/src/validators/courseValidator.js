@@ -100,8 +100,15 @@ export function validateUpdateCourse(body = {}) {
   ];
 
   const updatable = [
-    "title", "titleEn", "category", "level", "description",
-    "thumbnail", "estimatedHours", "sortOrder", "isLocked",
+    "title",
+    "titleEn",
+    "category",
+    "level",
+    "description",
+    "thumbnail",
+    "estimatedHours",
+    "sortOrder",
+    "isLocked",
   ];
   if (!updatable.some((k) => body[k] !== undefined)) {
     errors.push(err("body", "Tidak ada field yang dapat diperbarui."));
@@ -124,7 +131,10 @@ export function validateCourseQuery(_body, _params, query = {}) {
   if (query.sortBy !== undefined && !SORTABLE.includes(query.sortBy)) {
     errors.push(err("sortBy", `sortBy harus salah satu dari: ${SORTABLE.join(", ")}.`));
   }
-  if (query.sortDir !== undefined && !["asc", "desc"].includes(String(query.sortDir).toLowerCase())) {
+  if (
+    query.sortDir !== undefined &&
+    !["asc", "desc"].includes(String(query.sortDir).toLowerCase())
+  ) {
     errors.push(err("sortDir", "sortDir harus 'asc' atau 'desc'."));
   }
   if (query.q !== undefined && String(query.q).trim().length === 1) {

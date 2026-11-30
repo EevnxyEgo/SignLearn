@@ -16,16 +16,44 @@ const LOCK_MESSAGES = {
 };
 
 const BADGES = [
-  { code: "FIRST_LESSON", title: "Langkah Pertama", description: "Menyelesaikan pelajaran pertama.", earned: (s) => s.lessonsCompleted >= 1 },
-  { code: "TEN_LESSONS", title: "Rajin Belajar", description: "Menyelesaikan 10 pelajaran.", earned: (s) => s.lessonsCompleted >= 10 },
-  { code: "FIRST_QUIZ", title: "Lulus Pertama", description: "Lulus satu kuis.", earned: (s) => s.quizzesPassed >= 1 },
-  { code: "PERFECT_SCORE", title: "Nilai Sempurna", description: "Meraih skor 100 pada sebuah kuis.", earned: (s) => s.perfectScores >= 1 },
-  { code: "COURSE_COMPLETE", title: "Tuntas Satu Kursus", description: "Menyelesaikan seluruh pelajaran dalam satu kursus.", earned: (s) => s.coursesCompleted >= 1 },
+  {
+    code: "FIRST_LESSON",
+    title: "Langkah Pertama",
+    description: "Menyelesaikan pelajaran pertama.",
+    earned: (s) => s.lessonsCompleted >= 1,
+  },
+  {
+    code: "TEN_LESSONS",
+    title: "Rajin Belajar",
+    description: "Menyelesaikan 10 pelajaran.",
+    earned: (s) => s.lessonsCompleted >= 10,
+  },
+  {
+    code: "FIRST_QUIZ",
+    title: "Lulus Pertama",
+    description: "Lulus satu kuis.",
+    earned: (s) => s.quizzesPassed >= 1,
+  },
+  {
+    code: "PERFECT_SCORE",
+    title: "Nilai Sempurna",
+    description: "Meraih skor 100 pada sebuah kuis.",
+    earned: (s) => s.perfectScores >= 1,
+  },
+  {
+    code: "COURSE_COMPLETE",
+    title: "Tuntas Satu Kursus",
+    description: "Menyelesaikan seluruh pelajaran dalam satu kursus.",
+    earned: (s) => s.coursesCompleted >= 1,
+  },
 ];
 
 function buildBadges(stats) {
   return BADGES.map(({ code, title, description, earned }) => ({
-    code, title, description, earned: earned(stats),
+    code,
+    title,
+    description,
+    earned: earned(stats),
   }));
 }
 

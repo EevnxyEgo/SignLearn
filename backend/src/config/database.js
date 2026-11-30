@@ -10,9 +10,7 @@ const pool = new Pool({
   max: env.database.poolMax,
   idleTimeoutMillis: 30_000,
   connectionTimeoutMillis: 10_000,
-  ssl: env.database.ssl
-    ? { rejectUnauthorized: env.database.sslRejectUnauthorized }
-    : false,
+  ssl: env.database.ssl ? { rejectUnauthorized: env.database.sslRejectUnauthorized } : false,
 });
 
 pool.on("error", (err) => {

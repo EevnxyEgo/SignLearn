@@ -113,10 +113,7 @@ export function SettingsProvider({ children }) {
     persist(DEFAULT_SETTINGS);
   }, [persist]);
 
-  const t = useCallback(
-    (key) => MESSAGES[settings.language]?.[key] ?? key,
-    [settings.language],
-  );
+  const t = useCallback((key) => MESSAGES[settings.language]?.[key] ?? key, [settings.language]);
 
   const value = useMemo(
     () => ({
@@ -131,22 +128,10 @@ export function SettingsProvider({ children }) {
       resetSettings,
       t,
     }),
-    [
-      settings,
-      setLanguage,
-      setNotification,
-      setPrivacy,
-      setSecurity,
-      resetSettings,
-      t,
-    ],
+    [settings, setLanguage, setNotification, setPrivacy, setSecurity, resetSettings, t],
   );
 
-  return (
-    <SettingsContext.Provider value={value}>
-      {children}
-    </SettingsContext.Provider>
-  );
+  return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }
 
 export function useSettings() {

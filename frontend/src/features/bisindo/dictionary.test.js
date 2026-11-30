@@ -45,9 +45,18 @@ const words = [
 
 test("groups words under their category", () => {
   const groups = groupByCategory(words);
-  assert.deepEqual(groups.map((group) => group.category), ["Keluarga", "Sapaan"]);
-  assert.deepEqual(groups[0].items.map((item) => item.word), ["Ayah", "Ibu"]);
-  assert.deepEqual(groups[1].items.map((item) => item.word), ["Halo", "Maaf"]);
+  assert.deepEqual(
+    groups.map((group) => group.category),
+    ["Keluarga", "Sapaan"],
+  );
+  assert.deepEqual(
+    groups[0].items.map((item) => item.word),
+    ["Ayah", "Ibu"],
+  );
+  assert.deepEqual(
+    groups[1].items.map((item) => item.word),
+    ["Halo", "Maaf"],
+  );
 });
 
 test("orders categories and words the same way every time", () => {
@@ -60,15 +69,24 @@ test("orders categories and words the same way every time", () => {
 });
 
 test("does not mutate the list it was given", () => {
-  const input = [{ word: "Ibu", category: "Keluarga" }, { word: "Ayah", category: "Keluarga" }];
+  const input = [
+    { word: "Ibu", category: "Keluarga" },
+    { word: "Ayah", category: "Keluarga" },
+  ];
   const snapshot = input.map((item) => item.word);
   groupByCategory(input);
-  assert.deepEqual(input.map((item) => item.word), snapshot);
+  assert.deepEqual(
+    input.map((item) => item.word),
+    snapshot,
+  );
 });
 
 test("falls back to Umum for a missing or blank category", () => {
   const groups = groupByCategory([{ word: "X" }, { word: "Y", category: "  " }]);
-  assert.deepEqual(groups.map((group) => group.category), ["Umum"]);
+  assert.deepEqual(
+    groups.map((group) => group.category),
+    ["Umum"],
+  );
   assert.equal(groups[0].items.length, 2);
 });
 

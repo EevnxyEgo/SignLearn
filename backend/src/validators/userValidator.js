@@ -34,8 +34,7 @@ function optionalAvatar(value) {
   try {
     const url = new URL(value);
     if (url.protocol === "https:") return [];
-  } catch {
-  }
+  } catch {}
   return [err("avatar", "Avatar harus berupa pilihan bawaan atau URL HTTPS yang valid.")];
 }
 
@@ -77,10 +76,12 @@ export function validateAdminUpdateUser(body = {}) {
     errors.push(err("email", "Email tidak dapat diubah lewat endpoint ini."));
   }
   if (body.password !== undefined) {
-    errors.push(err(
-      "password",
-      "Kata sandi tidak dapat diubah lewat endpoint ini. Pengguna harus memakai alur lupa kata sandi.",
-    ));
+    errors.push(
+      err(
+        "password",
+        "Kata sandi tidak dapat diubah lewat endpoint ini. Pengguna harus memakai alur lupa kata sandi.",
+      ),
+    );
   }
 
   const updatable = ["name", "phone", "avatar", "profile", "role", "status"];

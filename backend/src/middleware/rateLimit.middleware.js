@@ -44,7 +44,9 @@ export const loginEmailLimiter = make({
   max: 10,
   skipSuccessfulRequests: true,
   keyGenerator: (req) => {
-    const email = String(req.body?.email || "").toLowerCase().trim();
+    const email = String(req.body?.email || "")
+      .toLowerCase()
+      .trim();
     if (email) return `email:${email}`;
 
     const ip = req.ip || "unknown";
@@ -63,7 +65,9 @@ export const emailVerificationLimiter = make({
   windowMs: 15 * 60 * 1000,
   max: 10,
   keyGenerator: (req) => {
-    const email = String(req.body?.email || "").toLowerCase().trim();
+    const email = String(req.body?.email || "")
+      .toLowerCase()
+      .trim();
     return email ? `verify:${email}` : `verify-ip:${req.ip || "unknown"}`;
   },
   message: "Terlalu banyak percobaan verifikasi. Minta kode baru dalam 15 menit.",
@@ -73,7 +77,9 @@ export const emailVerificationResendLimiter = make({
   windowMs: 60 * 60 * 1000,
   max: 3,
   keyGenerator: (req) => {
-    const email = String(req.body?.email || "").toLowerCase().trim();
+    const email = String(req.body?.email || "")
+      .toLowerCase()
+      .trim();
     return email ? `verify-resend:${email}` : `verify-resend-ip:${req.ip || "unknown"}`;
   },
   message: "Terlalu banyak permintaan kode verifikasi. Coba lagi dalam 1 jam.",
@@ -96,7 +102,9 @@ export const forgotPasswordEmailLimiter = make({
   windowMs: 60 * 60 * 1000,
   max: 3,
   keyGenerator: (req) => {
-    const email = String(req.body?.email || "").toLowerCase().trim();
+    const email = String(req.body?.email || "")
+      .toLowerCase()
+      .trim();
     return email ? `forgot:${email}` : `forgot-ip:${req.ip || "unknown"}`;
   },
   message: "Terlalu banyak permintaan reset untuk email ini. Coba lagi dalam 1 jam.",

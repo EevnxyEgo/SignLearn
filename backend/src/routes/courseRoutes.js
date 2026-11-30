@@ -90,12 +90,7 @@ router.put(
   lessonController.update,
 );
 
-router.delete(
-  "/:courseId/lessons/:lessonId",
-  authenticate,
-  requireAdmin,
-  lessonController.remove,
-);
+router.delete("/:courseId/lessons/:lessonId", authenticate, requireAdmin, lessonController.remove);
 
 router.patch(
   "/:courseId/quizzes/:quizId/questions/reorder",
@@ -143,11 +138,19 @@ router.post(
 
 router.post(
   "/:courseId/quizzes/:quizId/start",
-  authenticate,requireUser,requirePremium,quizController.startQuiz,
+  authenticate,
+  requireUser,
+  requirePremium,
+  quizController.startQuiz,
 );
 
 router.get("/:courseId/quizzes", optionalAuthenticate, quizController.getQuizzesByCourse);
-router.get("/:courseId/quizzes/:quizId", authenticate, requirePremiumOrAdmin, quizController.getQuizById);
+router.get(
+  "/:courseId/quizzes/:quizId",
+  authenticate,
+  requirePremiumOrAdmin,
+  quizController.getQuizById,
+);
 
 router.post(
   "/:courseId/quizzes",
@@ -163,11 +166,6 @@ router.put(
   validate(validateUpdateQuiz),
   quizController.updateQuiz,
 );
-router.delete(
-  "/:courseId/quizzes/:quizId",
-  authenticate,
-  requireAdmin,
-  quizController.deleteQuiz,
-);
+router.delete("/:courseId/quizzes/:quizId", authenticate, requireAdmin, quizController.deleteQuiz);
 
 export default router;

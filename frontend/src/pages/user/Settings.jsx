@@ -1,9 +1,6 @@
 import { useState } from "react";
 import { Card, Toggle, Button, Alert, FloatingShapes } from "../../components/ui/ui";
-import {
-  BellIcon,
-  EyeIcon,
-} from "../../components/ui/Icons";
+import { BellIcon, EyeIcon } from "../../components/ui/Icons";
 import { useTheme } from "../../context/ThemeContext";
 import { useSettings } from "../../context/SettingsContext";
 
@@ -46,13 +43,7 @@ export default function Settings() {
     highContrast,
     setHighContrast,
   } = useTheme();
-  const {
-    language,
-    setLanguage,
-    notifications,
-    setNotification,
-    t,
-  } = useSettings();
+  const { language, setLanguage, notifications, setNotification, t } = useSettings();
   const [saved, setSaved] = useState(false);
 
   async function handleSave() {
@@ -67,20 +58,12 @@ export default function Settings() {
 
       <div>
         <p className="mb-1 text-sm font-bold text-[#2e86bf]">PENGATURAN</p>
-        <h1 className="text-2xl font-extrabold text-[var(--text)]">
-          {t("settings.title")}
-        </h1>
-        <p className="text-[var(--text-muted)] mt-1">
-          {t("settings.subtitle")}
-        </p>
+        <h1 className="text-2xl font-extrabold text-[var(--text)]">{t("settings.title")}</h1>
+        <p className="text-[var(--text-muted)] mt-1">{t("settings.subtitle")}</p>
       </div>
 
       {saved && (
-        <Alert
-          type="success"
-          message={t("settings.saved")}
-          onClose={() => setSaved(false)}
-        />
+        <Alert type="success" message={t("settings.saved")} onClose={() => setSaved(false)} />
       )}
 
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] lg:grid-cols-2 gap-6">
@@ -90,20 +73,13 @@ export default function Settings() {
               <EyeIcon size={18} />
             </div>
             <div>
-              <h2 className="font-bold text-[var(--text)]">
-                {t("settings.appearance")}
-              </h2>
-              <p className="text-xs text-[var(--text-subtle)]">
-                {t("settings.appearance.desc")}
-              </p>
+              <h2 className="font-bold text-[var(--text)]">{t("settings.appearance")}</h2>
+              <p className="text-xs text-[var(--text-subtle)]">{t("settings.appearance.desc")}</p>
             </div>
           </div>
           <div className="space-y-5">
             <div>
-              <label
-                id="theme-label"
-                className="text-sm font-medium text-[var(--text)] mb-3 block"
-              >
+              <label id="theme-label" className="text-sm font-medium text-[var(--text)] mb-3 block">
                 {t("settings.theme")}
               </label>
               <div
@@ -126,9 +102,7 @@ export default function Settings() {
                     <div className="text-xl mb-1">{th.icon}</div>
                     <p
                       className={`text-xs font-medium ${
-                        theme === th.id
-                          ? "text-[var(--primary)]"
-                          : "text-[var(--text-muted)]"
+                        theme === th.id ? "text-[var(--primary)]" : "text-[var(--text-muted)]"
                       }`}
                     >
                       {th.label}
@@ -202,9 +176,7 @@ export default function Settings() {
               <BellIcon size={18} />
             </div>
             <div>
-              <h2 className="font-bold text-[var(--text)]">
-                {t("settings.notifications")}
-              </h2>
+              <h2 className="font-bold text-[var(--text)]">{t("settings.notifications")}</h2>
               <p className="text-xs text-[var(--text-subtle)]">
                 {t("settings.notifications.desc")}
               </p>
@@ -217,12 +189,8 @@ export default function Settings() {
                 className="settings-notification-item flex min-w-0 flex-wrap items-center justify-between gap-3 py-2 border-b border-[var(--border-light)] last:border-0"
               >
                 <div>
-                  <p className="text-sm font-medium text-[var(--text)]">
-                    {item.label}
-                  </p>
-                  <p className="text-xs text-[var(--text-subtle)]">
-                    {item.desc}
-                  </p>
+                  <p className="text-sm font-medium text-[var(--text)]">{item.label}</p>
+                  <p className="text-xs text-[var(--text-subtle)]">{item.desc}</p>
                 </div>
                 <Toggle
                   checked={notifications[item.key]}

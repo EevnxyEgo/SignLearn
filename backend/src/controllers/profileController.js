@@ -14,9 +14,6 @@ export const updateProfile = asyncHandler(async (req, res) => {
 });
 
 export const uploadAvatar = asyncHandler(async (req, res) => {
-  const { resource: user, asset } = await mediaService.replaceProfileAvatar(
-    req.user.id,
-    req.file,
-  );
+  const { resource: user, asset } = await mediaService.replaceProfileAvatar(req.user.id, req.file);
   success(res, { user, asset }, "Foto profil berhasil diunggah.");
 });

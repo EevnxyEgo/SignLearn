@@ -6,9 +6,7 @@ export const ROLES = Object.freeze({ ADMIN: "admin", USER: "user" });
 export function authorizeRoles(...allowedRoles) {
   return (req, _res, next) => {
     if (!req.user) {
-      return next(
-        ApiError.unauthorized("Autentikasi diperlukan.", ERROR_CODES.TOKEN_MISSING),
-      );
+      return next(ApiError.unauthorized("Autentikasi diperlukan.", ERROR_CODES.TOKEN_MISSING));
     }
 
     if (!allowedRoles.includes(req.user.role)) {
@@ -26,9 +24,7 @@ export const requireUser = authorizeRoles(ROLES.USER);
 export function requireSelfOrAdmin(getOwnerId) {
   return (req, _res, next) => {
     if (!req.user) {
-      return next(
-        ApiError.unauthorized("Autentikasi diperlukan.", ERROR_CODES.TOKEN_MISSING),
-      );
+      return next(ApiError.unauthorized("Autentikasi diperlukan.", ERROR_CODES.TOKEN_MISSING));
     }
     if (req.user.role === ROLES.ADMIN) return next();
 

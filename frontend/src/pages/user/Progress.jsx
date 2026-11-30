@@ -2,12 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, StatCard, FloatingShapes, AnimatedCounter } from "../../components/ui/ui";
 import { useApp } from "../../context/app";
-import {
-  TrophyIcon,
-  ChartIcon,
-  FireIcon,
-  StarIcon,
-} from "../../components/ui/Icons";
+import { TrophyIcon, ChartIcon, FireIcon, StarIcon } from "../../components/ui/Icons";
 import * as progressService from "../../services/progressService";
 import QuizHistory from "../../features/progress/QuizHistory";
 import ScoreTrend from "../../features/progress/ScoreTrend";
@@ -15,9 +10,7 @@ import ProgressHero from "../../features/progress/ProgressHero";
 import CourseProgressCard from "../../features/progress/CourseProgressCard";
 import AchievementCard from "../../features/progress/AchievementCard";
 import Pagination from "../../components/common/Pagination";
-import {
-  TabContentSkeleton,
-} from "../../features/progress/ProgressSkeleton";
+import { TabContentSkeleton } from "../../features/progress/ProgressSkeleton";
 import ProgressEmptyState from "../../features/progress/ProgressEmptyState";
 
 const TABS = [
@@ -93,7 +86,9 @@ export default function Progress() {
       .finally(() => {
         if (!cancelled) setHistoryLoading(false);
       });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const COURSES = courses ?? [];
@@ -145,14 +140,21 @@ export default function Progress() {
   );
 
   const filteredCourses = useMemo(() => {
-    if (courseFilter === "active") return AVAILABLE_COURSES.filter((c) => (c.completedLessons ?? 0) < (c.totalLessons ?? 0));
-    if (courseFilter === "completed") return AVAILABLE_COURSES.filter((c) => (c.completedLessons ?? 0) === (c.totalLessons ?? 0) && (c.totalLessons ?? 0) > 0);
+    if (courseFilter === "active")
+      return AVAILABLE_COURSES.filter((c) => (c.completedLessons ?? 0) < (c.totalLessons ?? 0));
+    if (courseFilter === "completed")
+      return AVAILABLE_COURSES.filter(
+        (c) => (c.completedLessons ?? 0) === (c.totalLessons ?? 0) && (c.totalLessons ?? 0) > 0,
+      );
     return AVAILABLE_COURSES;
   }, [AVAILABLE_COURSES, courseFilter]);
 
   const totalCoursePages = Math.max(1, Math.ceil(filteredCourses.length / pageSize));
   const safeCoursePage = Math.min(coursePage, totalCoursePages);
-  const pagedCourses = filteredCourses.slice((safeCoursePage - 1) * pageSize, safeCoursePage * pageSize);
+  const pagedCourses = filteredCourses.slice(
+    (safeCoursePage - 1) * pageSize,
+    safeCoursePage * pageSize,
+  );
 
   const quizzes = history?.quizzes ?? [];
   const totalQuizPages = Math.max(1, Math.ceil(quizzes.length / pageSize));
@@ -172,15 +174,21 @@ export default function Progress() {
     setCoursePage(1);
   }, []);
 
-  const handleCourseSelect = useCallback((courseId) => {
-    setSelectedCourse(selectedCourse === courseId ? null : courseId);
-  }, [selectedCourse]);
+  const handleCourseSelect = useCallback(
+    (courseId) => {
+      setSelectedCourse(selectedCourse === courseId ? null : courseId);
+    },
+    [selectedCourse],
+  );
 
-  const tabMeta = useMemo(() => ({
-    courses: AVAILABLE_COURSES.length,
-    quizzes: history?.summary?.totalAttempts ?? QUIZ_HISTORY.length,
-    achievements: badges.filter((b) => b.earned).length,
-  }), [AVAILABLE_COURSES, history, QUIZ_HISTORY, badges]);
+  const tabMeta = useMemo(
+    () => ({
+      courses: AVAILABLE_COURSES.length,
+      quizzes: history?.summary?.totalAttempts ?? QUIZ_HISTORY.length,
+      achievements: badges.filter((b) => b.earned).length,
+    }),
+    [AVAILABLE_COURSES, history, QUIZ_HISTORY, badges],
+  );
 
   return (
     <div className="progress-page space-y-6" ref={contentRef}>
@@ -191,12 +199,8 @@ export default function Progress() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3 }}
       >
-        <h1 className="text-2xl font-extrabold text-[var(--text)]">
-          Progress Belajar
-        </h1>
-        <p className="text-[var(--text-muted)] mt-1">
-          Pantau perkembangan belajar BISINDO kamu
-        </p>
+        <h1 className="text-2xl font-extrabold text-[var(--text)]">Progress Belajar</h1>
+        <p className="text-[var(--text-muted)] mt-1">Pantau perkembangan belajar BISINDO kamu</p>
       </motion.div>
 
       <motion.div
@@ -236,7 +240,11 @@ export default function Progress() {
         <motion.div variants={fadeSlideUp}>
           <StatCard
             label="Rata-rata Skor"
-            value={<><AnimatedCounter value={avgScore} suffix="%" /></>}
+            value={
+              <>
+                <AnimatedCounter value={avgScore} suffix="%" />
+              </>
+            }
             icon={<StarIcon size={18} />}
             color="var(--chart-green)"
           />
@@ -244,7 +252,12 @@ export default function Progress() {
         <motion.div variants={fadeSlideUp}>
           <StatCard
             label="Streak Belajar"
-            value={<><AnimatedCounter value={stats?.streakDays ?? 0} /> <span className="text-sm">hari</span></>}
+            value={
+              <>
+                <AnimatedCounter value={stats?.streakDays ?? 0} />{" "}
+                <span className="text-sm">hari</span>
+              </>
+            }
             icon={<FireIcon size={18} />}
             color="var(--chart-red)"
           />
@@ -261,7 +274,14 @@ export default function Progress() {
       >
         {TABS.map((tab) => {
           const isActive = activeTab === tab.id;
-          const count = tab.id === "courses" ? tabMeta.courses : tab.id === "quizzes" ? tabMeta.quizzes : tab.id === "achievements" ? tabMeta.achievements : undefined;
+          const count =
+            tab.id === "courses"
+              ? tabMeta.courses
+              : tab.id === "quizzes"
+                ? tabMeta.quizzes
+                : tab.id === "achievements"
+                  ? tabMeta.achievements
+                  : undefined;
           return (
             <button
               key={tab.id}
@@ -273,7 +293,9 @@ export default function Progress() {
             >
               <span className="progress-tab__label">{tab.label}</span>
               {count !== undefined && (
-                <span className={`progress-tab__count ${isActive ? "progress-tab__count--active" : ""}`}>
+                <span
+                  className={`progress-tab__count ${isActive ? "progress-tab__count--active" : ""}`}
+                >
                   {count}
                 </span>
               )}
@@ -298,7 +320,9 @@ export default function Progress() {
               <div className="flex items-start justify-between gap-3 mb-4">
                 <div>
                   <h2 className="font-bold text-[var(--text)]">Aktivitas Minggu Ini</h2>
-                  <p className="text-xs text-[var(--text-muted)] mt-1">Kursus yang diakses dalam 7 hari terakhir</p>
+                  <p className="text-xs text-[var(--text-muted)] mt-1">
+                    Kursus yang diakses dalam 7 hari terakhir
+                  </p>
                 </div>
                 <span className="rounded-full bg-[var(--surface-3)] px-2.5 py-1 text-xs font-bold text-[var(--text-muted)]">
                   {weekActivity.reduce((a, d) => a + d.count, 0)} sesi
@@ -318,20 +342,24 @@ export default function Progress() {
                       <div className="relative w-full flex-1 flex items-end justify-center px-1">
                         {isHovered && (
                           <div className="absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-[var(--text)] px-2.5 py-1.5 text-[11px] font-bold text-white shadow-lg">
-                            {weekActivity[i].count} {weekActivity[i].count === 1 ? "akses" : "akses"}
+                            {weekActivity[i].count}{" "}
+                            {weekActivity[i].count === 1 ? "akses" : "akses"}
                           </div>
                         )}
                         <div
                           className="w-full max-w-12 rounded-lg transition-all duration-300 ease-out"
                           style={{
                             height: `${weekActivity[i].percent}%`,
-                            background: weekActivity[i].count > 0 ? "var(--chart-blue)" : "var(--surface-3)",
+                            background:
+                              weekActivity[i].count > 0 ? "var(--chart-blue)" : "var(--surface-3)",
                             opacity: isHovered ? 1 : 0.85,
                             transform: isHovered ? "scaleX(1.08)" : "none",
                           }}
                         />
                       </div>
-                      <span className={`text-xs font-medium transition-all duration-200 ${isToday ? "text-[var(--primary)] font-extrabold" : "text-[var(--text-subtle)]"}`}>
+                      <span
+                        className={`text-xs font-medium transition-all duration-200 ${isToday ? "text-[var(--primary)] font-extrabold" : "text-[var(--text-subtle)]"}`}
+                      >
                         {day}
                       </span>
                     </div>
@@ -339,7 +367,9 @@ export default function Progress() {
                 })}
               </div>
               <div className="mt-3 flex items-center justify-between border-t border-[var(--border)] pt-3 text-sm">
-                <span className="font-bold text-[var(--text)]">{weekActivity.filter((d) => d.count > 0).length} hari aktif</span>
+                <span className="font-bold text-[var(--text)]">
+                  {weekActivity.filter((d) => d.count > 0).length} hari aktif
+                </span>
               </div>
             </Card>
 
@@ -347,13 +377,19 @@ export default function Progress() {
               <div className="flex items-start justify-between gap-3 mb-4">
                 <div>
                   <h2 className="font-bold text-[var(--text)]">Distribusi Nilai Kuis</h2>
-                  <p className="text-xs text-[var(--text-muted)] mt-1">Dari kuis terbaru yang tersedia</p>
+                  <p className="text-xs text-[var(--text-muted)] mt-1">
+                    Dari kuis terbaru yang tersedia
+                  </p>
                 </div>
-                <span className="rounded-full bg-[var(--surface-3)] px-2.5 py-1 text-xs font-bold text-[var(--text-muted)]">{QUIZ_HISTORY.length} kuis</span>
+                <span className="rounded-full bg-[var(--surface-3)] px-2.5 py-1 text-xs font-bold text-[var(--text-muted)]">
+                  {QUIZ_HISTORY.length} kuis
+                </span>
               </div>
               <div className="space-y-3">
                 {scoreCounts.map((d) => {
-                  const percent = QUIZ_HISTORY.length ? Math.round((d.count / QUIZ_HISTORY.length) * 100) : 0;
+                  const percent = QUIZ_HISTORY.length
+                    ? Math.round((d.count / QUIZ_HISTORY.length) * 100)
+                    : 0;
                   const isHovered = hoveredScore === d.range;
                   return (
                     <div
@@ -366,10 +402,16 @@ export default function Progress() {
                       <div className="flex-1 h-5 bg-[var(--surface-3)] rounded-full overflow-hidden">
                         <div
                           className="h-full rounded-full transition-all duration-500 ease-out"
-                          style={{ width: `${percent}%`, background: d.color, transformOrigin: "left" }}
+                          style={{
+                            width: `${percent}%`,
+                            background: d.color,
+                            transformOrigin: "left",
+                          }}
                         />
                       </div>
-                      <span className={`w-12 text-xs text-right font-semibold transition-transform duration-200 ${isHovered ? "scale-110 text-[var(--text)]" : "text-[var(--text-subtle)]"}`}>
+                      <span
+                        className={`w-12 text-xs text-right font-semibold transition-transform duration-200 ${isHovered ? "scale-110 text-[var(--text)]" : "text-[var(--text-subtle)]"}`}
+                      >
                         {d.count} · {percent}%
                       </span>
                     </div>
@@ -425,17 +467,17 @@ export default function Progress() {
                 >
                   {pagedCourses.map((course) => (
                     <motion.div key={course.id} variants={fadeSlideUp}>
-                      <CourseProgressCard
-                        course={course}
-                        onSelectCourse={handleCourseSelect}
-                      />
+                      <CourseProgressCard course={course} onSelectCourse={handleCourseSelect} />
                     </motion.div>
                   ))}
                 </motion.div>
 
                 <div className="flex flex-col items-center gap-3 pt-2">
                   <p className="text-xs text-[var(--text-muted)]">
-                    Menampilkan {Math.min((safeCoursePage - 1) * pageSize + 1, filteredCourses.length)}–{Math.min(safeCoursePage * pageSize, filteredCourses.length)} dari {filteredCourses.length} kursus
+                    Menampilkan{" "}
+                    {Math.min((safeCoursePage - 1) * pageSize + 1, filteredCourses.length)}–
+                    {Math.min(safeCoursePage * pageSize, filteredCourses.length)} dari{" "}
+                    {filteredCourses.length} kursus
                   </p>
                   <Pagination
                     currentPage={safeCoursePage}
@@ -494,8 +536,8 @@ export default function Progress() {
                 <div>
                   <h2 className="font-bold text-[var(--text)]">Riwayat kuis</h2>
                   <p className="mt-1 text-xs text-[var(--text-muted)]">
-                    Dikelompokkan per kuis; klik sebuah percobaan untuk melihat soal
-                    mana yang benar dan salah.
+                    Dikelompokkan per kuis; klik sebuah percobaan untuk melihat soal mana yang benar
+                    dan salah.
                   </p>
                 </div>
                 <span className="rounded-full bg-[var(--surface-3)] px-2.5 py-1 text-xs font-bold text-[var(--text-muted)]">
@@ -525,7 +567,9 @@ export default function Progress() {
                   {totalQuizPages > 1 && (
                     <div className="flex flex-col items-center gap-3 pt-4">
                       <p className="text-xs text-[var(--text-muted)]">
-                        Menampilkan {Math.min((safeQuizPage - 1) * pageSize + 1, quizzes.length)}–{Math.min(safeQuizPage * pageSize, quizzes.length)} dari {quizzes.length} kuis
+                        Menampilkan {Math.min((safeQuizPage - 1) * pageSize + 1, quizzes.length)}–
+                        {Math.min(safeQuizPage * pageSize, quizzes.length)} dari {quizzes.length}{" "}
+                        kuis
                       </p>
                       <Pagination
                         currentPage={safeQuizPage}

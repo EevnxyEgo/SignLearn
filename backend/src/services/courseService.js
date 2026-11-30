@@ -15,9 +15,10 @@ export async function list(filters = {}, options = {}, viewer = null) {
   const total = await courseRepo.count(filters);
 
   const opts = { limit, offset, sortBy: options.sortBy, sortDir: options.sortDir };
-  const items = viewer?.id && viewer.role === "user"
-    ? await courseRepo.findAllWithProgress(viewer.id, filters, opts)
-    : await courseRepo.findAll(filters, opts);
+  const items =
+    viewer?.id && viewer.role === "user"
+      ? await courseRepo.findAllWithProgress(viewer.id, filters, opts)
+      : await courseRepo.findAll(filters, opts);
 
   return { items, pagination: meta(page, limit, total) };
 }
@@ -52,9 +53,8 @@ export async function create(data) {
 export async function update(id, data) {
   await requireCourse(id);
   const patch = { ...data };
-  const previousThumbnail = patch.thumbnail !== undefined
-    ? await courseRepo.findThumbnailMedia(id)
-    : null;
+  const previousThumbnail =
+    patch.thumbnail !== undefined ? await courseRepo.findThumbnailMedia(id) : null;
 
   if (previousThumbnail && patch.thumbnail === previousThumbnail.url) delete patch.thumbnail;
   const course = await courseRepo.update(id, patch);
@@ -71,7 +71,7 @@ export async function remove(id) {
   if (await courseRepo.hasCompletions(id)) {
     throw ApiError.conflict(
       "Kursus ini sudah dipelajari sebagian pengguna. " +
-      "Kunci kursus (isLocked) alih-alih menghapusnya agar riwayat belajar mereka tidak hilang.",
+        "Kunci kursus (isLocked) alih-alih menghapusnya agar riwayat belajar mereka tidak hilang.",
     );
   }
 

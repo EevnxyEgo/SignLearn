@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "../../components/ui/ui";
-import { CameraIcon, CheckCircleIcon, RefreshIcon, AlertCircleIcon } from "../../components/ui/Icons";
+import {
+  CameraIcon,
+  CheckCircleIcon,
+  RefreshIcon,
+  AlertCircleIcon,
+} from "../../components/ui/Icons";
 import { useCameraStream } from "../../hooks/useCameraStream";
 import { useBisindoRecognition } from "../../hooks/useBisindoRecognition";
 import {
@@ -60,19 +65,12 @@ export default function SpellCameraQuestion({ target, onAnswerChange }) {
           className={`absolute inset-0 h-full w-full -scale-x-100 object-cover ${active ? "" : "invisible"}`}
         />
 
-        {!active && (
-          <CameraGate
-            state={camera.state}
-            done={done}
-            onStart={camera.start}
-          />
-        )}
+        {!active && <CameraGate state={camera.state} done={done} onStart={camera.start} />}
 
         {active && waitingFor && (
           <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 bg-gradient-to-t from-black/80 to-transparent px-4 pb-4 pt-10">
             <p className="text-sm text-white/85">
-              Peragakan huruf{" "}
-              <strong className="text-lg font-bold text-white">{waitingFor}</strong>
+              Peragakan huruf <strong className="text-lg font-bold text-white">{waitingFor}</strong>
             </p>
             <p className="text-xs text-white/60">
               {recognition.status === "error"

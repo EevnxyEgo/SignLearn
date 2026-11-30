@@ -21,11 +21,20 @@ export default function Premium() {
 
       <section className="premium-page-hero">
         <div className="premium-hero-mascot">
-          <MascotBubble message={isPremium ? "Kamu sudah Premium! 🌟" : "Lebih banyak latihan menunggumu!"} />
+          <MascotBubble
+            message={isPremium ? "Kamu sudah Premium! 🌟" : "Lebih banyak latihan menunggumu!"}
+          />
         </div>
         <Badge variant="warning">SignLearn Premium ⭐</Badge>
-        <h1>Belajar tetap gratis.<br />Evaluasi menjadi lebih personal.</h1>
-        <p>Semua course, lesson, dan video tetap gratis. Premium membuka quiz 5 soal setelah lesson, pembahasan, dan riwayat hasil.</p>
+        <h1>
+          Belajar tetap gratis.
+          <br />
+          Evaluasi menjadi lebih personal.
+        </h1>
+        <p>
+          Semua course, lesson, dan video tetap gratis. Premium membuka quiz 5 soal setelah lesson,
+          pembahasan, dan riwayat hasil.
+        </p>
         <Button size="lg" onClick={() => navigate(premiumDestination)}>
           {isPremium ? (canExtend ? "Tambah 30 Hari" : "Lihat Langganan Saya") : "Jadi Premium"}
         </Button>
@@ -66,15 +75,23 @@ export default function Premium() {
           <li>✓ Analisis progress</li>
         </ul>
         <Button size="lg" disabled={!plan} onClick={() => navigate(premiumDestination)}>
-          {isPremium ? (canExtend ? "Perpanjang Premium" : "Kelola Premium") : "Pilih Premium 30 Hari"}
+          {isPremium
+            ? canExtend
+              ? "Perpanjang Premium"
+              : "Kelola Premium"
+            : "Pilih Premium 30 Hari"}
         </Button>
       </Card>
 
       <Card className="premium-compare-card">
         <h2 className="font-extrabold">Free vs Premium</h2>
         <div className="premium-compare">
-          <p><strong>Free:</strong> semua materi dan video BISINDO.</p>
-          <p><strong>Premium:</strong> seluruh fitur Free + quiz, nilai, pembahasan, dan riwayat.</p>
+          <p>
+            <strong>Free:</strong> semua materi dan video BISINDO.
+          </p>
+          <p>
+            <strong>Premium:</strong> seluruh fitur Free + quiz, nilai, pembahasan, dan riwayat.
+          </p>
         </div>
       </Card>
     </div>

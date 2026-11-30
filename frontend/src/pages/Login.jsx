@@ -48,7 +48,8 @@ export default function Login() {
     const next = {};
     const normalizedEmail = email.trim();
     if (!normalizedEmail) next.email = "Alamat email belum diisi.";
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) next.email = "Format email belum sesuai.";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail))
+      next.email = "Format email belum sesuai.";
     if (!password) next.password = "Kata sandi belum diisi.";
     setFieldErrors(next);
     if (next.email) emailRef.current?.focus();
@@ -92,7 +93,13 @@ export default function Login() {
 
   return (
     <main className="login-page">
-      <AuthBrandPanel id="login-welcome-title" eyebrow="Ruang belajar yang aman dan seru" title="Selamat Datang Kembali!" description="Mari lanjutkan petualangan belajar BISINDO bersama SignLearn Kids." benefits={BENEFITS} />
+      <AuthBrandPanel
+        id="login-welcome-title"
+        eyebrow="Ruang belajar yang aman dan seru"
+        title="Selamat Datang Kembali!"
+        description="Mari lanjutkan petualangan belajar BISINDO bersama SignLearn Kids."
+        benefits={BENEFITS}
+      />
 
       <section className="login-form-panel" aria-labelledby="login-title">
         <AuthCard>
@@ -106,20 +113,80 @@ export default function Login() {
 
           <form className="login-form" onSubmit={handleSubmit} noValidate>
             <motion.div {...authEntrance(reducedMotion, 0.16)}>
-              <AuthField inputRef={emailRef} id="login-email" label="Alamat Email" icon={MailIcon} type="email" inputMode="email" placeholder="contoh@email.com" value={email} onChange={(event) => { setEmail(event.target.value); if (fieldErrors.email) setFieldErrors((current) => ({ ...current, email: "" })); }} autoComplete="email" error={fieldErrors.email} />
+              <AuthField
+                inputRef={emailRef}
+                id="login-email"
+                label="Alamat Email"
+                icon={MailIcon}
+                type="email"
+                inputMode="email"
+                placeholder="contoh@email.com"
+                value={email}
+                onChange={(event) => {
+                  setEmail(event.target.value);
+                  if (fieldErrors.email) setFieldErrors((current) => ({ ...current, email: "" }));
+                }}
+                autoComplete="email"
+                error={fieldErrors.email}
+              />
             </motion.div>
             <motion.div {...authEntrance(reducedMotion, 0.23)}>
-              <div className="login-password-label"><label htmlFor="login-password">Kata Sandi</label><button type="button" onClick={() => navigate("/forgot-password")}>Lupa Sandi?</button></div>
-              <AuthField inputRef={passwordRef} id="login-password" label={null} icon={LockIcon} type={showPass ? "text" : "password"} placeholder="Masukkan kata sandi" value={password} onChange={(event) => { setPassword(event.target.value); if (fieldErrors.password) setFieldErrors((current) => ({ ...current, password: "" })); }} autoComplete="current-password" error={fieldErrors.password} rightElement={<PasswordToggle visible={showPass} onToggle={() => setShowPass((visible) => !visible)} />} />
+              <div className="login-password-label">
+                <label htmlFor="login-password">Kata Sandi</label>
+                <button type="button" onClick={() => navigate("/forgot-password")}>
+                  Lupa Sandi?
+                </button>
+              </div>
+              <AuthField
+                inputRef={passwordRef}
+                id="login-password"
+                label={null}
+                icon={LockIcon}
+                type={showPass ? "text" : "password"}
+                placeholder="Masukkan kata sandi"
+                value={password}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  if (fieldErrors.password)
+                    setFieldErrors((current) => ({ ...current, password: "" }));
+                }}
+                autoComplete="current-password"
+                error={fieldErrors.password}
+                rightElement={
+                  <PasswordToggle
+                    visible={showPass}
+                    onToggle={() => setShowPass((visible) => !visible)}
+                  />
+                }
+              />
             </motion.div>
-            <motion.label className="login-remember" {...authEntrance(reducedMotion, 0.3)}><input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} /><span className="login-checkbox" aria-hidden="true"><CheckIcon size={14} /></span><span>Ingat saya</span></motion.label>
+            <motion.label className="login-remember" {...authEntrance(reducedMotion, 0.3)}>
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(event) => setRemember(event.target.checked)}
+              />
+              <span className="login-checkbox" aria-hidden="true">
+                <CheckIcon size={14} />
+              </span>
+              <span>Ingat saya</span>
+            </motion.label>
             <motion.div {...authEntrance(reducedMotion, 0.37)}>
-              <AuthSubmitButton type="submit" loading={loading} loadingLabel="Sedang masuk...">Masuk</AuthSubmitButton>
+              <AuthSubmitButton type="submit" loading={loading} loadingLabel="Sedang masuk...">
+                Masuk
+              </AuthSubmitButton>
             </motion.div>
           </form>
 
-          <motion.p className="login-register-link" {...authEntrance(reducedMotion, 0.44)}>Belum punya akun? <button type="button" onClick={() => navigate("/register")}>Daftar di sini</button></motion.p>
-          <motion.p className="login-security-note" {...authEntrance(reducedMotion, 0.48)}><LockIcon size={14} /> Masuk dengan aman ke ruang belajarmu.</motion.p>
+          <motion.p className="login-register-link" {...authEntrance(reducedMotion, 0.44)}>
+            Belum punya akun?{" "}
+            <button type="button" onClick={() => navigate("/register")}>
+              Daftar di sini
+            </button>
+          </motion.p>
+          <motion.p className="login-security-note" {...authEntrance(reducedMotion, 0.48)}>
+            <LockIcon size={14} /> Masuk dengan aman ke ruang belajarmu.
+          </motion.p>
         </AuthCard>
       </section>
     </main>

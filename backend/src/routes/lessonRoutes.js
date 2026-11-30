@@ -3,10 +3,7 @@ import * as lessonController from "../controllers/lessonController.js";
 import { authenticate, optionalAuthenticate } from "../middleware/auth.middleware.js";
 import { requireAdmin } from "../middleware/rbac.middleware.js";
 import { validate } from "../middleware/validate.middleware.js";
-import {
-  validateCreateLesson,
-  validateUpdateLesson,
-} from "../validators/lessonValidator.js";
+import { validateCreateLesson, validateUpdateLesson } from "../validators/lessonValidator.js";
 
 const router = Router();
 

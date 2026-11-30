@@ -25,9 +25,7 @@ test("every approved alphabet card is a non-empty WebP asset", () => {
 });
 
 test("manifest locks the source and every lossless 1024px output", () => {
-  const manifest = JSON.parse(
-    readFileSync(new URL("MANIFEST.json", ASSET_DIRECTORY), "utf8"),
-  );
+  const manifest = JSON.parse(readFileSync(new URL("MANIFEST.json", ASSET_DIRECTORY), "utf8"));
   assert.equal(manifest.lossless, true);
   assert.equal(
     manifest.sourceSha256,

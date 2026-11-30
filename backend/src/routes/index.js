@@ -7,7 +7,11 @@ import progressRoutes from "./progressRoutes.js";
 import dashboardRoutes from "./dashboardRoutes.js";
 import adminRoutes from "./adminRoutes.js";
 import translationRoutes from "./translationRoutes.js";
-import { subscriptionRoutes, paymentRoutes, subscriptionAdminRoutes } from "./subscriptionRoutes.js";
+import {
+  subscriptionRoutes,
+  paymentRoutes,
+  subscriptionAdminRoutes,
+} from "./subscriptionRoutes.js";
 
 const router = Router();
 

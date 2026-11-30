@@ -11,7 +11,9 @@ export async function getCourseAccess(courseId) {
 
 export async function updateLessonProgress(lessonId, status = "completed") {
   return request({
-    method: "put", url: `/progress/lessons/${lessonId}`, data: { status },
+    method: "put",
+    url: `/progress/lessons/${lessonId}`,
+    data: { status },
   });
 }
 

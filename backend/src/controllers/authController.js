@@ -66,10 +66,7 @@ export const resendEmailVerification = asyncHandler(async (req, res) => {
 export const login = asyncHandler(async (req, res) => {
   const { email, password, remember = false } = req.body;
 
-  const result = await authService.login(
-    { email, password, remember },
-    requestContext(req),
-  );
+  const result = await authService.login({ email, password, remember }, requestContext(req));
 
   setRefreshCookie(res, result.refreshToken, result.rememberMe);
   success(res, sessionPayload(result), "Berhasil masuk.");

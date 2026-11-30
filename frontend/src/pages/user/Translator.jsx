@@ -13,9 +13,7 @@ export default function Translator() {
             Penerjemah BISINDO
             {isPremium && <span className="user-translator-premium-badge">⭐ Premium</span>}
           </h1>
-          <p>
-            Tulis, ucapkan, atau gunakan kamera untuk belajar BISINDO dengan cara yang seru.
-          </p>
+          <p>Tulis, ucapkan, atau gunakan kamera untuk belajar BISINDO dengan cara yang seru.</p>
         </div>
       </header>
 

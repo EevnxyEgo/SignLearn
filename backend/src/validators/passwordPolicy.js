@@ -6,13 +6,41 @@ const MAX_REPEAT_RUN = 3;
 const MIN_SEQUENCE_RUN = 4;
 
 const COMMON_PASSWORDS = new Set([
-  "password", "password1", "password123", "passw0rd", "qwerty123",
-  "12345678", "123456789", "1234567890", "11111111", "00000000",
-  "abcd1234", "admin123", "welcome1", "iloveyou", "sunshine",
-  "princess", "football", "baseball", "superman", "trustno1",
-  "letmein1", "monkey12", "dragon12", "master12", "shadow12",
-  "qwertyui", "asdfghjk", "zxcvbnm1", "1q2w3e4r", "1qaz2wsx",
-  "indonesia", "bismillah", "sayangku", "rahasia1", "kucing123",
+  "password",
+  "password1",
+  "password123",
+  "passw0rd",
+  "qwerty123",
+  "12345678",
+  "123456789",
+  "1234567890",
+  "11111111",
+  "00000000",
+  "abcd1234",
+  "admin123",
+  "welcome1",
+  "iloveyou",
+  "sunshine",
+  "princess",
+  "football",
+  "baseball",
+  "superman",
+  "trustno1",
+  "letmein1",
+  "monkey12",
+  "dragon12",
+  "master12",
+  "shadow12",
+  "qwertyui",
+  "asdfghjk",
+  "zxcvbnm1",
+  "1q2w3e4r",
+  "1qaz2wsx",
+  "indonesia",
+  "bismillah",
+  "sayangku",
+  "rahasia1",
+  "kucing123",
 ]);
 
 const SEQUENCES = [
@@ -93,11 +121,15 @@ export function validatePassword(password, context = {}) {
 
   if (hasRepeatRun(password)) {
     errors.push(
-      err(`Kata sandi tidak boleh memuat karakter sama berulang lebih dari ${MAX_REPEAT_RUN} kali (mis. "1111").`),
+      err(
+        `Kata sandi tidak boleh memuat karakter sama berulang lebih dari ${MAX_REPEAT_RUN} kali (mis. "1111").`,
+      ),
     );
   }
   if (hasSequentialRun(password)) {
-    errors.push(err('Kata sandi tidak boleh memuat deret berurutan (mis. "1234", "abcd", "qwer").'));
+    errors.push(
+      err('Kata sandi tidak boleh memuat deret berurutan (mis. "1234", "abcd", "qwer").'),
+    );
   }
   if (COMMON_PASSWORDS.has(password.toLowerCase())) {
     errors.push(err("Kata sandi ini terlalu umum dan mudah ditebak."));

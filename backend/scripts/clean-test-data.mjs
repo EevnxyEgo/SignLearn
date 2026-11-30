@@ -10,27 +10,34 @@ const TEST_COURSE_TITLES = [`Konten Uji ${STAMP}`, `Kursus Uji Dashboard ${STAMP
 const apply = process.argv.includes("--yes");
 
 async function survey() {
-  const { rows: users } = await query(
-    "SELECT COUNT(*)::int AS n FROM users WHERE email LIKE $1", [TEST_EMAIL],
-  );
+  const { rows: users } = await query("SELECT COUNT(*)::int AS n FROM users WHERE email LIKE $1", [
+    TEST_EMAIL,
+  ]);
   const { rows: courses } = await query(
     `SELECT COUNT(*)::int AS n FROM courses
-      WHERE title LIKE $1 OR title LIKE $2`, TEST_COURSE_TITLES,
+      WHERE title LIKE $1 OR title LIKE $2`,
+    TEST_COURSE_TITLES,
   );
   const { rows: lessons } = await query(
     `SELECT COUNT(*)::int AS n FROM lessons l JOIN courses c ON c.id = l.course_id
-      WHERE c.title LIKE $1 OR c.title LIKE $2`, TEST_COURSE_TITLES,
+      WHERE c.title LIKE $1 OR c.title LIKE $2`,
+    TEST_COURSE_TITLES,
   );
   const { rows: kept } = await query(
-    "SELECT COUNT(*)::int AS n FROM users WHERE email NOT LIKE $1", [TEST_EMAIL],
+    "SELECT COUNT(*)::int AS n FROM users WHERE email NOT LIKE $1",
+    [TEST_EMAIL],
   );
   const { rows: keptCourses } = await query(
     `SELECT COUNT(*)::int AS n FROM courses
-      WHERE title NOT LIKE $1 AND title NOT LIKE $2`, TEST_COURSE_TITLES,
+      WHERE title NOT LIKE $1 AND title NOT LIKE $2`,
+    TEST_COURSE_TITLES,
   );
   return {
-    users: users[0].n, courses: courses[0].n, lessons: lessons[0].n,
-    keptUsers: kept[0].n, keptCourses: keptCourses[0].n,
+    users: users[0].n,
+    courses: courses[0].n,
+    lessons: lessons[0].n,
+    keptUsers: kept[0].n,
+    keptCourses: keptCourses[0].n,
   };
 }
 
@@ -58,7 +65,8 @@ async function main() {
   await withTransaction(async (client) => {
     await client.query("DELETE FROM users WHERE email LIKE $1", [TEST_EMAIL]);
     await client.query(
-      `DELETE FROM courses WHERE title LIKE $1 OR title LIKE $2`, TEST_COURSE_TITLES,
+      `DELETE FROM courses WHERE title LIKE $1 OR title LIKE $2`,
+      TEST_COURSE_TITLES,
     );
   });
 

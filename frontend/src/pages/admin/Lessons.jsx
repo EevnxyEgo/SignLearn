@@ -2,12 +2,7 @@ import { useCallback, useState } from "react";
 import { Card, Button, Badge, Modal, Alert, Input } from "../../components/ui/ui";
 import { PlusIcon, EditIcon, TrashIcon, VideoIcon } from "../../components/ui/Icons";
 import { courseService, lessonService } from "../../services";
-import {
-  useAdminResource,
-  useFlash,
-  runMutation,
-  fieldErrors,
-} from "../../hooks/useAdminResource";
+import { useAdminResource, useFlash, runMutation, fieldErrors } from "../../hooks/useAdminResource";
 
 const EMPTY_FORM = {
   title: "",
@@ -323,9 +318,7 @@ export default function AdminLessons() {
           />
 
           <div>
-            <label className="text-sm font-medium text-[var(--text)] mb-1.5 block">
-              Deskripsi
-            </label>
+            <label className="text-sm font-medium text-[var(--text)] mb-1.5 block">Deskripsi</label>
             <textarea
               value={form.description}
               onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
@@ -381,8 +374,8 @@ export default function AdminLessons() {
           </div>
           <h3 className="font-bold text-[var(--text)] mb-2">Hapus Pelajaran?</h3>
           <p className="text-sm text-[var(--text-muted)] mb-5">
-            <strong>{deleteTarget?.title}</strong> akan dihapus permanen, beserta seluruh
-            riwayat belajar pengguna pada pelajaran ini.
+            <strong>{deleteTarget?.title}</strong> akan dihapus permanen, beserta seluruh riwayat
+            belajar pengguna pada pelajaran ini.
           </p>
           <div className="flex gap-3">
             <Button variant="outline" fullWidth onClick={() => setDeleteTarget(null)}>

@@ -7,31 +7,32 @@ export default function useLandingNavigation() {
   const navigate = useNavigate();
   const reducedMotion = useReducedMotion();
 
-  const navigateToLandingSection = useCallback((event, destination) => {
-    event?.preventDefault();
+  const navigateToLandingSection = useCallback(
+    (event, destination) => {
+      event?.preventDefault();
 
-    if (destination.kind !== "landing-section") return;
+      if (destination.kind !== "landing-section") return;
 
-    const target = location.pathname === "/"
-      ? document.getElementById(destination.id)
-      : null;
+      const target = location.pathname === "/" ? document.getElementById(destination.id) : null;
 
-    if (!target) {
+      if (!target) {
+        navigate(destination.href, {
+          state: { scrollToSection: destination.id },
+        });
+        return;
+      }
+
       navigate(destination.href, {
-        state: { scrollToSection: destination.id },
+        replace: location.hash === destination.hash,
+        state: { samePageSection: destination.id },
       });
-      return;
-    }
-
-    navigate(destination.href, {
-      replace: location.hash === destination.hash,
-      state: { samePageSection: destination.id },
-    });
-    target.scrollIntoView({
-      behavior: reducedMotion ? "auto" : "smooth",
-      block: "start",
-    });
-  }, [location.hash, location.pathname, navigate, reducedMotion]);
+      target.scrollIntoView({
+        behavior: reducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
+    },
+    [location.hash, location.pathname, navigate, reducedMotion],
+  );
 
   const scrollCurrentPageToTop = useCallback(() => {
     window.scrollTo({

@@ -1,8 +1,15 @@
 #!/usr/bin/env node
 
 import {
-  call, check, section, summary, requireServer,
-  registerUser, loginAdmin, closeHarnessDatabase, c,
+  call,
+  check,
+  section,
+  summary,
+  requireServer,
+  registerUser,
+  loginAdmin,
+  closeHarnessDatabase,
+  c,
 } from "./lib/harness.mjs";
 
 async function main() {
@@ -17,12 +24,15 @@ async function main() {
   section("Bank Kata — kontrol akses");
 
   const anonCreate = await call("/translations", {
-    method: "POST", body: { word, translation: "U-J-I" },
+    method: "POST",
+    body: { word, translation: "U-J-I" },
   });
   check("anon tidak dapat menambah kata", anonCreate.status === 401, `${anonCreate.status}`);
 
   const userCreate = await call("/translations", {
-    token: learner.token, method: "POST", body: { word, translation: "U-J-I" },
+    token: learner.token,
+    method: "POST",
+    body: { word, translation: "U-J-I" },
   });
   check("peran user tidak dapat menambah kata", userCreate.status === 403, `${userCreate.status}`);
 
@@ -32,23 +42,32 @@ async function main() {
     token: admin.token,
     method: "POST",
     body: {
-      word, translation: "U-J-I",
+      word,
+      translation: "U-J-I",
       signImage: "https://www.youtube.com/watch?v=kXYrQys-Me8",
     },
   });
-  check("tautan YouTube ditolak di kolom gambar", youtubeAsImage.status === 422,
-    `${youtubeAsImage.status}`);
-  check("penolakan menyebut field yang salah",
+  check(
+    "tautan YouTube ditolak di kolom gambar",
+    youtubeAsImage.status === 422,
+    `${youtubeAsImage.status}`,
+  );
+  check(
+    "penolakan menyebut field yang salah",
     youtubeAsImage.body?.errors?.[0]?.field === "signImage",
-    youtubeAsImage.body?.errors?.[0]?.field);
+    youtubeAsImage.body?.errors?.[0]?.field,
+  );
 
   const extensionless = await call("/translations", {
     token: admin.token,
     method: "POST",
     body: { word, translation: "U-J-I", signImage: "https://example.test/tanpa-ekstensi" },
   });
-  check("URL gambar tanpa ekstensi ditolak", extensionless.status === 422,
-    `${extensionless.status}`);
+  check(
+    "URL gambar tanpa ekstensi ditolak",
+    extensionless.status === 422,
+    `${extensionless.status}`,
+  );
 
   const xss = await call("/translations", {
     token: admin.token,
@@ -61,12 +80,17 @@ async function main() {
     token: admin.token,
     method: "POST",
     body: {
-      word, translation: "U-J-I", category: "Ujicoba",
+      word,
+      translation: "U-J-I",
+      category: "Ujicoba",
       signVideo: "https://youtu.be/kXYrQys-Me8",
     },
   });
-  check("tautan YouTube diterima di kolom video", youtubeAsVideo.status === 201,
-    `${youtubeAsVideo.status}`);
+  check(
+    "tautan YouTube diterima di kolom video",
+    youtubeAsVideo.status === 201,
+    `${youtubeAsVideo.status}`,
+  );
   const createdId = youtubeAsVideo.data?.translation?.id;
 
   section("Kamus — bacaan untuk siswa");
@@ -79,46 +103,60 @@ async function main() {
   const brokenMedia = items.filter(
     (item) => item.signImage && !/\.(jpe?g|png|webp|gif|svg|avif)(\?|$)/i.test(item.signImage),
   );
-  check("tidak ada entri dengan gambar yang tak dapat dirender",
+  check(
+    "tidak ada entri dengan gambar yang tak dapat dirender",
     brokenMedia.length === 0,
-    brokenMedia.map((item) => item.word).join(", "));
+    brokenMedia.map((item) => item.word).join(", "),
+  );
 
   const spelledWrong = items.filter(
     (item) => !/^[A-Z](-[A-Z])*( [A-Z](-[A-Z])*)*$/.test(item.translation ?? ""),
   );
-  check("setiap kata punya ejaan yang dapat dirender dari abjad",
+  check(
+    "setiap kata punya ejaan yang dapat dirender dari abjad",
     spelledWrong.length === 0,
-    spelledWrong.map((item) => item.word).join(", "));
+    spelledWrong.map((item) => item.word).join(", "),
+  );
 
   const single = await call("/translations?q=a", { token: learner.token });
   check("pencarian satu huruf diterima", single.status === 200, `${single.status}`);
 
   const categories = await call("/translations/categories", { token: learner.token });
   check("kategori dapat dibaca", categories.status === 200, `${categories.status}`);
-  check("kata terkelompok dalam beberapa kategori",
+  check(
+    "kata terkelompok dalam beberapa kategori",
     (categories.data?.items?.length ?? 0) >= 4,
-    `${categories.data?.items?.length} kategori`);
+    `${categories.data?.items?.length} kategori`,
+  );
 
   const lookup = await call("/translations/lookup?word=halo");
   check("lookup kata menemukan entri", lookup.status === 200, `${lookup.status}`);
-  check("baris 'halo' yang dulu rusak kini bersih media",
+  check(
+    "baris 'halo' yang dulu rusak kini bersih media",
     !lookup.data?.translation?.signImage && !lookup.data?.translation?.signVideo,
-    `${lookup.data?.translation?.signImage ?? "-"} / ${lookup.data?.translation?.signVideo ?? "-"}`);
+    `${lookup.data?.translation?.signImage ?? "-"} / ${lookup.data?.translation?.signVideo ?? "-"}`,
+  );
 
   const alias = await call("/translations/lookup?word=makasih");
-  check("lookup lewat alias menemukan kata induknya",
+  check(
+    "lookup lewat alias menemukan kata induknya",
     alias.status === 200 && alias.data?.translation?.word === "Terima kasih",
-    alias.data?.translation?.word);
+    alias.data?.translation?.word,
+  );
 
   const missing = await call("/translations/lookup?word=zzzbukankata");
-  check("kata tak dikenal menjawab 404, bukan galat server",
-    missing.status === 404, `${missing.status}`);
+  check(
+    "kata tak dikenal menjawab 404, bukan galat server",
+    missing.status === 404,
+    `${missing.status}`,
+  );
 
   section("Bank Kata — bersih-bersih");
 
   if (createdId) {
     const removed = await call(`/translations/${createdId}`, {
-      token: admin.token, method: "DELETE",
+      token: admin.token,
+      method: "DELETE",
     });
     check("kata ujicoba terhapus", [200, 204].includes(removed.status), `${removed.status}`);
   }
@@ -127,5 +165,7 @@ async function main() {
 }
 
 main()
-  .then((ok) => { process.exitCode = ok ? 0 : 1; })
+  .then((ok) => {
+    process.exitCode = ok ? 0 : 1;
+  })
   .finally(() => closeHarnessDatabase());

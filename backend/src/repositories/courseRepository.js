@@ -38,7 +38,9 @@ function buildFilters({ q, category, level }, startIndex = 1) {
   let i = startIndex;
 
   if (q && String(q).trim().length >= 2) {
-    const escaped = String(q).trim().replace(/[\\%_]/g, (ch) => `\\${ch}`);
+    const escaped = String(q)
+      .trim()
+      .replace(/[\\%_]/g, (ch) => `\\${ch}`);
     values.push(`%${escaped}%`);
     clauses.push(`(c.title ILIKE $${i} ESCAPE '\\' OR c.title_en ILIKE $${i} ESCAPE '\\')`);
     i++;
@@ -65,7 +67,10 @@ export async function count(filters = {}) {
   return rows[0].total;
 }
 
-export async function findAll(filters = {}, { limit = 20, offset = 0, sortBy = "sortOrder", sortDir = "asc" } = {}) {
+export async function findAll(
+  filters = {},
+  { limit = 20, offset = 0, sortBy = "sortOrder", sortDir = "asc" } = {},
+) {
   const column = SORTABLE[sortBy] ?? SORTABLE.sortOrder;
   const direction = String(sortDir).toLowerCase() === "desc" ? "DESC" : "ASC";
 
@@ -73,7 +78,9 @@ export async function findAll(filters = {}, { limit = 20, offset = 0, sortBy = "
   values.push(limit, offset);
 
   const { rows } = await query(
-    `SELECT ${COLUMNS.split(",").map((c) => `c.${c.trim()}`).join(", ")}
+    `SELECT ${COLUMNS.split(",")
+      .map((c) => `c.${c.trim()}`)
+      .join(", ")}
        FROM courses c
        ${where}
       ORDER BY ${column} ${direction}, c.id ASC
@@ -93,7 +100,9 @@ export async function findAllWithProgress(userId, filters = {}, options = {}) {
   const userIdx = nextIndex;
 
   const { rows } = await query(
-    `SELECT ${COLUMNS.split(",").map((c) => `c.${c.trim()}`).join(", ")},
+    `SELECT ${COLUMNS.split(",")
+      .map((c) => `c.${c.trim()}`)
+      .join(", ")},
             COALESCE(p.completed, 0)::int AS completed_lessons,
             COALESCE(p.started, 0)::int   AS started_lessons,
             p.last_seen
@@ -141,17 +150,16 @@ function buildProgress(started, completed, totalLessons, lastSeen) {
     totalLessons,
     percent: totalLessons ? Math.round((completed / totalLessons) * 100) : 0,
     status: courseProgressStatus({
-      startedLessons: started, completedLessons: completed, totalLessons,
+      startedLessons: started,
+      completedLessons: completed,
+      totalLessons,
     }),
     lastAccessedAt: lastSeen?.toISOString() ?? null,
   };
 }
 
 export async function findById(id) {
-  const { rows } = await query(
-    `SELECT ${COLUMNS} FROM courses WHERE id = $1 LIMIT 1`,
-    [id],
-  );
+  const { rows } = await query(`SELECT ${COLUMNS} FROM courses WHERE id = $1 LIMIT 1`, [id]);
   return toCourseDto(rows[0]);
 }
 

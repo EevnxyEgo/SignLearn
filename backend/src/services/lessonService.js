@@ -22,9 +22,10 @@ export async function listByCourse(courseId, options = {}, viewer = null) {
   const { page, limit, offset } = paginate(options);
   const total = await lessonRepo.countByCourse(courseId);
 
-  const items = viewer?.id && viewer.role === "user"
-    ? await lessonRepo.findByCourseWithProgress(courseId, viewer.id, { limit, offset })
-    : await lessonRepo.findByCourse(courseId, { limit, offset });
+  const items =
+    viewer?.id && viewer.role === "user"
+      ? await lessonRepo.findByCourseWithProgress(courseId, viewer.id, { limit, offset })
+      : await lessonRepo.findByCourse(courseId, { limit, offset });
 
   return { items, pagination: meta(page, limit, total) };
 }
@@ -35,7 +36,9 @@ export async function getById(id, viewer = null) {
   await progressService.assertLessonAccessible(id, viewer);
 
   const { prev, next } = await lessonRepo.findNeighbours(
-    lesson.courseId, lesson.sortOrder, lesson.id,
+    lesson.courseId,
+    lesson.sortOrder,
+    lesson.id,
   );
 
   return { lesson, prev, next };
@@ -69,7 +72,7 @@ export async function remove(id) {
   if (await lessonRepo.hasCompletions(id)) {
     throw ApiError.conflict(
       "Pelajaran ini sudah diselesaikan sebagian pengguna. " +
-      "Kunci pelajaran (isLocked) alih-alih menghapusnya agar riwayat belajar mereka tidak hilang.",
+        "Kunci pelajaran (isLocked) alih-alih menghapusnya agar riwayat belajar mereka tidak hilang.",
     );
   }
 
@@ -84,10 +87,9 @@ export async function reorder(courseId, orderedIds) {
     return await lessonRepo.reorder(courseId, orderedIds);
   } catch (err) {
     if (err.code === "INCOMPLETE_ORDER") {
-      throw ApiError.validation(
-        "Daftar urutan harus memuat seluruh pelajaran pada kursus ini.",
-        [{ field: "order", message: "Jumlah atau isi id tidak cocok dengan pelajaran kursus ini." }],
-      );
+      throw ApiError.validation("Daftar urutan harus memuat seluruh pelajaran pada kursus ini.", [
+        { field: "order", message: "Jumlah atau isi id tidak cocok dengan pelajaran kursus ini." },
+      ]);
     }
     throw err;
   }

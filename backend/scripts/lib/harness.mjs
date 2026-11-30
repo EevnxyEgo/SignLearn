@@ -44,7 +44,9 @@ export function summary(title) {
 }
 
 export class Jar {
-  constructor() { this.cookies = new Map(); }
+  constructor() {
+    this.cookies = new Map();
+  }
 
   absorb(response) {
     for (const line of response.headers.getSetCookie?.() ?? []) {
@@ -77,18 +79,27 @@ export async function call(path, { method = "GET", body, token, jar } = {}) {
   jar?.absorb(res);
 
   let json = null;
-  try { json = await res.json(); } catch { }
+  try {
+    json = await res.json();
+  } catch {}
 
   return { status: res.status, body: json, data: json?.data ?? null };
 }
 
 export async function requireServer() {
-  const health = await fetch(HEALTH_URL).then((r) => r.json()).catch(() => null);
-  check("server merespons", health?.status === "ok",
-    health ? `env=${health.environment}` : "tidak dapat dihubungi");
+  const health = await fetch(HEALTH_URL)
+    .then((r) => r.json())
+    .catch(() => null);
+  check(
+    "server merespons",
+    health?.status === "ok",
+    health ? `env=${health.environment}` : "tidak dapat dihubungi",
+  );
 
   if (!health) {
-    console.log(`\n  ${c.no("Server tidak dapat dihubungi.")} Jalankan 'npm run dev' lebih dulu.\n`);
+    console.log(
+      `\n  ${c.no("Server tidak dapat dihubungi.")} Jalankan 'npm run dev' lebih dulu.\n`,
+    );
     process.exit(1);
   }
   return health;

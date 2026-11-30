@@ -1,11 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import * as authService from "../services/authService";
 import * as courseService from "../services/courseService";
@@ -83,8 +76,8 @@ export function AppProvider({ children }) {
   const [selectedCourse, setSelectedCourseDetail] = useState(null);
   const [quizScore, setQuizScore] = useState(null);
   const [quizPassed, setQuizPassed] = useState(null);
-  const [subscriptionState,setSubscriptionState]=useState(null);
-  const [subscriptionLoading,setSubscriptionLoading]=useState(false);
+  const [subscriptionState, setSubscriptionState] = useState(null);
+  const [subscriptionLoading, setSubscriptionLoading] = useState(false);
 
   const loadLearnerData = useCallback(async () => {
     const [courseList, dash, prog] = await Promise.all([
@@ -106,13 +99,25 @@ export function AppProvider({ children }) {
     setUsers(userList?.items ?? []);
   }, []);
 
-  const refreshSubscription=useCallback(async()=>{setSubscriptionLoading(true);try{const result=await subscriptionService.getSubscription();setSubscriptionState(result);return result;}catch{setSubscriptionState({isPremium:false,subscription:null,plans:[]});return null;}finally{setSubscriptionLoading(false);}},[]);
+  const refreshSubscription = useCallback(async () => {
+    setSubscriptionLoading(true);
+    try {
+      const result = await subscriptionService.getSubscription();
+      setSubscriptionState(result);
+      return result;
+    } catch {
+      setSubscriptionState({ isPremium: false, subscription: null, plans: [] });
+      return null;
+    } finally {
+      setSubscriptionLoading(false);
+    }
+  }, []);
 
   const loadFor = useCallback(
     async (user) => {
       if (!user) return;
       if (user.role === "admin") await loadAdminData();
-      else await Promise.all([loadLearnerData(),refreshSubscription()]);
+      else await Promise.all([loadLearnerData(), refreshSubscription()]);
     },
     [loadAdminData, loadLearnerData, refreshSubscription],
   );
@@ -205,8 +210,7 @@ export function AppProvider({ children }) {
   const logout = useCallback(async () => {
     try {
       await authService.logout();
-    } catch {
-    }
+    } catch {}
 
     setCurrentUser(null);
     setCourses([]);
@@ -286,13 +290,15 @@ export function AppProvider({ children }) {
     setSelectedLessonId(lessonId);
   }, []);
 
-  const startLesson = useCallback(async (lessonId) => {
-    try {
-      await progressService.updateLessonProgress(lessonId, "in_progress");
-      await loadLearnerData();
-    } catch {
-    }
-  }, [loadLearnerData]);
+  const startLesson = useCallback(
+    async (lessonId) => {
+      try {
+        await progressService.updateLessonProgress(lessonId, "in_progress");
+        await loadLearnerData();
+      } catch {}
+    },
+    [loadLearnerData],
+  );
 
   const completeLesson = useCallback(
     async (lessonId) => {
@@ -313,7 +319,11 @@ export function AppProvider({ children }) {
     async (courseId, quizId, sessionId, answers, durationSeconds) => {
       try {
         const result = await quizService.submitQuiz(
-          courseId, quizId, sessionId, answers, durationSeconds,
+          courseId,
+          quizId,
+          sessionId,
+          answers,
+          durationSeconds,
         );
         setQuizScore(result.score);
         setQuizPassed(result.passed);
@@ -339,10 +349,7 @@ export function AppProvider({ children }) {
 
   const quizHistory = useMemo(() => dashboard?.recentQuizzes ?? [], [dashboard]);
 
-  const badges = useMemo(
-    () => dashboard?.badges ?? progress?.badges ?? [],
-    [dashboard, progress],
-  );
+  const badges = useMemo(() => dashboard?.badges ?? progress?.badges ?? [], [dashboard, progress]);
 
   const value = useMemo(
     () => ({
@@ -362,7 +369,7 @@ export function AppProvider({ children }) {
       quizPassed,
       subscriptionState,
       subscriptionLoading,
-      isPremium:Boolean(subscriptionState?.isPremium),
+      isPremium: Boolean(subscriptionState?.isPremium),
       navigate,
       login,
       logout,
@@ -381,12 +388,38 @@ export function AppProvider({ children }) {
       refreshSubscription,
     }),
     [
-      currentUser, booting, users, courses, quizHistory, badges, stats, dashboard,
-      progress, selectedCourseId, selectedLessonId, selectedCourse, quizScore,
-      quizPassed, subscriptionState, subscriptionLoading, navigate, login, logout, register, verifyEmail, updateProfile,
+      currentUser,
+      booting,
+      users,
+      courses,
+      quizHistory,
+      badges,
+      stats,
+      dashboard,
+      progress,
+      selectedCourseId,
+      selectedLessonId,
+      selectedCourse,
+      quizScore,
+      quizPassed,
+      subscriptionState,
+      subscriptionLoading,
+      navigate,
+      login,
+      logout,
+      register,
+      verifyEmail,
+      updateProfile,
       uploadProfileAvatar,
-      updateUserSettings, startLesson, completeLesson, submitQuiz, selectCourse, selectLesson,
-      setQuizResult, loadLearnerData, refreshSubscription,
+      updateUserSettings,
+      startLesson,
+      completeLesson,
+      submitQuiz,
+      selectCourse,
+      selectLesson,
+      setQuizResult,
+      loadLearnerData,
+      refreshSubscription,
     ],
   );
 

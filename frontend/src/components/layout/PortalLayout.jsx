@@ -75,15 +75,15 @@ export default function PortalLayout({ variant }) {
     if (!sidebarOpen || isDesktop || typeof document === "undefined") return undefined;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = previousOverflow; };
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
   }, [sidebarOpen, isDesktop]);
 
   const navItems = (variant === "admin" ? adminNavItems : userNavItems)
     .filter((item) => !item.roles || item.roles.includes(currentUser?.role))
     .map((item) =>
-      item.premiumEntry && isPremium
-        ? { ...item, label: "Premium", path: "/subscription" }
-        : item,
+      item.premiumEntry && isPremium ? { ...item, label: "Premium", path: "/subscription" } : item,
     );
   const visibleUserNavSections = userNavSections
     .map((section) => ({
@@ -96,8 +96,7 @@ export default function PortalLayout({ variant }) {
   const title =
     navItems.find((item) => item.path === pathname)?.label ||
     (variant === "admin" ? "Admin Panel" : "SignLearn");
-  const subtitle =
-    variant === "admin" ? "SignLearn Administration" : "Platform Belajar BISINDO";
+  const subtitle = variant === "admin" ? "SignLearn Administration" : "Platform Belajar BISINDO";
 
   return (
     <div

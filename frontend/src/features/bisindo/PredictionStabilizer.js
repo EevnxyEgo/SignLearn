@@ -35,7 +35,11 @@ function mostFrequentLabel(history) {
     current.latest = index;
     counts.set(sample.label, current);
   });
-  return [...counts.values()].sort((left, right) => right.votes - left.votes || right.latest - left.latest)[0] || null;
+  return (
+    [...counts.values()].sort(
+      (left, right) => right.votes - left.votes || right.latest - left.latest,
+    )[0] || null
+  );
 }
 
 export class PredictionStabilizer {
@@ -67,9 +71,10 @@ export class PredictionStabilizer {
 
     if (rawPrediction.accepted === false) {
       this.#addHistory({ label: null, timestamp: now, probabilities: {} });
-      this.state = rawPrediction.rejectionReason === "low_margin"
-        ? DetectionState.UNKNOWN
-        : DetectionState.LOW_CONFIDENCE;
+      this.state =
+        rawPrediction.rejectionReason === "low_margin"
+          ? DetectionState.UNKNOWN
+          : DetectionState.LOW_CONFIDENCE;
       return this.#result(rawPrediction, {
         rejectionReason: RejectionReason.MODEL_REJECTED,
       });
@@ -97,19 +102,27 @@ export class PredictionStabilizer {
       : [];
     this.candidateSince = candidateSamples[0]?.timestamp ?? null;
 
-    const candidateConfidence = mean(candidateSamples.map(
-      (sample) => sample.probabilities[this.candidate] || 0,
-    ));
-    const candidateMargin = mean(candidateSamples.map((sample) => {
-      const candidateProbability = sample.probabilities[this.candidate] || 0;
-      const runnerUp = rankProbabilities(sample.probabilities)
-        .find(([label]) => label !== this.candidate)?.[1] || 0;
-      return candidateProbability - runnerUp;
-    }));
+    const candidateConfidence = mean(
+      candidateSamples.map((sample) => sample.probabilities[this.candidate] || 0),
+    );
+    const candidateMargin = mean(
+      candidateSamples.map((sample) => {
+        const candidateProbability = sample.probabilities[this.candidate] || 0;
+        const runnerUp =
+          rankProbabilities(sample.probabilities).find(
+            ([label]) => label !== this.candidate,
+          )?.[1] || 0;
+        return candidateProbability - runnerUp;
+      }),
+    );
     const stableDuration = this.candidateSince === null ? 0 : now - this.candidateSince;
 
-    if (this.lockedLabel && this.candidate && this.candidate !== this.lockedLabel
-      && this.candidateFrames >= this.config.releaseVotes) {
+    if (
+      this.lockedLabel &&
+      this.candidate &&
+      this.candidate !== this.lockedLabel &&
+      this.candidateFrames >= this.config.releaseVotes
+    ) {
       this.repeatReleased = true;
     }
 
@@ -132,27 +145,32 @@ export class PredictionStabilizer {
       });
     }
 
-    const recentFastVotes = this.history.slice(-this.config.fastWindow)
+    const recentFastVotes = this.history
+      .slice(-this.config.fastWindow)
       .filter((sample) => sample.label === this.candidate).length;
-    const fastAccepted = candidateConfidence >= this.config.fastConfidence
-      && candidateMargin >= this.config.fastMargin
-      && recentFastVotes >= this.config.fastVotes;
-    const normalAccepted = this.candidateFrames >= this.config.minimumVotes
-      && stableDuration >= this.config.stableDurationMs
-      && candidateConfidence >= this.config.minConfidence;
+    const fastAccepted =
+      candidateConfidence >= this.config.fastConfidence &&
+      candidateMargin >= this.config.fastMargin &&
+      recentFastVotes >= this.config.fastVotes;
+    const normalAccepted =
+      this.candidateFrames >= this.config.minimumVotes &&
+      stableDuration >= this.config.stableDurationMs &&
+      candidateConfidence >= this.config.minConfidence;
 
     if (!fastAccepted && !normalAccepted) {
       this.state = DetectionState.DETECTING;
-      const reason = this.candidateFrames < this.config.minimumVotes
-        || stableDuration < this.config.stableDurationMs
-        ? RejectionReason.NOT_STABLE_YET
-        : RejectionReason.LOW_CONFIDENCE;
+      const reason =
+        this.candidateFrames < this.config.minimumVotes ||
+        stableDuration < this.config.stableDurationMs
+          ? RejectionReason.NOT_STABLE_YET
+          : RejectionReason.LOW_CONFIDENCE;
       return this.#result(rawPrediction, { ...telemetry, rejectionReason: reason });
     }
 
-    const requiredMargin = candidateConfidence >= this.config.highConfidence
-      ? this.config.highConfidenceMinMargin
-      : this.config.minMargin;
+    const requiredMargin =
+      candidateConfidence >= this.config.highConfidence
+        ? this.config.highConfidenceMinMargin
+        : this.config.minMargin;
     if (!fastAccepted && candidateMargin < requiredMargin) {
       this.state = DetectionState.UNKNOWN;
       return this.#result(rawPrediction, {
@@ -169,8 +187,10 @@ export class PredictionStabilizer {
       });
     }
 
-    if (this.lockedLabel === this.candidate
-      && now - this.lastCommittedAt < this.config.duplicateCooldownMs) {
+    if (
+      this.lockedLabel === this.candidate &&
+      now - this.lastCommittedAt < this.config.duplicateCooldownMs
+    ) {
       this.state = DetectionState.WAIT_FOR_RELEASE;
       return this.#result(rawPrediction, {
         ...telemetry,

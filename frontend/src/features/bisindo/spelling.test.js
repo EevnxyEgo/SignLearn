@@ -2,8 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { MAX_PHRASE_LENGTH, describeSkipped, spellPhrase, toSpellingText } from "./spelling.js";
 
-const shape = (result) =>
-  result.words.map((word) => `${word.text}:${word.letters.join("-")}`);
+const shape = (result) => result.words.map((word) => `${word.text}:${word.letters.join("-")}`);
 
 test("spells the example from the brief, one word at a time", () => {
   const result = spellPhrase("aku mau makan");

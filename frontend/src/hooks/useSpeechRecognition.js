@@ -7,7 +7,9 @@ export function useSpeechRecognition({ lang = "id-ID", onResult } = {}) {
   const [interim, setInterim] = useState("");
   const [error, setError] = useState("");
 
-  useEffect(() => { onResultRef.current = onResult; }, [onResult]);
+  useEffect(() => {
+    onResultRef.current = onResult;
+  }, [onResult]);
 
   const hasApi =
     typeof window !== "undefined" &&
@@ -53,7 +55,8 @@ export function useSpeechRecognition({ lang = "id-ID", onResult } = {}) {
     recognition.onerror = (event) => {
       const messages = {
         "not-allowed": "Izin mikrofon ditolak. Aktifkan lewat setelan peramban, lalu coba lagi.",
-        "service-not-allowed": "Izin mikrofon ditolak. Aktifkan lewat setelan peramban, lalu coba lagi.",
+        "service-not-allowed":
+          "Izin mikrofon ditolak. Aktifkan lewat setelan peramban, lalu coba lagi.",
         "no-speech": "Tidak ada suara yang terdengar. Coba bicara sedikit lebih dekat ke mikrofon.",
         "audio-capture": "Mikrofon tidak ditemukan. Pastikan perangkatnya tersambung.",
         network: "Pengenalan suara butuh koneksi internet.",
@@ -83,15 +86,18 @@ export function useSpeechRecognition({ lang = "id-ID", onResult } = {}) {
     }
   }, [lang, supported]);
 
-  useEffect(() => () => {
-    const recognition = recognitionRef.current;
-    if (!recognition) return;
-    recognition.onresult = null;
-    recognition.onerror = null;
-    recognition.onend = null;
-    recognition.abort();
-    recognitionRef.current = null;
-  }, []);
+  useEffect(
+    () => () => {
+      const recognition = recognitionRef.current;
+      if (!recognition) return;
+      recognition.onresult = null;
+      recognition.onerror = null;
+      recognition.onend = null;
+      recognition.abort();
+      recognitionRef.current = null;
+    },
+    [],
+  );
 
   return {
     supported,

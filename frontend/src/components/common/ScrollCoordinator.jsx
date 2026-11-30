@@ -35,8 +35,8 @@ export default function ScrollCoordinator() {
       return undefined;
     }
 
-    const handledBySamePageNavigation = previousPath === location.pathname
-      && location.state?.samePageSection === sectionId;
+    const handledBySamePageNavigation =
+      previousPath === location.pathname && location.state?.samePageSection === sectionId;
     if (handledBySamePageNavigation) return undefined;
 
     const crossRouteNavigation = location.state?.scrollToSection === sectionId;

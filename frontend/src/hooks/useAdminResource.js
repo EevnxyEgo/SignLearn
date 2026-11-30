@@ -75,9 +75,12 @@ export function useFlash(timeout = 3500) {
     [timeout],
   );
 
-  useEffect(() => () => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    },
+    [],
+  );
 
   return { flash, show, clear };
 }
