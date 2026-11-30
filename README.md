@@ -46,7 +46,7 @@ aturan, bukan model AI. Penjelasan lengkap ada di [docs/FITUR_AI.md](docs/FITUR_
 
 ## Additional Information
 
-- **Deployment URL:** belum tersedia; jalankan secara lokal.
+- **Deployment URL:** belum tersedia; siap di-deploy lewat [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 - **Test Account:** repository tidak menyimpan kredensial. Buat akun pembelajar lewat
   `/register`. Akun admin dibuat oleh `npm --prefix backend run seed` (password dicetak sekali
   bila `SEED_ADMIN_PASSWORD` kosong).
@@ -139,6 +139,19 @@ npm run ai:evaluate   # skor per huruf untuk model yang dikirim
 `ai:train` menimpa model produksi. Untuk eksperimen, jalankan
 `python -m ai.training.train_production --output <path> --report <path>`.
 
+## Deploy
+
+Seluruh stack (Caddy dengan HTTPS otomatis, backend, AI, PostgreSQL) berjalan dengan satu
+perintah di server mana pun yang punya Docker:
+
+```bash
+cp .env.production.example .env   # isi domain, secret, SMTP, Cloudinary
+docker compose up -d --build
+```
+
+Langkah lengkap, kebutuhan server, update, dan backup ada di [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Setiap pull request diperiksa oleh GitHub Actions (format, lint, tes, build, dan image Docker).
+
 ## Troubleshooting
 
 - **Backend langsung berhenti:** `DATABASE_URL` salah atau database tidak terjangkau.
@@ -151,7 +164,7 @@ npm run ai:evaluate   # skor per huruf untuk model yang dikirim
 
 [Backend](backend/README.md) · [Frontend](frontend/README.md) · [AI](ai/README.md) ·
 [Postman](backend/postman/README.md) · [Dataset](ai/data/DATASET.md) ·
-[Model](ai/models/README.md)
+[Model](ai/models/README.md) · [Deploy](docs/DEPLOYMENT.md)
 
 ## Lisensi
 
