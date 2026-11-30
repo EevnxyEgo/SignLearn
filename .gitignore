@@ -1,59 +1,52 @@
+# Dependencies and build output
 node_modules/
-frontend/node_modules/
 dist/
-frontend/dist/
 build/
 .cache/
-.env
-.env.local
-.env.*.local
-
-# Salinan .env yang dibuat saat menyunting konfigurasi. Isinya sama persis
-# dengan .env — termasuk kata sandi database dan JWT secret — tetapi pola
-# `.env` di atas TIDAK menangkapnya, sehingga `git add -A` akan dengan senang
-# hati meng-commit rahasia yang baru saja kita jaga.
-.env.bak*
-.env.backup*
-*.env.bak
-
-!.env.example
-!**/.env.example
 .vite/
 vite.config.*.timestamp-*
 *.tsbuildinfo
-*-debug.log*
+coverage/
+
+# Environment (never commit secrets, including editor backups of .env)
+.env
+.env.local
+.env.*.local
+.env.bak*
+.env.backup*
+*.env.bak
+!.env.example
+!**/.env.example
+kaggle.json
+**/kaggle.json
+
+# Logs and local tooling
 logs/
 .run-logs/
 *.log
-coverage/
+*-debug.log*
 .DS_Store
 .claude-replay.*
+.impeccable/
 .tmp-*
+
+# Python
+__pycache__/
 ai/.venv/
-ai/__pycache__/
-ai/app/__pycache__/
-ai/training/__pycache__/
-ai/tests/__pycache__/
-scripts/__pycache__/
+ai/.diag/
+
+# AI data and models (downloaded or recorded locally)
 ai/data/raw/**
 !ai/data/raw/.gitkeep
 ai/data/cache/**
 ai/data/splits/*.json
-
-# Webcam validation frames recorded by `npm run ai:capture`. These are photos
-# of whoever sat in front of the camera, so they stay on the machine that
-# recorded them; the evaluation report they produce is the shareable artifact.
 ai/data/real_world/**
 !ai/data/real_world/.gitkeep
-ai/.diag/
 ai/models/candidates/*.pkl
 ai/models/candidates/*.npz
 ai/models/external/**
-kaggle.json
-**/kaggle.json
 
-# Kandidat aset lama tidak lagi menjadi sumber kebenaran dan tidak boleh ikut
-# build/commit. Sumber aktif yang hash-nya dikunci memakai nama `canvas-approved`.
+# Superseded BISINDO asset candidates; only the `canvas-approved` sources are canonical
 scripts/assets/bisindo-alphabet-poster.jpg
 scripts/assets/contact-sheet.webp
 scripts/assets/bisindo-contact-sheet.webp
@@ -61,6 +54,6 @@ scripts/assets/bisindo-alphabet-animated-sheet.png
 scripts/assets/bisindo-animated-contact-sheet.webp
 scripts/assets/bisindo-authoritative-source.jpg
 scripts/assets/bisindo-authoritative-contact-sheet.webp
-frontend/src/assets/bisindo/contact-sheet.webp
 scripts/assets/bisindo-reference/
 scripts/assets/bisindo-reference-contact-sheet.webp
+frontend/src/assets/bisindo/contact-sheet.webp

@@ -16,8 +16,5 @@
     "assets:bisindo": "node scripts/venv-run.mjs python -m scripts.prepare_bisindo_authoritative_assets",
     "build:frontend": "npm --prefix frontend run build",
     "lint:frontend": "npm --prefix frontend run lint"
-  },
-  "dependencies": {
-    "@supabase/supabase-js": "^2.112.1"
   }
 }
