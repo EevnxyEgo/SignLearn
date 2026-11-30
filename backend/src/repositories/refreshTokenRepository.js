@@ -1,13 +1,5 @@
 import { query } from "../config/database.js";
 
-/**
- * Repository refresh token.
- *
- * Yang tersimpan hanya SHA-256 dari token; nilai mentahnya hanya ada di
- * cookie klien. Dump database yang bocor tidak memberi penyerang satu pun
- * sesi yang dapat dipakai.
- */
-
 export async function insert(
   { userId, tokenHash, familyId, expiresAt, rememberMe = false, userAgent, ipAddress },
   client,
@@ -31,7 +23,6 @@ export async function insert(
   return String(rows[0].id);
 }
 
-/** Mengambil token berdasarkan hash, termasuk yang sudah dirotasi atau dicabut. */
 export async function findByHash(tokenHash) {
   const { rows } = await query(
     `SELECT id, user_id, token_hash, family_id, expires_at, remember_me,
@@ -62,14 +53,6 @@ export async function markRotated(id, client) {
   await run(`UPDATE refresh_tokens SET rotated_at = NOW() WHERE id = $1`, [id]);
 }
 
-/**
- * Mencabut SELURUH token dalam satu family.
- *
- * Dipanggil ketika token yang sudah dirotasi dipakai lagi — indikasi kuat
- * bahwa token dicuri. Kita tidak tahu apakah yang memakai adalah penyerang
- * atau pengguna sah, jadi seluruh rantai sesi dibunuh dan keduanya dipaksa
- * login ulang. Ini rekomendasi OWASP untuk refresh token rotation.
- */
 export async function revokeFamily(familyId, client) {
   const run = client ? client.query.bind(client) : query;
   const { rowCount } = await run(
@@ -81,7 +64,6 @@ export async function revokeFamily(familyId, client) {
   return rowCount;
 }
 
-/** Mencabut seluruh sesi milik pengguna — dipakai saat logout-all & reset password. */
 export async function revokeAllForUser(userId, client) {
   const run = client ? client.query.bind(client) : query;
   const { rowCount } = await run(
@@ -103,23 +85,6 @@ export async function revokeByHash(tokenHash) {
   return rowCount;
 }
 
-/**
- * Membuang token kedaluwarsa yang sudah lewat masa simpannya.
- *
- * Token yang sudah lewat expiry tetap disimpan 30 hari sebagai jejak audit —
- * ia yang memungkinkan deteksi pemakaian ulang tetap bekerja untuk token
- * yang dicuri lalu dipakai terlambat.
- */
-export async function purgeExpired(retentionDays = 30) {
-  const { rowCount } = await query(
-    `DELETE FROM refresh_tokens
-      WHERE expires_at < NOW() - ($1 || ' days')::INTERVAL`,
-    [String(retentionDays)],
-  );
-  return rowCount;
-}
-
-/** Daftar sesi aktif — untuk halaman "perangkat yang masuk". */
 export async function listActiveForUser(userId) {
   const { rows } = await query(
     `SELECT id, user_agent, ip_address, remember_me, created_at, expires_at

@@ -1,26 +1,3 @@
-/**
- * Katalog kursus BISINDO — satu sumber kebenaran untuk seed dan reset konten.
- *
- * Materi video berasal dari seri "Belajar bahasa Isyarat BISINDO #1-#10" oleh
- * Okke Hidayah Kahfi di YouTube. Video di-embed lewat player resmi YouTube,
- * bukan diunduh ulang, sehingga atribusi dan statistik tetap pada pembuatnya.
- *
- * ── Kenapa `duration` dan `estimatedHours` kosong ────────────────────
- *
- * Durasi asli video tidak dapat diambil tanpa API key YouTube. Mengisinya
- * dengan tebakan berarti berbohong kepada pemelajar yang memakainya untuk
- * merencanakan waktu belajar. Player melaporkan durasi sebenarnya saat video
- * dimuat, dan UI menampilkan angka itu; sampai saat itu ia tidak menampilkan
- * apa pun.
- *
- * ── Kenapa kuisnya "mengeja", bukan "memperagakan" ───────────────────
- *
- * Model pengenal hanya menguasai 26 huruf abjad statis. Ia tidak dapat menilai
- * isyarat kata yang diajarkan video #2-#10. Perintah soal karena itu berbunyi
- * "Eja kata ini dengan abjad BISINDO" — aplikasi tidak boleh menjanjikan
- * penilaian yang tidak mampu dilakukannya.
- */
-
 const CREDIT = "Materi video oleh Okke Hidayah Kahfi.";
 
 const youtube = (id) => ({
@@ -28,14 +5,6 @@ const youtube = (id) => ({
   thumbnail: `https://img.youtube.com/vi/${id}/maxresdefault.jpg`,
 });
 
-/**
- * Soal kamera selalu berbentuk sama; hanya kata targetnya yang berbeda.
- *
- * Kata dipilih dari topik kursusnya dengan panjang bercampur: sebagian pendek
- * agar cepat memberi rasa berhasil, satu-dua panjang sebagai tantangan. KKM 70
- * berarti tujuh dari sepuluh sudah lulus, jadi kata tersulit tidak menggagalkan
- * seluruh kuis.
- */
 const spellQuestion = (target, index) => ({
   question: `Eja kata "${target}" dengan abjad BISINDO di depan kamera.`,
   questionType: "camera-spell",
@@ -46,9 +15,6 @@ const spellQuestion = (target, index) => ({
 const quiz = (title, targets) => ({
   title,
   minPassingScore: 70,
-  // Memeragakan huruf jauh lebih lambat daripada mengklik pilihan. Sepuluh
-  // kata berkisar 40-60 huruf, yang realistis memakan 4-7 menit termasuk
-  // mengulang huruf yang keliru.
   durationSeconds: 1800,
   questions: targets.map(spellQuestion),
 });
@@ -62,13 +28,13 @@ export const COURSE_CATALOGUE = [
     description:
       "Mengenal isyarat 26 huruf abjad BISINDO dan cara mengejanya. " +
       "Video ini memakai varian Yogyakarta; BISINDO memiliki variasi antardaerah, " +
-      "sehingga isyarat di kotamu bisa sedikit berbeda. " + CREDIT,
+      "sehingga isyarat di kotamu bisa sedikit berbeda. " +
+      CREDIT,
     sortOrder: 1,
     ...youtube("Hx8IU6CfMIM"),
     lesson: {
       title: "Abjad A sampai Z",
-      description:
-        "Peragaan seluruh huruf abjad BISINDO dari A hingga Z, satu per satu.",
+      description: "Peragaan seluruh huruf abjad BISINDO dari A hingga Z, satu per satu.",
     },
     quiz: quiz("Kuis Abjad BISINDO", [
       "EJA",
@@ -90,7 +56,8 @@ export const COURSE_CATALOGUE = [
     level: "Pemula",
     description:
       "Isyarat sapaan yang paling sering dipakai sehari-hari, seperti salam " +
-      "dan menanyakan kabar. " + CREDIT,
+      "dan menanyakan kabar. " +
+      CREDIT,
     sortOrder: 2,
     ...youtube("xnxydJPDD1M"),
     lesson: {
@@ -116,8 +83,7 @@ export const COURSE_CATALOGUE = [
     category: "Kosakata",
     level: "Menengah",
     description:
-      "Isyarat kata sifat untuk menggambarkan keadaan, perasaan, dan ciri " +
-      "sesuatu. " + CREDIT,
+      "Isyarat kata sifat untuk menggambarkan keadaan, perasaan, dan ciri " + "sesuatu. " + CREDIT,
     sortOrder: 3,
     ...youtube("lio9OmhZa5I"),
     lesson: {
@@ -142,8 +108,7 @@ export const COURSE_CATALOGUE = [
     titleEn: "Family",
     category: "Kosakata",
     level: "Pemula",
-    description:
-      "Isyarat anggota keluarga, dari orang tua hingga saudara dan kerabat. " + CREDIT,
+    description: "Isyarat anggota keluarga, dari orang tua hingga saudara dan kerabat. " + CREDIT,
     sortOrder: 4,
     ...youtube("4icuKB1w5Z0"),
     lesson: {
@@ -168,8 +133,7 @@ export const COURSE_CATALOGUE = [
     titleEn: "Transportation",
     category: "Kosakata",
     level: "Menengah",
-    description:
-      "Isyarat berbagai alat transportasi darat, laut, dan udara. " + CREDIT,
+    description: "Isyarat berbagai alat transportasi darat, laut, dan udara. " + CREDIT,
     sortOrder: 5,
     ...youtube("lor4YdtK8tU"),
     lesson: {
@@ -194,8 +158,7 @@ export const COURSE_CATALOGUE = [
     titleEn: "Occupations",
     category: "Kosakata",
     level: "Menengah",
-    description:
-      "Isyarat nama-nama pekerjaan dan profesi yang umum ditemui. " + CREDIT,
+    description: "Isyarat nama-nama pekerjaan dan profesi yang umum ditemui. " + CREDIT,
     sortOrder: 6,
     ...youtube("MIIh0EVnbJI"),
     lesson: {
@@ -222,7 +185,8 @@ export const COURSE_CATALOGUE = [
     level: "Pemula",
     description:
       "Isyarat nama-nama hari dalam seminggu beserta keterangan waktu " +
-      "yang menyertainya. " + CREDIT,
+      "yang menyertainya. " +
+      CREDIT,
     sortOrder: 7,
     ...youtube("Cls9oklykKo"),
     lesson: {
@@ -247,8 +211,7 @@ export const COURSE_CATALOGUE = [
     titleEn: "Numbers",
     category: "Dasar",
     level: "Pemula",
-    description:
-      "Isyarat angka dalam BISINDO dan cara menyusunnya menjadi bilangan. " + CREDIT,
+    description: "Isyarat angka dalam BISINDO dan cara menyusunnya menjadi bilangan. " + CREDIT,
     sortOrder: 8,
     ...youtube("5UN60jB4eKg"),
     lesson: {
@@ -273,8 +236,7 @@ export const COURSE_CATALOGUE = [
     titleEn: "Sports",
     category: "Kosakata",
     level: "Menengah",
-    description:
-      "Isyarat cabang olahraga dan kegiatan fisik sehari-hari. " + CREDIT,
+    description: "Isyarat cabang olahraga dan kegiatan fisik sehari-hari. " + CREDIT,
     sortOrder: 9,
     ...youtube("mssWGGRUMiw"),
     lesson: {
@@ -299,8 +261,7 @@ export const COURSE_CATALOGUE = [
     titleEn: "Fruits",
     category: "Kosakata",
     level: "Pemula",
-    description:
-      "Isyarat nama-nama buah yang sering dijumpai sehari-hari. " + CREDIT,
+    description: "Isyarat nama-nama buah yang sering dijumpai sehari-hari. " + CREDIT,
     sortOrder: 10,
     ...youtube("Qhx0_ctwd_4"),
     lesson: {
@@ -322,13 +283,6 @@ export const COURSE_CATALOGUE = [
   },
 ];
 
-/**
- * Menulis seluruh katalog dalam satu transaksi.
- *
- * Kursus tanpa pelajarannya lebih buruk daripada tidak ada kursus sama sekali,
- * karena `total_lessons` akan berbohong dan UI menampilkan kursus kosong yang
- * tidak bisa dibuka.
- */
 export async function insertCatalogue(client) {
   for (const course of COURSE_CATALOGUE) {
     const { rows: courseRows } = await client.query(
@@ -338,8 +292,13 @@ export async function insertCatalogue(client) {
        VALUES ($1, $2, $3, $4, $5, $6, 0, $7, 1, FALSE)
        RETURNING id`,
       [
-        course.title, course.titleEn, course.category, course.level,
-        course.description, course.thumbnail, course.sortOrder,
+        course.title,
+        course.titleEn,
+        course.category,
+        course.level,
+        course.description,
+        course.thumbnail,
+        course.sortOrder,
       ],
     );
     const courseId = courseRows[0].id;
@@ -358,8 +317,12 @@ export async function insertCatalogue(client) {
        VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING id`,
       [
-        courseId, lessonId, course.quiz.title, course.quiz.questions.length,
-        course.quiz.minPassingScore, course.quiz.durationSeconds,
+        courseId,
+        lessonId,
+        course.quiz.title,
+        course.quiz.questions.length,
+        course.quiz.minPassingScore,
+        course.quiz.durationSeconds,
       ],
     );
     const quizId = quizRows[0].id;

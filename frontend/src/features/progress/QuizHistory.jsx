@@ -9,26 +9,23 @@ import {
 import * as progressService from "../../services/progressService";
 
 const scoreTone = (score, passing) =>
-  score >= passing ? "var(--chart-green)" : score >= passing * 0.6 ? "var(--chart-yellow)" : "var(--chart-red)";
+  score >= passing
+    ? "var(--chart-green)"
+    : score >= passing * 0.6
+      ? "var(--chart-yellow)"
+      : "var(--chart-red)";
 
 const formatWhen = (iso) => {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
   return date.toLocaleString("id-ID", {
-    day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
   });
 };
 
-/**
- * Riwayat kuis, dikelompokkan per kuis.
- *
- * Mengerjakan kuis yang sama tiga kali dulu menghasilkan tiga baris yang
- * tampak seperti tiga kuis berbeda. Sekarang satu entri per kuis: nilai
- * TERTINGGI yang mewakili, dengan percobaan lainnya tetap dapat dibuka.
- *
- * Percobaan lama tidak dihapus — ia satu-satunya bukti bahwa seorang anak
- * membaik dari 40 ke 90.
- */
 export default function QuizHistory({ quizzes }) {
   const [expanded, setExpanded] = useState(() => new Set());
   const [detailId, setDetailId] = useState(null);
@@ -63,7 +60,10 @@ export default function QuizHistory({ quizzes }) {
               <div className="flex flex-wrap items-center gap-3 p-4">
                 <div
                   className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-base font-extrabold"
-                  style={{ background: `color-mix(in srgb, ${tone} 10.2%, transparent)`, color: tone }}
+                  style={{
+                    background: `color-mix(in srgb, ${tone} 10.2%, transparent)`,
+                    color: tone,
+                  }}
                 >
                   {quiz.bestScore}
                 </div>
@@ -138,13 +138,6 @@ export default function QuizHistory({ quizzes }) {
   );
 }
 
-/**
- * Detail satu percobaan.
- *
- * Diambil saat dibuka, bukan ikut di daftar: jawaban per soal hanya relevan
- * ketika seseorang benar-benar ingin melihatnya, dan menyertakannya di setiap
- * riwayat berarti mengirim kunci jawaban pada tiap pemuatan halaman.
- */
 function AttemptDetail({ resultId, onClose }) {
   const [state, setState] = useState({ status: "idle", data: null, error: "" });
 
@@ -154,9 +147,6 @@ function AttemptDetail({ resultId, onClose }) {
       return undefined;
     }
 
-    // Menutup lalu membuka percobaan lain dengan cepat dapat menyelesaikan
-    // permintaan dalam urutan terbalik; penanda ini memastikan hanya yang
-    // terakhir diminta yang boleh mengisi layar.
     let cancelled = false;
     setState({ status: "loading", data: null, error: "" });
 
@@ -168,7 +158,8 @@ function AttemptDetail({ resultId, onClose }) {
       .catch((error) => {
         if (!cancelled) {
           setState({
-            status: "error", data: null,
+            status: "error",
+            data: null,
             error: error?.message ?? "Gagal memuat detail percobaan.",
           });
         }
@@ -237,7 +228,9 @@ function AttemptDetail({ resultId, onClose }) {
                 <div className="flex items-start gap-3">
                   <span
                     className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                      q.isCorrect ? "bg-[#2ECC71] text-white" : "bg-[var(--surface-3)] text-[var(--text-muted)]"
+                      q.isCorrect
+                        ? "bg-[#2ECC71] text-white"
+                        : "bg-[var(--surface-3)] text-[var(--text-muted)]"
                     }`}
                   >
                     {q.isCorrect ? "✓" : index + 1}

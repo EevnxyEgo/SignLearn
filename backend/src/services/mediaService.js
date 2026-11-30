@@ -3,22 +3,12 @@ import * as courseRepository from "../repositories/courseRepository.js";
 import * as translationRepository from "../repositories/translationRepository.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ERROR_CODES } from "../constants/errorCodes.js";
-import {
-  createPublicId,
-  destroyImageBestEffort,
-  uploadImage,
-} from "./cloudinaryService.js";
+import { createPublicId, destroyImageBestEffort, uploadImage } from "./cloudinaryService.js";
 
-export async function replaceMedia({
-  file,
-  collection,
-  resourceId,
-  maxWidth,
-  maxHeight,
-  findCurrent,
-  persist,
-  notFoundMessage,
-}, dependencies = {}) {
+export async function replaceMedia(
+  { file, collection, resourceId, maxWidth, maxHeight, findCurrent, persist, notFoundMessage },
+  dependencies = {},
+) {
   const upload = dependencies.uploadImage ?? uploadImage;
   const makePublicId = dependencies.createPublicId ?? createPublicId;
   const destroy = dependencies.destroyImageBestEffort ?? destroyImageBestEffort;
@@ -33,12 +23,7 @@ export async function replaceMedia({
 
   let resource;
   try {
-    resource = await persist(
-      resourceId,
-      asset.secureUrl,
-      asset.publicId,
-      current.publicId,
-    );
+    resource = await persist(resourceId, asset.secureUrl, asset.publicId, current.publicId);
     if (!resource) {
       throw ApiError.conflict(
         "Gambar baru saja diubah dari perangkat lain. Muat ulang lalu coba lagi.",

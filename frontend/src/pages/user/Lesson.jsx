@@ -15,7 +15,6 @@ import YouTubeLesson from "../../features/lesson/YouTubeLesson";
 import { formatDuration } from "../../features/lesson/youtube";
 import { quizService } from "../../services";
 
-/* ── Animation variants ──────────────────────────────────────────── */
 const staggerContainer = {
   hidden: {},
   visible: { transition: { staggerChildren: 0.05 } },
@@ -48,8 +47,14 @@ const scaleFadeIn = {
 };
 
 export default function Lesson() {
-  const { selectedCourse, selectedLessonId, setSelectedLesson, startLesson, completeLesson, isPremium } =
-    useApp();
+  const {
+    selectedCourse,
+    selectedLessonId,
+    setSelectedLesson,
+    startLesson,
+    completeLesson,
+    isPremium,
+  } = useApp();
   const navigate = useNavigate();
 
   const [duration, setDuration] = useState(null);
@@ -69,9 +74,7 @@ export default function Lesson() {
 
   const lessonId = lesson?.id;
   const courseQuiz =
-    course.quizzes?.find((quiz) => quiz.lessonId === lessonId) ??
-    course.quizzes?.[0] ??
-    null;
+    course.quizzes?.find((quiz) => quiz.lessonId === lessonId) ?? course.quizzes?.[0] ?? null;
 
   useEffect(() => {
     setDuration(null);
@@ -86,11 +89,14 @@ export default function Lesson() {
 
     if (!courseQuiz || !course.id || !isPremium) {
       setQuizLoading(false);
-      return () => { cancelled = true; };
+      return () => {
+        cancelled = true;
+      };
     }
 
     setQuizLoading(true);
-    quizService.getQuizById(course.id, courseQuiz.id)
+    quizService
+      .getQuizById(course.id, courseQuiz.id)
       .then((payload) => {
         if (!cancelled) setQuizPreview(payload);
       })
@@ -101,7 +107,9 @@ export default function Lesson() {
         if (!cancelled) setQuizLoading(false);
       });
 
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [course.id, courseQuiz?.id, isPremium]);
 
   useEffect(() => {
@@ -138,9 +146,9 @@ export default function Lesson() {
   const totalLessons = lessons.length;
   const progressPct = totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
 
-  const allLessonsDone = totalLessons > 0 && lessons.every(
-    (l) => l.status === "completed" || (l.id === lessonId && isCompleted),
-  );
+  const allLessonsDone =
+    totalLessons > 0 &&
+    lessons.every((l) => l.status === "completed" || (l.id === lessonId && isCompleted));
 
   const goTo = (target) => {
     if (!target) return;
@@ -155,12 +163,8 @@ export default function Lesson() {
       initial="hidden"
       animate="visible"
     >
-      {/* ── Top Bar ─────────────────────────────────────────────────── */}
       <motion.header className="lesson-topbar" variants={fadeIn}>
-        <button
-          onClick={() => navigate("/course-detail")}
-          className="lesson-back-link"
-        >
+        <button onClick={() => navigate("/course-detail")} className="lesson-back-link">
           <ArrowLeftIcon size={16} />
           <span>Kembali ke {course.title}</span>
         </button>
@@ -169,16 +173,12 @@ export default function Lesson() {
         </span>
       </motion.header>
 
-      {/* ── Lesson Header ───────────────────────────────────────────── */}
       <motion.div className="lesson-header-info" variants={fadeUp}>
         <span className="lesson-category">{course.title}</span>
         <h1 className="lesson-title">{lesson.title}</h1>
-        {course.description && (
-          <p className="lesson-description">{course.description}</p>
-        )}
+        {course.description && <p className="lesson-description">{course.description}</p>}
       </motion.div>
 
-      {/* ── Video Section ───────────────────────────────────────────── */}
       <motion.div className="lesson-video-section" variants={scaleFadeIn}>
         <Card padding="none" className="lesson-video-card">
           <YouTubeLesson
@@ -197,8 +197,7 @@ export default function Lesson() {
                 {shownDuration && (
                   <>
                     <span aria-hidden="true"> · </span>
-                    <ClockIcon size={12} />
-                    {' '}{shownDuration}
+                    <ClockIcon size={12} /> {shownDuration}
                   </>
                 )}
               </p>
@@ -223,16 +222,15 @@ export default function Lesson() {
           </div>
         </Card>
 
-        {error && (
-          <Alert type="error" message={error} onClose={() => setError("")} />
-        )}
+        {error && <Alert type="error" message={error} onClose={() => setError("")} />}
       </motion.div>
 
-      {/* Pratinjau soal membantu anak mengingat materi tanpa membocorkan jawaban. */}
       {courseQuiz && (
         <Card className="lesson-quiz-preview-card">
           <div className="lesson-quiz-preview-heading">
-            <div className="lesson-quiz-preview-icon" aria-hidden="true">?</div>
+            <div className="lesson-quiz-preview-icon" aria-hidden="true">
+              ?
+            </div>
             <div>
               <span>LATIHAN SETELAH MENONTON</span>
               <h2>{courseQuiz.title || "Coba ingat materi ini"}</h2>
@@ -254,7 +252,9 @@ export default function Lesson() {
                 <strong>Pratinjau soal tersedia untuk Premium</strong>
                 <span>Materi dan video tetap dapat dipelajari secara gratis.</span>
               </div>
-              <Button size="sm" onClick={() => navigate("/premium")}>Lihat Premium</Button>
+              <Button size="sm" onClick={() => navigate("/premium")}>
+                Lihat Premium
+              </Button>
             </div>
           ) : quizError ? (
             <Alert type="warning" message={quizError} />
@@ -283,7 +283,6 @@ export default function Lesson() {
         </Card>
       )}
 
-      {/* ── Course Progress ──────────────────────────────────────────── */}
       <motion.div variants={fadeUp}>
         <Card className="lesson-progress-card">
           <div className="lesson-progress-card-header">
@@ -314,22 +313,16 @@ export default function Lesson() {
               aria-valuemax={100}
               aria-label={`Progres kursus: ${progressPct}%`}
             >
-              <div
-                className="lesson-progress-card-fill"
-                style={{ width: `${progressPct}%` }}
-              />
+              <div className="lesson-progress-card-fill" style={{ width: `${progressPct}%` }} />
             </div>
           </div>
 
           {allLessonsDone && isCompleted && (
-            <p className="lesson-progress-done-msg">
-              Hebat! Kursus ini sudah selesai.
-            </p>
+            <p className="lesson-progress-done-msg">Hebat! Kursus ini sudah selesai.</p>
           )}
         </Card>
       </motion.div>
 
-      {/* ── Next Step ────────────────────────────────────────────────── */}
       <motion.div variants={fadeUp}>
         <Card className="lesson-next-step-card">
           {isCompleted ? (
@@ -342,12 +335,11 @@ export default function Lesson() {
                   </p>
                 ) : allLessonsDone && courseQuiz ? (
                   <p className="lesson-next-step-desc">
-                    Kamu sudah menyelesaikan pelajaran ini. Sekarang coba kuisnya untuk menguji kemampuanmu.
+                    Kamu sudah menyelesaikan pelajaran ini. Sekarang coba kuisnya untuk menguji
+                    kemampuanmu.
                   </p>
                 ) : (
-                  <p className="lesson-next-step-desc">
-                    Semua pelajaran sudah selesai!
-                  </p>
+                  <p className="lesson-next-step-desc">Semua pelajaran sudah selesai!</p>
                 )}
               </div>
               <div className="lesson-next-step-action">
@@ -363,12 +355,6 @@ export default function Lesson() {
                         navigate("/course-detail");
                         return;
                       }
-                      // `setSelectedLesson`, bukan `selectLesson`. Nama kedua
-                      // hanya hidup di dalam context; berkas ini menerimanya
-                      // sebagai `setSelectedLesson` lewat destrukturisasi
-                      // useApp di atas. Sisi main memakai nama yang salah,
-                      // sehingga tombol di bawah akan melempar ReferenceError
-                      // persis saat anak menekannya.
                       setSelectedLesson(null);
                       navigate("/quiz");
                     }}
@@ -391,13 +377,14 @@ export default function Lesson() {
         </Card>
       </motion.div>
 
-      {/* ── Bottom Navigation ────────────────────────────────────────── */}
       <motion.div className="lesson-nav-row" variants={fadeIn}>
         {prevLesson ? (
           <Button variant="outline" size="sm" onClick={() => goTo(prevLesson)}>
             <ArrowLeftIcon size={14} /> Pelajaran sebelumnya
           </Button>
-        ) : <div />}
+        ) : (
+          <div />
+        )}
         {nextLesson ? (
           <Button
             variant="outline"

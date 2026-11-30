@@ -2,7 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { predictBisindoFrame } from "../services/bisindoRecognitionService";
 import { DETECTION_CONFIG } from "../features/bisindo/detectionConfig";
 import { PredictionStabilizer } from "../features/bisindo/PredictionStabilizer";
-import { addSpace as appendSpace, appendCharacter, removeLastCharacter } from "../features/bisindo/translationBuffer";
+import {
+  addSpace as appendSpace,
+  appendCharacter,
+  removeLastCharacter,
+} from "../features/bisindo/translationBuffer";
 
 function captureFrame(video, canvas) {
   if (!video || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return null;
@@ -15,13 +19,7 @@ function captureFrame(video, canvas) {
   const targetHeight = Math.round((sourceHeight / sourceWidth) * targetWidth);
   canvas.width = targetWidth;
   canvas.height = targetHeight;
-  canvas.getContext("2d", { alpha: false }).drawImage(
-    video,
-    0,
-    0,
-    targetWidth,
-    targetHeight,
-  );
+  canvas.getContext("2d", { alpha: false }).drawImage(video, 0, 0, targetWidth, targetHeight);
 
   return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
 }
@@ -81,11 +79,13 @@ export function useBisindoRecognition({ active, videoRef }) {
         const stabilized = stabilizerRef.current.update(result);
         setDebugInfo(stabilized);
         if (stabilized.committedCharacter) {
-          setCharacters((current) => appendCharacter(
-            current,
-            stabilized.committedCharacter,
-            DETECTION_CONFIG.maxOutputLength,
-          ));
+          setCharacters((current) =>
+            appendCharacter(
+              current,
+              stabilized.committedCharacter,
+              DETECTION_CONFIG.maxOutputLength,
+            ),
+          );
         }
       } catch (recognitionError) {
         if (recognitionError.name !== "AbortError" && !disposed) {

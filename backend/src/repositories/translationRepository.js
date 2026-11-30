@@ -24,7 +24,9 @@ function toDto(row) {
 }
 
 function escapedLike(value) {
-  return `%${String(value).trim().replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
+  return `%${String(value)
+    .trim()
+    .replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
 }
 
 function buildFilters({ q, category, status }, activeOnly = false) {
@@ -32,7 +34,9 @@ function buildFilters({ q, category, status }, activeOnly = false) {
   const values = [];
   if (q) {
     values.push(escapedLike(q));
-    clauses.push(`(word ILIKE $${values.length} ESCAPE '\\' OR normalized_word ILIKE $${values.length} ESCAPE '\\' OR EXISTS (SELECT 1 FROM unnest(aliases) alias WHERE alias ILIKE $${values.length} ESCAPE '\\'))`);
+    clauses.push(
+      `(word ILIKE $${values.length} ESCAPE '\\' OR normalized_word ILIKE $${values.length} ESCAPE '\\' OR EXISTS (SELECT 1 FROM unnest(aliases) alias WHERE alias ILIKE $${values.length} ESCAPE '\\'))`,
+    );
   }
   if (category) {
     values.push(category);
@@ -94,17 +98,32 @@ export async function create(data) {
     `INSERT INTO translations
       (word, normalized_word, translation, description, category, status, sign_image, sign_video, aliases)
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING ${COLUMNS}`,
-    [data.word, data.normalizedWord, data.translation, data.description, data.category,
-      data.status, data.signImage, data.signVideo, data.aliases],
+    [
+      data.word,
+      data.normalizedWord,
+      data.translation,
+      data.description,
+      data.category,
+      data.status,
+      data.signImage,
+      data.signVideo,
+      data.aliases,
+    ],
   );
   return toDto(rows[0]);
 }
 
 export async function update(id, data) {
   const columnMap = {
-    word: "word", normalizedWord: "normalized_word", translation: "translation",
-    description: "description", category: "category", status: "status",
-    signImage: "sign_image", signVideo: "sign_video", aliases: "aliases",
+    word: "word",
+    normalizedWord: "normalized_word",
+    translation: "translation",
+    description: "description",
+    category: "category",
+    status: "status",
+    signImage: "sign_image",
+    signVideo: "sign_video",
+    aliases: "aliases",
   };
   const values = [id];
   const sets = [];

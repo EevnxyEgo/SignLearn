@@ -129,14 +129,14 @@ Jangan menggunakan cache lama setelah perubahan feature schema.
 ## Training
 
 ```bash
-npm run ai:train:production
+npm run ai:train
 ```
 
 Perintah ini menulis:
 
 ```text
-ai/models/bisindo_geometry_v5.pkl
-ai/reports/production_v5.json
+ai/models/bisindo_geometry_v6.pkl
+ai/reports/production_v6.json
 ```
 
 Perintah tersebut menimpa artifact default. Untuk eksperimen, jalankan module

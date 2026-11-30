@@ -44,7 +44,11 @@ async function login(email) {
     method: "POST",
     body: { email, password: PASSWORD },
   });
-  check(`${email.split("@")[0]} dapat login`, result.response.status === 200, `${result.response.status}`);
+  check(
+    `${email.split("@")[0]} dapat login`,
+    result.response.status === 200,
+    `${result.response.status}`,
+  );
   return result.data.accessToken;
 }
 
@@ -58,12 +62,16 @@ async function startServer() {
 
 async function closeServer() {
   if (!server) return;
-  await new Promise((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())));
+  await new Promise((resolve, reject) =>
+    server.close((error) => (error ? reject(error) : resolve())),
+  );
   server = null;
 }
 
 async function cleanupUsers() {
-  await query("DELETE FROM users WHERE email = ANY($1::text[])", [[adminEmail, learnerEmail]]).catch(() => {});
+  await query("DELETE FROM users WHERE email = ANY($1::text[])", [
+    [adminEmail, learnerEmail],
+  ]).catch(() => {});
 }
 
 async function main() {
@@ -71,7 +79,7 @@ async function main() {
   check("konfigurasi Cloudinary aktif", env.cloudinary.enabled);
 
   const passwordHash = await hashPassword(PASSWORD);
-  const admin = await userRepository.create({
+  await userRepository.create({
     name: "Word Bank Seed Admin",
     email: adminEmail,
     passwordHash,
@@ -94,7 +102,8 @@ async function main() {
   const metadata = {
     word: WORD,
     translation: WORD,
-    description: "Bentuk tangan huruf B berdasarkan kartu alfabet BISINDO SignLearn. Video memperagakan abjad A–Z varian Yogyakarta; variasi isyarat antardaerah dapat berbeda.",
+    description:
+      "Bentuk tangan huruf B berdasarkan kartu alfabet BISINDO SignLearn. Video memperagakan abjad A–Z varian Yogyakarta; variasi isyarat antardaerah dapat berbeda.",
     category: "Abjad",
     status: "active",
     signVideo: VIDEO_URL,
@@ -113,7 +122,11 @@ async function main() {
       token: adminToken,
       body: metadata,
     });
-    check("metadata entri B diperbarui melalui API admin", updated.response.status === 200, `${updated.response.status}`);
+    check(
+      "metadata entri B diperbarui melalui API admin",
+      updated.response.status === 200,
+      `${updated.response.status}`,
+    );
     entry = updated.data.translation;
   } else {
     const created = await call("/translations", {
@@ -121,7 +134,11 @@ async function main() {
       token: adminToken,
       body: metadata,
     });
-    check("entri B dibuat melalui API admin", created.response.status === 201, `${created.response.status}`);
+    check(
+      "entri B dibuat melalui API admin",
+      created.response.status === 201,
+      `${created.response.status}`,
+    );
     entry = created.data.translation;
   }
 
@@ -133,29 +150,53 @@ async function main() {
     token: adminToken,
     form,
   });
-  check("gambar B diunggah melalui API admin", uploaded.response.status === 200, `${uploaded.response.status}`);
+  check(
+    "gambar B diunggah melalui API admin",
+    uploaded.response.status === 200,
+    `${uploaded.response.status}`,
+  );
   entry = uploaded.data.translation;
 
   check("gambar Cloudinary tersimpan dengan HTTPS", /^https:\/\//.test(entry.signImage));
   check("video alfabet tersimpan", entry.signVideo === VIDEO_URL);
   const imageResponse = await fetch(entry.signImage);
   check("gambar dapat dibuka dari CDN", imageResponse.ok, `${imageResponse.status}`);
-  check("CDN mengirim Content-Type gambar", imageResponse.headers.get("content-type")?.startsWith("image/"));
+  check(
+    "CDN mengirim Content-Type gambar",
+    imageResponse.headers.get("content-type")?.startsWith("image/"),
+  );
   await imageResponse.arrayBuffer();
 
-  const oembed = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(VIDEO_URL)}&format=json`);
+  const oembed = await fetch(
+    `https://www.youtube.com/oembed?url=${encodeURIComponent(VIDEO_URL)}&format=json`,
+  );
   check("video YouTube masih tersedia", oembed.ok, `${oembed.status}`);
   const videoMetadata = await oembed.json();
-  check("metadata video menyebut abjad BISINDO", /BISINDO.*ABJAD|ABJAD.*BISINDO/i.test(videoMetadata.title), videoMetadata.title);
-  check("metadata video menyebut varian Yogyakarta", /YOGYAKARTA/i.test(videoMetadata.title), videoMetadata.title);
+  check(
+    "metadata video menyebut abjad BISINDO",
+    /BISINDO.*ABJAD|ABJAD.*BISINDO/i.test(videoMetadata.title),
+    videoMetadata.title,
+  );
+  check(
+    "metadata video menyebut varian Yogyakarta",
+    /YOGYAKARTA/i.test(videoMetadata.title),
+    videoMetadata.title,
+  );
 
   const detail = await call(`/translations/${entry.id}`, { token: learnerToken });
-  check("entri dapat dibaca sebagai pengguna dashboard", detail.response.status === 200, `${detail.response.status}`);
+  check(
+    "entri dapat dibaca sebagai pengguna dashboard",
+    detail.response.status === 200,
+    `${detail.response.status}`,
+  );
   check(
     "detail pengguna menerima gambar dan video",
-    detail.data?.translation?.signImage === entry.signImage && detail.data?.translation?.signVideo === VIDEO_URL,
+    detail.data?.translation?.signImage === entry.signImage &&
+      detail.data?.translation?.signVideo === VIDEO_URL,
   );
-  const listing = await call(`/translations?q=${encodeURIComponent(WORD)}&limit=100`, { token: learnerToken });
+  const listing = await call(`/translations?q=${encodeURIComponent(WORD)}&limit=100`, {
+    token: learnerToken,
+  });
   const listed = listing.data?.items?.find((item) => item.id === String(entry.id));
   check("kartu kamus pengguna memuat kedua media", Boolean(listed?.signImage && listed?.signVideo));
 

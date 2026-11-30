@@ -1,15 +1,3 @@
-/**
- * Grafik peningkatan nilai kuis.
- *
- * Digambar sebagai SVG polos, bukan lewat pustaka chart: yang dibutuhkan hanya
- * satu garis dan beberapa titik, dan menambah ratusan kilobyte ke bundel demi
- * itu tidak sepadan bagi aplikasi yang dipakai di ponsel dengan jaringan
- * seadanya.
- *
- * Sumbu X sengaja memakai URUTAN percobaan, bukan tanggal. Tiga kuis yang
- * dikerjakan dalam satu menit akan menumpuk di satu titik pada sumbu waktu dan
- * menyembunyikan justru hal yang ingin dilihat: apakah nilainya membaik.
- */
 export default function ScoreTrend({ points, passingScore = 70, height = 160 }) {
   const data = (points ?? []).filter((p) => Number.isFinite(Number(p.score)));
 
@@ -26,9 +14,7 @@ export default function ScoreTrend({ points, passingScore = 70, height = 160 }) 
   const plotW = width - padding.left - padding.right;
   const plotH = height - padding.top - padding.bottom;
 
-  // Satu titik tidak punya jarak; ditaruh di tengah agar tidak menempel tepi.
-  const x = (i) =>
-    padding.left + (data.length === 1 ? plotW / 2 : (i / (data.length - 1)) * plotW);
+  const x = (i) => padding.left + (data.length === 1 ? plotW / 2 : (i / (data.length - 1)) * plotW);
   const y = (score) => padding.top + plotH - (Math.min(100, Math.max(0, score)) / 100) * plotH;
 
   const line = data.map((p, i) => `${i === 0 ? "M" : "L"} ${x(i)} ${y(p.score)}`).join(" ");
@@ -46,7 +32,11 @@ export default function ScoreTrend({ points, passingScore = 70, height = 160 }) 
         {data.length > 1 && (
           <span
             className={`text-sm font-semibold ${
-              delta > 0 ? "text-[#2ECC71]" : delta < 0 ? "text-[#E74C3C]" : "text-[var(--text-subtle)]"
+              delta > 0
+                ? "text-[#2ECC71]"
+                : delta < 0
+                  ? "text-[#E74C3C]"
+                  : "text-[var(--text-subtle)]"
             }`}
           >
             {delta > 0 ? "▲" : delta < 0 ? "▼" : "•"} {delta > 0 ? "+" : ""}
@@ -64,42 +54,58 @@ export default function ScoreTrend({ points, passingScore = 70, height = 160 }) 
         {[0, 50, 100].map((tick) => (
           <g key={tick}>
             <line
-              x1={padding.left} x2={width - padding.right}
-              y1={y(tick)} y2={y(tick)}
-              stroke="var(--border)" strokeWidth="1"
+              x1={padding.left}
+              x2={width - padding.right}
+              y1={y(tick)}
+              y2={y(tick)}
+              stroke="var(--border)"
+              strokeWidth="1"
             />
             <text
-              x={padding.left - 8} y={y(tick) + 4}
-              textAnchor="end" fontSize="11" fill="var(--text-subtle)"
+              x={padding.left - 8}
+              y={y(tick) + 4}
+              textAnchor="end"
+              fontSize="11"
+              fill="var(--text-subtle)"
             >
               {tick}
             </text>
           </g>
         ))}
 
-        {/* Ambang lulus, supaya tiap titik langsung terbaca lulus atau tidak. */}
         <line
-          x1={padding.left} x2={width - padding.right}
-          y1={passY} y2={passY}
-          stroke="#F4B400" strokeWidth="1.5" strokeDasharray="5 4"
+          x1={padding.left}
+          x2={width - padding.right}
+          y1={passY}
+          y2={passY}
+          stroke="#F4B400"
+          strokeWidth="1.5"
+          strokeDasharray="5 4"
         />
         <text x={width - padding.right} y={passY - 6} textAnchor="end" fontSize="10" fill="#F4B400">
           KKM {passingScore}
         </text>
 
-        <path d={line} fill="none" stroke="#4F8EF7" strokeWidth="2.5"
-              strokeLinejoin="round" strokeLinecap="round" />
+        <path
+          d={line}
+          fill="none"
+          stroke="#4F8EF7"
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
 
         {data.map((p, i) => (
           <circle
             key={p.resultId ?? i}
-            cx={x(i)} cy={y(p.score)} r="4.5"
+            cx={x(i)}
+            cy={y(p.score)}
+            r="4.5"
             fill={p.passed ? "#2ECC71" : "#E74C3C"}
-            stroke="var(--surface)" strokeWidth="2"
+            stroke="var(--surface)"
+            strokeWidth="2"
           >
-            <title>
-              {`${p.courseTitle ?? ""} — ${p.score}/100${p.passed ? " (lulus)" : ""}`}
-            </title>
+            <title>{`${p.courseTitle ?? ""} — ${p.score}/100${p.passed ? " (lulus)" : ""}`}</title>
           </circle>
         ))}
       </svg>

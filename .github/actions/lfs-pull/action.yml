@@ -1,0 +1,17 @@
+name: Pull Git LFS files
+description: Fetches only the listed LFS paths and caches them to save LFS bandwidth.
+inputs:
+  include:
+    description: Comma-separated path patterns passed to `git lfs pull --include`.
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: git lfs ls-files --long --include="${{ inputs.include }}" | cut -d' ' -f1 | sort > .lfs-ids
+    - uses: actions/cache@v4
+      with:
+        path: .git/lfs
+        key: lfs-${{ hashFiles('.lfs-ids') }}
+    - shell: bash
+      run: git lfs pull --include="${{ inputs.include }}"

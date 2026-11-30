@@ -17,7 +17,6 @@ import { formatEstimatedHours } from "../../features/lesson/courseMeta";
 import { getCourseThumbnail } from "../../utils/courseThumbnail";
 import Pagination from "../../components/common/Pagination";
 
-/** Thumbnail dengan fallback untuk kartu kursus user. */
 function CourseThumbnail({ src, alt, className }) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
@@ -40,7 +39,6 @@ export default function Courses() {
   const reducedMotion = useReducedMotion();
   const sectionRef = useRef(null);
 
-  // URL-synced state
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState(() => searchParams.get("search") ?? "");
   const [filter, setFilter] = useState(() => searchParams.get("level") ?? "Semua");
@@ -52,25 +50,27 @@ export default function Courses() {
   const debouncedSearch = useDebounce(search, DEBOUNCE_MS);
   const inputRef = useRef(null);
 
-  // Sync state to URL
   const updateParams = useCallback(
     (next) => {
-      setSearchParams((prev) => {
-        const params = new URLSearchParams(prev);
-        if (next.search !== undefined) {
-          if (next.search) params.set("search", next.search);
-          else params.delete("search");
-        }
-        if (next.level !== undefined) {
-          if (next.level && next.level !== "Semua") params.set("level", next.level);
-          else params.delete("level");
-        }
-        if (next.page !== undefined) {
-          if (next.page > 1) params.set("page", String(next.page));
-          else params.delete("page");
-        }
-        return params;
-      }, { replace: true });
+      setSearchParams(
+        (prev) => {
+          const params = new URLSearchParams(prev);
+          if (next.search !== undefined) {
+            if (next.search) params.set("search", next.search);
+            else params.delete("search");
+          }
+          if (next.level !== undefined) {
+            if (next.level && next.level !== "Semua") params.set("level", next.level);
+            else params.delete("level");
+          }
+          if (next.page !== undefined) {
+            if (next.page > 1) params.set("page", String(next.page));
+            else params.delete("page");
+          }
+          return params;
+        },
+        { replace: true },
+      );
     },
     [setSearchParams],
   );
@@ -104,7 +104,6 @@ export default function Courses() {
     [COURSES],
   );
 
-  // Filter: level → search
   const filtered = useMemo(() => {
     const query = debouncedSearch.trim().toLocaleLowerCase("id-ID");
     return COURSES.filter((course) => {
@@ -123,10 +122,8 @@ export default function Courses() {
     });
   }, [COURSES, debouncedSearch, filter]);
 
-  // Pagination derived from filtered results
   const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
 
-  // Clamp current page if it exceeds total
   const safeCurrentPage = Math.min(currentPage, totalPages);
 
   const paginatedCourses = useMemo(() => {
@@ -138,9 +135,7 @@ export default function Courses() {
   const locked = paginatedCourses.filter((course) => course.isLocked);
 
   const getProgress = (course) =>
-    course.totalLessons
-      ? Math.round((course.completedLessons / course.totalLessons) * 100)
-      : 0;
+    course.totalLessons ? Math.round((course.completedLessons / course.totalLessons) * 100) : 0;
 
   const openCourse = async (course) => {
     if (course.isLocked) return;
@@ -188,7 +183,6 @@ export default function Courses() {
     <div className="courses-page space-y-7 animate-fade-in">
       <FloatingShapes count={4} />
 
-      {/* Intro Section */}
       <section className="courses-intro">
         <div>
           <p className="courses-kicker">RUANG BELAJARMU</p>
@@ -205,8 +199,14 @@ export default function Courses() {
             <span
               style={{
                 width: `${(() => {
-                  const total = COURSES.reduce((sum, course) => sum + (course.totalLessons ?? 0), 0);
-                  const completed = COURSES.reduce((sum, course) => sum + (course.completedLessons ?? 0), 0);
+                  const total = COURSES.reduce(
+                    (sum, course) => sum + (course.totalLessons ?? 0),
+                    0,
+                  );
+                  const completed = COURSES.reduce(
+                    (sum, course) => sum + (course.completedLessons ?? 0),
+                    0,
+                  );
                   return total ? Math.round((completed / total) * 100) : 0;
                 })()}%`,
               }}
@@ -215,7 +215,6 @@ export default function Courses() {
         </div>
       </section>
 
-      {/* Search & Filters */}
       <section className="courses-tools" aria-label="Cari dan filter kursus">
         <label className="courses-search" htmlFor="course-search-input">
           <SearchIcon size={19} aria-hidden="true" />
@@ -254,7 +253,6 @@ export default function Courses() {
         </div>
       </section>
 
-      {/* Summary Cards */}
       <section className="courses-summary-grid" aria-label="Ringkasan kursus">
         {summary.map((item) => (
           <article key={item.label} className={`courses-summary-card ${item.tone}`}>
@@ -268,14 +266,11 @@ export default function Courses() {
         ))}
       </section>
 
-      {/* Course Cards */}
       <section ref={sectionRef} className="courses-cards-section">
         <div className="courses-section-heading">
           <div>
             <h2>Pelajaran Untukmu</h2>
-            <p>
-              {filtered.length} pilihan belajar ditemukan
-            </p>
+            <p>{filtered.length} pilihan belajar ditemukan</p>
           </div>
           {(search || filter !== "Semua") && (
             <button type="button" onClick={handleReset} className="courses-reset">
@@ -449,11 +444,7 @@ export default function Courses() {
             </div>
             <strong>Pelajaran belum ditemukan</strong>
             <span>Coba gunakan kata kunci lain atau ubah tingkat pembelajaran.</span>
-            <button
-              type="button"
-              onClick={handleReset}
-              className="courses-empty-reset"
-            >
+            <button type="button" onClick={handleReset} className="courses-empty-reset">
               Reset pencarian
             </button>
           </div>

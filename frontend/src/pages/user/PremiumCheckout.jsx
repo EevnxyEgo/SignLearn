@@ -34,8 +34,7 @@ export default function PremiumCheckout() {
       window.location.assign(result.checkout.redirectUrl);
     } catch (failure) {
       setError(
-        failure?.message ||
-          "Terjadi kesalahan saat memproses pembayaran. Silakan coba lagi.",
+        failure?.message || "Terjadi kesalahan saat memproses pembayaran. Silakan coba lagi.",
       );
       setCreating(false);
     }
@@ -82,12 +81,25 @@ export default function PremiumCheckout() {
       </div>
 
       <ol className="checkout-steps" aria-label="Tahapan checkout">
-        <li className="is-complete"><span>1</span><strong>Pilih Paket</strong></li>
-        <li className="is-active"><span>2</span><strong>Pembayaran</strong></li>
-        <li><span>3</span><strong>Selesai</strong></li>
+        <li className="is-complete">
+          <span>1</span>
+          <strong>Pilih Paket</strong>
+        </li>
+        <li className="is-active">
+          <span>2</span>
+          <strong>Pembayaran</strong>
+        </li>
+        <li>
+          <span>3</span>
+          <strong>Selesai</strong>
+        </li>
       </ol>
 
-      {isSandbox && <Badge variant="outline" size="md">Sandbox</Badge>}
+      {isSandbox && (
+        <Badge variant="outline" size="md">
+          Sandbox
+        </Badge>
+      )}
 
       {!paymentReady && (
         <Alert
@@ -133,13 +145,20 @@ export default function PremiumCheckout() {
               <p>Pilih layanan checkout untuk menyelesaikan pesanan.</p>
             </div>
           </div>
-          <div className="checkout-payment-option is-selected" aria-label="Metode pembayaran terpilih">
-            <span className="checkout-payment-mark" aria-hidden="true">SL</span>
+          <div
+            className="checkout-payment-option is-selected"
+            aria-label="Metode pembayaran terpilih"
+          >
+            <span className="checkout-payment-mark" aria-hidden="true">
+              SL
+            </span>
             <div>
               <strong>SignLearn Checkout</strong>
               <small>Konfirmasi cepat dan akses langsung aktif</small>
             </div>
-            <span className="checkout-option-check" aria-hidden="true">✓</span>
+            <span className="checkout-option-check" aria-hidden="true">
+              ✓
+            </span>
           </div>
 
           <div className="checkout-assurances">
@@ -177,7 +196,12 @@ export default function PremiumCheckout() {
             <strong>{money.format(plan?.price ?? 29000)}</strong>
           </div>
 
-          <Button fullWidth size="lg" disabled={!plan || creating || !paymentReady || !canPurchase} onClick={pay}>
+          <Button
+            fullWidth
+            size="lg"
+            disabled={!plan || creating || !paymentReady || !canPurchase}
+            onClick={pay}
+          >
             {creating ? (
               <>
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
@@ -186,14 +210,28 @@ export default function PremiumCheckout() {
             ) : !canPurchase ? (
               "Batas Masa Aktif Tercapai"
             ) : paymentReady ? (
-              isPremium ? "Bayar dan Tambah 30 Hari" : "Lanjutkan Pembayaran"
+              isPremium ? (
+                "Bayar dan Tambah 30 Hari"
+              ) : (
+                "Lanjutkan Pembayaran"
+              )
             ) : (
               "Pembayaran Tidak Tersedia"
             )}
           </Button>
 
           <div className="checkout-secure-note">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
               <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
               <path d="M7 11V7a5 5 0 0 1 10 0v4" />
             </svg>

@@ -15,9 +15,11 @@
     "ai:test": "node scripts/venv-run.mjs python -m unittest discover -s ai/tests -t .",
     "assets:bisindo": "node scripts/venv-run.mjs python -m scripts.prepare_bisindo_authoritative_assets",
     "build:frontend": "npm --prefix frontend run build",
-    "lint:frontend": "npm --prefix frontend run lint"
+    "lint:frontend": "npm --prefix frontend run lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
-  "dependencies": {
-    "@supabase/supabase-js": "^2.112.1"
+  "devDependencies": {
+    "prettier": "3.10.1"
   }
 }

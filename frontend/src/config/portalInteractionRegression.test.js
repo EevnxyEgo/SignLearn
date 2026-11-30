@@ -26,7 +26,10 @@ test("guided tour leaves its spotlight clear and has explicit dark contrast", ()
   const css = read("../styles/index.css");
 
   assert.match(tour, /has-spotlight/);
-  assert.match(css, /guided-tour-layer\.has-spotlight \.guided-tour-backdrop \{ background: transparent/);
+  assert.match(
+    css,
+    /guided-tour-layer\.has-spotlight \.guided-tour-backdrop\s*\{\s*background:\s*transparent/,
+  );
   assert.match(css, /\[data-theme="dark"\] \.guided-tour-spotlight/);
-  assert.match(css, /rgba\(2, 8, 23, \.46\)/);
+  assert.match(css, /rgba\(2,\s*8,\s*23,\s*0?\.46\)/);
 });

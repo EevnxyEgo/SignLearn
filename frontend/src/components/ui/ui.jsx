@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { normalizeAlertType } from "./alertType";
 
-// ─── Button ─────────────────────────────────────────────────────────────────
 export function Button({
   variant = "primary",
   size = "md",
@@ -41,21 +40,12 @@ export function Button({
   );
 }
 
-// ─── Card ────────────────────────────────────────────────────────────────────
-export function Card({
-  children,
-  className = "",
-  onClick,
-  hover,
-  padding = "md",
-}) {
+export function Card({ children, className = "", onClick, hover, padding = "md" }) {
   const pads = { none: "", sm: "p-4", md: "p-6", lg: "p-8" };
   return (
     <div
       className={`min-w-0 max-w-full bg-[var(--surface)] rounded-2xl shadow-sm border border-[var(--border)] admin-kids-card ${pads[padding]} ${
-        hover
-          ? "hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
-          : ""
+        hover ? "hover:shadow-md hover:-translate-y-0.5 transition-all duration-200" : ""
       } ${onClick ? "cursor-pointer" : ""} ${className}`}
       onClick={onClick}
     >
@@ -64,24 +54,12 @@ export function Card({
   );
 }
 
-// ─── Input ───────────────────────────────────────────────────────────────────
-export function Input({
-  label,
-  error,
-  icon,
-  rightElement,
-  className = "",
-  id,
-  ...props
-}) {
+export function Input({ label, error, icon, rightElement, className = "", id, ...props }) {
   const inputId = id || label?.toLowerCase().replace(/\s+/g, "-");
   return (
     <div className="min-w-0 flex flex-col gap-1.5">
       {label && (
-        <label
-          htmlFor={inputId}
-          className="text-sm font-medium text-[var(--text)]"
-        >
+        <label htmlFor={inputId} className="text-sm font-medium text-[var(--text)]">
           {label}
         </label>
       )}
@@ -99,36 +77,18 @@ export function Input({
           {...props}
         />
         {rightElement && (
-          <span className="absolute right-3.5 top-1/2 -translate-y-1/2">
-            {rightElement}
-          </span>
+          <span className="absolute right-3.5 top-1/2 -translate-y-1/2">{rightElement}</span>
         )}
       </div>
-      {error && (
-        <p className="text-xs text-[var(--danger)] flex items-center gap-1">
-          {error}
-        </p>
-      )}
+      {error && <p className="text-xs text-[var(--danger)] flex items-center gap-1">{error}</p>}
     </div>
   );
 }
 
-// ─── Select ──────────────────────────────────────────────────────────────────
-export function Select({
-  label,
-  error,
-  options,
-  value,
-  onChange,
-  placeholder,
-}) {
+export function Select({ label, error, options, value, onChange, placeholder }) {
   return (
     <div className="flex flex-col gap-1.5">
-      {label && (
-        <label className="text-sm font-medium text-[var(--text)]">
-          {label}
-        </label>
-      )}
+      {label && <label className="text-sm font-medium text-[var(--text)]">{label}</label>}
       <select
         value={value}
         onChange={(e) => onChange?.(e.target.value)}
@@ -148,21 +108,14 @@ export function Select({
   );
 }
 
-// ─── Badge ───────────────────────────────────────────────────────────────────
-export function Badge({
-  children,
-  variant = "primary",
-  size = "sm",
-  className = "",
-}) {
+export function Badge({ children, variant = "primary", size = "sm", className = "" }) {
   const variants = {
     primary: "bg-[var(--primary-light)] text-[var(--primary)]",
     success: "bg-[var(--success-light)] text-[var(--success)]",
     warning: "bg-[var(--warning-light)] text-[var(--warning)]",
     danger: "bg-[var(--danger-light)] text-[var(--danger)]",
     muted: "bg-[var(--surface-3)] text-[var(--text-muted)]",
-    outline:
-      "border border-[var(--border)] text-[var(--text-muted)] bg-[var(--surface)]",
+    outline: "border border-[var(--border)] text-[var(--text-muted)] bg-[var(--surface)]",
   };
   const sizes = { sm: "px-2.5 py-0.5 text-xs", md: "px-3 py-1 text-sm" };
   return (
@@ -174,7 +127,6 @@ export function Badge({
   );
 }
 
-// ─── Avatar ──────────────────────────────────────────────────────────────────
 export function Avatar({ initials, size = "md", color = "var(--primary)", src }) {
   const sizes = {
     sm: "w-7 h-7 text-xs",
@@ -201,7 +153,6 @@ export function Avatar({ initials, size = "md", color = "var(--primary)", src })
   );
 }
 
-// ─── Progress Bar ────────────────────────────────────────────────────────────
 export function ProgressBar({
   value,
   max = 100,
@@ -227,15 +178,7 @@ export function ProgressBar({
   );
 }
 
-// ─── Stat Card ───────────────────────────────────────────────────────────────
-export function StatCard({
-  label,
-  value,
-  icon,
-  color = "var(--primary)",
-  trend,
-  className = "",
-}) {
+export function StatCard({ label, value, icon, color = "var(--primary)", trend, className = "" }) {
   return (
     <Card className={className}>
       <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
@@ -246,8 +189,7 @@ export function StatCard({
             <p
               className={`text-xs mt-1 ${trend.value >= 0 ? "text-[#2ECC71]" : "text-[var(--danger)]"}`}
             >
-              {trend.value >= 0 ? "↑" : "↓"} {Math.abs(trend.value)}%{" "}
-              {trend.label}
+              {trend.value >= 0 ? "↑" : "↓"} {Math.abs(trend.value)}% {trend.label}
             </p>
           )}
         </div>
@@ -262,27 +204,6 @@ export function StatCard({
   );
 }
 
-// ─── Empty State ─────────────────────────────────────────────────────────────
-export function EmptyState({ icon, title, description, action }) {
-  return (
-    <div className="flex flex-col items-center justify-center py-16 text-center">
-      <div className="w-16 h-16 bg-[var(--surface-3)] rounded-2xl flex items-center justify-center text-[var(--text-subtle)] mb-4">
-        {icon}
-      </div>
-      <h3 className="text-base font-semibold text-[var(--text)] mb-1">
-        {title}
-      </h3>
-      {description && (
-        <p className="text-sm text-[var(--text-muted)] max-w-xs">
-          {description}
-        </p>
-      )}
-      {action && <div className="mt-4">{action}</div>}
-    </div>
-  );
-}
-
-// ─── Toast / Alert ───────────────────────────────────────────────────────────
 export function Alert({ type, message, onClose }) {
   const styles = {
     success: {
@@ -310,7 +231,6 @@ export function Alert({ type, message, onClose }) {
       icon: "ℹ",
     },
   };
-  // Normalisasi menjaga tipe tak dikenal agar tidak merobohkan seluruh halaman.
   const s = styles[normalizeAlertType(type)];
   return (
     <div
@@ -332,7 +252,6 @@ export function Alert({ type, message, onClose }) {
   );
 }
 
-// ─── Modal ───────────────────────────────────────────────────────────────────
 export function Modal({ open, onClose, title, children, size = "md" }) {
   const titleId = useId();
   const dialogRef = useRef(null);
@@ -345,9 +264,12 @@ export function Modal({ open, onClose, title, children, size = "md" }) {
     restoreFocusRef.current = document.activeElement;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const getFocusable = () => [...(dialogRef.current?.querySelectorAll(
-      "button, input, select, textarea, [href], [tabindex]:not([tabindex='-1'])",
-    ) ?? [])].filter((element) => !element.disabled);
+    const getFocusable = () =>
+      [
+        ...(dialogRef.current?.querySelectorAll(
+          "button, input, select, textarea, [href], [tabindex]:not([tabindex='-1'])",
+        ) ?? []),
+      ].filter((element) => !element.disabled);
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -421,50 +343,6 @@ export function Modal({ open, onClose, title, children, size = "md" }) {
   );
 }
 
-// ─── Table ───────────────────────────────────────────────────────────────────
-export function Table({ columns, rows, onRowClick }) {
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full">
-        <thead>
-          <tr className="border-b border-[var(--border)]">
-            {columns.map((col) => (
-              <th
-                key={col.key}
-                className="px-4 py-3 text-left text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wide"
-                style={col.width ? { width: col.width } : {}}
-              >
-                {col.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, i) => (
-            <tr
-              key={i}
-              className={`border-b border-[var(--border-light)] last:border-0 ${
-                onRowClick ? "cursor-pointer hover:bg-[var(--surface-2)]" : ""
-              } transition-colors`}
-              onClick={() => onRowClick?.(i)}
-            >
-              {columns.map((col) => (
-                <td
-                  key={col.key}
-                  className="px-4 py-3.5 text-sm text-[var(--text)]"
-                >
-                  {row[col.key]}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-// ─── Toggle ──────────────────────────────────────────────────────────────────
 export function Toggle({ checked, onChange, label, ariaLabel }) {
   return (
     <label className="portal-toggle-wrap">
@@ -483,54 +361,6 @@ export function Toggle({ checked, onChange, label, ariaLabel }) {
   );
 }
 
-// ─── Section Header ──────────────────────────────────────────────────────────
-export function SectionHeader({ title, subtitle, action }) {
-  return (
-    <div className="flex items-start justify-between mb-6">
-      <div>
-        <h2 className="text-xl font-bold text-[var(--text)]">{title}</h2>
-        {subtitle && (
-          <p className="text-sm text-[var(--text-muted)] mt-0.5">{subtitle}</p>
-        )}
-      </div>
-      {action && <div>{action}</div>}
-    </div>
-  );
-}
-
-// ─── Tabs ────────────────────────────────────────────────────────────────────
-export function Tabs({ tabs, active, onChange }) {
-  return (
-    <div className="flex gap-1 p-1 bg-[var(--surface-3)] rounded-xl">
-      {tabs.map((tab) => (
-        <button
-          key={tab.id}
-          onClick={() => onChange(tab.id)}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 ${
-            active === tab.id
-              ? "bg-[var(--surface)] text-[var(--primary)] shadow-sm"
-              : "text-[var(--text-muted)] hover:text-[var(--text)]"
-          }`}
-        >
-          {tab.label}
-          {tab.count !== undefined && (
-            <span
-              className={`text-xs px-1.5 py-0.5 rounded-full ${
-                active === tab.id
-                  ? "bg-[var(--primary-light)] text-[var(--primary)]"
-                  : "bg-[var(--border)] text-[var(--text-muted)]"
-              }`}
-            >
-              {tab.count}
-            </span>
-          )}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-// ─── Mascot Bubble ────────────────────────────────────────────────────────
 export function MascotBubble({ message, className = "" }) {
   if (!message) return null;
   return (
@@ -540,14 +370,17 @@ export function MascotBubble({ message, className = "" }) {
   );
 }
 
-// ─── Animated Number Counter ──────────────────────────────────────────────
 export function AnimatedCounter({ value, duration = 1200, suffix = "" }) {
   const [display, setDisplay] = useState(0);
   const ref = useRef(null);
-  const numericValue = typeof value === "number" ? value : parseInt(String(value).replace(/[^0-9]/g, ""), 10) || 0;
+  const numericValue =
+    typeof value === "number" ? value : parseInt(String(value).replace(/[^0-9]/g, ""), 10) || 0;
 
   useEffect(() => {
-    if (numericValue === 0) { setDisplay(0); return; }
+    if (numericValue === 0) {
+      setDisplay(0);
+      return;
+    }
     const startTime = performance.now();
     function step(now) {
       const elapsed = now - startTime;
@@ -557,13 +390,19 @@ export function AnimatedCounter({ value, duration = 1200, suffix = "" }) {
       if (progress < 1) ref.current = requestAnimationFrame(step);
     }
     ref.current = requestAnimationFrame(step);
-    return () => { if (ref.current) cancelAnimationFrame(ref.current); };
+    return () => {
+      if (ref.current) cancelAnimationFrame(ref.current);
+    };
   }, [numericValue, duration]);
 
-  return <span>{display}{suffix}</span>;
+  return (
+    <span>
+      {display}
+      {suffix}
+    </span>
+  );
 }
 
-// ─── Floating Background Shapes ───────────────────────────────────────────
 export function FloatingShapes({ count = 6, className = "" }) {
   const shapes = Array.from({ length: count }, (_, i) => ({
     id: i,
@@ -590,12 +429,5 @@ export function FloatingShapes({ count = 6, className = "" }) {
         />
       ))}
     </div>
-  );
-}
-
-// ─── Section Label ────────────────────────────────────────────────────────
-export function SectionLabel({ children, className = "" }) {
-  return (
-    <p className={`section-label ${className}`}>{children}</p>
   );
 }

@@ -21,7 +21,7 @@ class Settings:
     cors_origins: tuple[str, ...] = _csv(
         os.getenv(
             "AI_CORS_ORIGINS",
-            "http://localhost:5173,http://127.0.0.1:5173",
+            "http://localhost:4789,http://127.0.0.1:4789",
         )
     )
     max_image_bytes: int = int(os.getenv("AI_MAX_IMAGE_BYTES", 2_000_000))

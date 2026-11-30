@@ -1,13 +1,3 @@
-/**
- * Kode error yang stabil — sumber kebenaran tunggal.
- *
- * Frontend bercabang berdasarkan `code`, TIDAK PERNAH berdasarkan `message`.
- * Alasannya: begitu ada yang memperbaiki typo di pesan error, logika frontend
- * yang mencocokkan string akan rusak diam-diam tanpa satu pun test gagal.
- *
- * Nilai di sini terikat pada API Contract §3 dan tidak boleh diubah tanpa
- * menaikkan versi kontrak.
- */
 export const ERROR_CODES = Object.freeze({
   VALIDATION_FAILED: "VALIDATION_FAILED",
   INVALID_CREDENTIALS: "INVALID_CREDENTIALS",
@@ -34,7 +24,6 @@ export const ERROR_CODES = Object.freeze({
   INTERNAL: "INTERNAL",
 });
 
-/** Pemetaan default HTTP status → kode, dipakai ketika kode tidak eksplisit. */
 export const STATUS_TO_CODE = Object.freeze({
   400: ERROR_CODES.VALIDATION_FAILED,
   401: ERROR_CODES.TOKEN_INVALID,

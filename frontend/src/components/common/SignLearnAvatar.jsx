@@ -1,9 +1,4 @@
 import React, { useEffect, useState } from "react";
-// WebP 256 px, bukan PNG 1150 px. Ukuran render terbesar komponen ini adalah
-// `xl` (w-28 = 112 px), sehingga 256 px sudah cukup bahkan pada layar 2x DPR.
-// Versi PNG-nya berbobot 3,9 MB untuk tiga berkas — dan ketiganya diimpor
-// statis di sini, jadi setiap halaman yang menampilkan avatar menariknya
-// semua. Sekarang 28 KB.
 import avatar1 from "../../assets/avatars/avatar-1.webp";
 import avatar2 from "../../assets/avatars/avatar-2.webp";
 import avatar3 from "../../assets/avatars/avatar-3.webp";
@@ -77,14 +72,41 @@ function FaceAvatar({ id, size = "md", label, className = "", useAsset = true })
         <svg viewBox="0 0 120 120" className="w-full h-full" aria-hidden="true">
           <circle cx="60" cy="60" r="60" fill={a.bg} />
           <path d="M28 111c4-26 17-39 32-39s28 13 32 39" fill={a.shirt} />
-          <path d="M31 50c0-24 12-38 30-38 21 0 31 16 28 40-7-10-16-15-30-15-10 0-19 4-28 13Z" fill={a.hair} />
+          <path
+            d="M31 50c0-24 12-38 30-38 21 0 31 16 28 40-7-10-16-15-30-15-10 0-19 4-28 13Z"
+            fill={a.hair}
+          />
           <ellipse cx="60" cy="58" rx="25" ry="29" fill={a.skin} />
           <circle cx="50" cy="57" r="2.8" fill="#1F2937" />
           <circle cx="70" cy="57" r="2.8" fill="#1F2937" />
-          <path d="M52 68c5 4 11 4 16 0" fill="none" stroke="#8B4B45" strokeWidth="2.5" strokeLinecap="round" />
-          <path d="M28 82c10-8 17-12 25-12" fill="none" stroke={a.shirt} strokeWidth="7" strokeLinecap="round" />
-          <path d="M86 86c-7-12-13-17-19-20" fill="none" stroke={a.skin} strokeWidth="7" strokeLinecap="round" />
-          <path d="M72 65l8-10m-3 13 9-7m-14 0 5-10" fill="none" stroke={a.skin} strokeWidth="5" strokeLinecap="round" />
+          <path
+            d="M52 68c5 4 11 4 16 0"
+            fill="none"
+            stroke="#8B4B45"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          />
+          <path
+            d="M28 82c10-8 17-12 25-12"
+            fill="none"
+            stroke={a.shirt}
+            strokeWidth="7"
+            strokeLinecap="round"
+          />
+          <path
+            d="M86 86c-7-12-13-17-19-20"
+            fill="none"
+            stroke={a.skin}
+            strokeWidth="7"
+            strokeLinecap="round"
+          />
+          <path
+            d="M72 65l8-10m-3 13 9-7m-14 0 5-10"
+            fill="none"
+            stroke={a.skin}
+            strokeWidth="5"
+            strokeLinecap="round"
+          />
           <circle cx="86" cy="44" r="7" fill={a.accent} opacity=".9" />
           <path d="M84 44h4m-2-2v4" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" />
         </svg>

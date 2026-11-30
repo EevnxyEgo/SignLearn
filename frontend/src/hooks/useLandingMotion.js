@@ -7,9 +7,7 @@ export function useReducedMotion() {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const root = document.documentElement;
     const updatePreference = () =>
-      setReducedMotion(
-        media.matches || root.classList.contains("kids-reduce-motion"),
-      );
+      setReducedMotion(media.matches || root.classList.contains("kids-reduce-motion"));
     const observer = new MutationObserver(updatePreference);
     updatePreference();
     media.addEventListener("change", updatePreference);

@@ -15,7 +15,10 @@ test("registration verification codes are cryptographically generated six digit 
   const codes = Array.from({ length: 5000 }, generateEmailVerificationCode);
   assert.equal(EMAIL_VERIFICATION_CODE_LENGTH, 6);
   assert.ok(codes.every((code) => /^[0-9]{6}$/.test(code)));
-  assert.ok(codes.some((code) => code.startsWith("0")), "leading zero must survive");
+  assert.ok(
+    codes.some((code) => code.startsWith("0")),
+    "leading zero must survive",
+  );
   assert.ok(new Set(codes).size > 4500, "generator appears stuck or too narrow");
 });
 
@@ -44,14 +47,16 @@ test("verify-email requires a valid email and exactly six digits", () => {
 
   for (const code of ["", "12345", "1234567", "abcdef", "48 3921", null]) {
     assert.ok(
-      validateVerifyEmail({ email: "user@example.com", code })
-        .some((error) => error.field === "code"),
+      validateVerifyEmail({ email: "user@example.com", code }).some(
+        (error) => error.field === "code",
+      ),
       `code should be rejected: ${JSON.stringify(code)}`,
     );
   }
   assert.ok(
-    validateVerifyEmail({ email: "invalid", code: "483921" })
-      .some((error) => error.field === "email"),
+    validateVerifyEmail({ email: "invalid", code: "483921" }).some(
+      (error) => error.field === "email",
+    ),
   );
 });
 

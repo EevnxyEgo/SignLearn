@@ -2,8 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { MAX_PHRASE_LENGTH, describeSkipped, spellPhrase, toSpellingText } from "./spelling.js";
 
-const shape = (result) =>
-  result.words.map((word) => `${word.text}:${word.letters.join("-")}`);
+const shape = (result) => result.words.map((word) => `${word.text}:${word.letters.join("-")}`);
 
 test("spells the example from the brief, one word at a time", () => {
   const result = spellPhrase("aku mau makan");
@@ -19,7 +18,6 @@ test("serialises an alphabet spelling for the bank kata API", () => {
 });
 
 test("keeps word boundaries rather than one long run of letters", () => {
-  // Inti fiturnya. "AKUMAUMAKAN" tanpa jeda tidak terbaca sebagai apa pun.
   const result = spellPhrase("aku mau makan");
   assert.equal(result.words.length, 3);
 });
@@ -30,16 +28,11 @@ test("uppercases regardless of how it was typed", () => {
 });
 
 test("collapses every kind of whitespace", () => {
-  // Hasil pengenalan suara kerap membawa spasi ganda, dan textarea membawa
-  // baris baru. Keduanya harus jadi satu pemisah kata yang sama.
   const result = spellPhrase("  aku\n\nmau \t makan  ");
   assert.deepEqual(shape(result), ["AKU:A-K-U", "MAU:M-A-U", "MAKAN:M-A-K-A-N"]);
 });
 
 test("flattens accents to their base letter", () => {
-  // "é" memakai bentuk tangan yang sama dengan "E"; menolaknya hanya
-  // membingungkan. Ditulis sebagai NFC dan NFD karena papan ketik berbeda
-  // menghasilkan keduanya untuk karakter yang terlihat identik.
   assert.deepEqual(shape(spellPhrase("café")), ["CAFE:C-A-F-E"]);
   assert.deepEqual(shape(spellPhrase("café")), ["CAFE:C-A-F-E"]);
 });
@@ -56,8 +49,6 @@ test("lists each unsupported character once, in the order first seen", () => {
 });
 
 test("a word made entirely of unsupported characters produces no empty tile", () => {
-  // Tanpa penjagaan ini, "aku 123" menghasilkan kata kedua tanpa huruf sama
-  // sekali dan UI menggambar kotak kosong tanpa penjelasan.
   const result = spellPhrase("aku 123");
   assert.deepEqual(shape(result), ["AKU:A-K-U"]);
   assert.deepEqual(result.skipped, ["1", "2", "3"]);
@@ -73,8 +64,6 @@ test("reports emptiness for input that can never be spelled", () => {
 });
 
 test("truncates at the same limit the textarea enforces", () => {
-  // Batasnya diterapkan pada teks, bukan pada jumlah huruf: tanpa itu,
-  // tempelan sepanjang sepuluh ribu karakter menghasilkan ribuan gambar.
   const result = spellPhrase("a".repeat(MAX_PHRASE_LENGTH + 50));
   assert.equal(result.letterCount, MAX_PHRASE_LENGTH);
 });

@@ -11,10 +11,7 @@ export default function RoleBasedLayout({ allowedRoles, fallbackPath }) {
   if (!allowedRoles.includes(currentUser.role)) {
     return (
       <Navigate
-        to={
-          fallbackPath ||
-          (currentUser.role === "admin" ? "/admin/dashboard" : "/dashboard")
-        }
+        to={fallbackPath || (currentUser.role === "admin" ? "/admin/dashboard" : "/dashboard")}
         replace
       />
     );

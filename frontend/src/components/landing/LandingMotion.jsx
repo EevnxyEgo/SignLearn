@@ -1,12 +1,6 @@
 import { useInView } from "../../hooks/useLandingMotion";
 
-export function Reveal({
-  children,
-  className = "",
-  delay = 0,
-  as: Tag = "div",
-  ...props
-}) {
+export function Reveal({ children, className = "", delay = 0, as: Tag = "div", ...props }) {
   const { ref, inView } = useInView();
 
   return (

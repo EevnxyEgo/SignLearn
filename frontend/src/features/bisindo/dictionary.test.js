@@ -15,8 +15,6 @@ test("an empty search shows every letter", () => {
 });
 
 test("searching a word reveals the letters that spell it", () => {
-  // Yang diketik orang di kamus abjad biasanya kata yang ingin mereka eja.
-  // Hasil kosong tidak membantu siapa pun.
   assert.deepEqual(matchLetters("aku"), ["A", "K", "U"]);
 });
 
@@ -34,8 +32,6 @@ test("ignores case and characters that are not letters", () => {
 });
 
 test("a search with no letters at all matches nothing", () => {
-  // Berbeda dari pencarian kosong: "123" adalah permintaan yang jelas dan
-  // jawabannya memang tidak ada, bukan alasan menampilkan seluruh abjad.
   assert.deepEqual(matchLetters("123"), []);
   assert.deepEqual(matchLetters("!!"), []);
 });
@@ -49,13 +45,21 @@ const words = [
 
 test("groups words under their category", () => {
   const groups = groupByCategory(words);
-  assert.deepEqual(groups.map((group) => group.category), ["Keluarga", "Sapaan"]);
-  assert.deepEqual(groups[0].items.map((item) => item.word), ["Ayah", "Ibu"]);
-  assert.deepEqual(groups[1].items.map((item) => item.word), ["Halo", "Maaf"]);
+  assert.deepEqual(
+    groups.map((group) => group.category),
+    ["Keluarga", "Sapaan"],
+  );
+  assert.deepEqual(
+    groups[0].items.map((item) => item.word),
+    ["Ayah", "Ibu"],
+  );
+  assert.deepEqual(
+    groups[1].items.map((item) => item.word),
+    ["Halo", "Maaf"],
+  );
 });
 
 test("orders categories and words the same way every time", () => {
-  // Urutan yang berubah tiap muat membuat orang kehilangan tempatnya.
   const once = groupByCategory(words);
   const twice = groupByCategory(words.slice().reverse());
   assert.deepEqual(
@@ -65,15 +69,24 @@ test("orders categories and words the same way every time", () => {
 });
 
 test("does not mutate the list it was given", () => {
-  const input = [{ word: "Ibu", category: "Keluarga" }, { word: "Ayah", category: "Keluarga" }];
+  const input = [
+    { word: "Ibu", category: "Keluarga" },
+    { word: "Ayah", category: "Keluarga" },
+  ];
   const snapshot = input.map((item) => item.word);
   groupByCategory(input);
-  assert.deepEqual(input.map((item) => item.word), snapshot);
+  assert.deepEqual(
+    input.map((item) => item.word),
+    snapshot,
+  );
 });
 
 test("falls back to Umum for a missing or blank category", () => {
   const groups = groupByCategory([{ word: "X" }, { word: "Y", category: "  " }]);
-  assert.deepEqual(groups.map((group) => group.category), ["Umum"]);
+  assert.deepEqual(
+    groups.map((group) => group.category),
+    ["Umum"],
+  );
   assert.equal(groups[0].items.length, 2);
 });
 
@@ -83,8 +96,6 @@ test("handles an empty or missing word list", () => {
 });
 
 test("summarises the alphabet as complete regardless of the search", () => {
-  // Angka ini menjawab "seberapa lengkap kamusnya", bukan "berapa yang lolos
-  // filter" — jadi selalu 26.
   assert.equal(summarise([]).letters, 26);
   assert.equal(summarise(words).letters, 26);
 });

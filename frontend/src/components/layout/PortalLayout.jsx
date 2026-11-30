@@ -6,19 +6,15 @@ import PortalHeader from "./PortalHeader";
 import PortalSidebar from "./PortalSidebar";
 import AccessibilityMenu from "../landing/AccessibilityMenu";
 import { MenuIcon } from "../ui/Icons";
+import { readItem, writeItem } from "../../utils/storage";
 
 const DESKTOP_QUERY = "(min-width: 1024px)";
 const USER_SIDEBAR_VISIBILITY_KEY = "signlearn-user-sidebar-visible";
 const ADMIN_SIDEBAR_VISIBILITY_KEY = "signlearn-admin-sidebar-visible";
 
 function readStoredSidebarVisibility(key) {
-  if (typeof window === "undefined") return true;
-  try {
-    const stored = window.localStorage.getItem(key);
-    return stored === null ? true : stored === "1";
-  } catch {
-    return true;
-  }
+  const stored = readItem(key);
+  return stored === null || stored === "1";
 }
 
 export default function PortalLayout({ variant }) {
@@ -60,13 +56,7 @@ export default function PortalLayout({ variant }) {
   const toggleSidebar = useCallback(() => {
     setSidebarOpen((current) => {
       const next = !current;
-      if (isDesktop && typeof window !== "undefined") {
-        try {
-          window.localStorage.setItem(sidebarVisibilityKey, next ? "1" : "0");
-        } catch {
-          // ignore storage errors
-        }
-      }
+      if (isDesktop) writeItem(sidebarVisibilityKey, next ? "1" : "0");
       return next;
     });
   }, [isDesktop, sidebarVisibilityKey]);
@@ -85,15 +75,15 @@ export default function PortalLayout({ variant }) {
     if (!sidebarOpen || isDesktop || typeof document === "undefined") return undefined;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = previousOverflow; };
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
   }, [sidebarOpen, isDesktop]);
 
   const navItems = (variant === "admin" ? adminNavItems : userNavItems)
     .filter((item) => !item.roles || item.roles.includes(currentUser?.role))
     .map((item) =>
-      item.premiumEntry && isPremium
-        ? { ...item, label: "Premium", path: "/subscription" }
-        : item,
+      item.premiumEntry && isPremium ? { ...item, label: "Premium", path: "/subscription" } : item,
     );
   const visibleUserNavSections = userNavSections
     .map((section) => ({
@@ -106,8 +96,7 @@ export default function PortalLayout({ variant }) {
   const title =
     navItems.find((item) => item.path === pathname)?.label ||
     (variant === "admin" ? "Admin Panel" : "SignLearn");
-  const subtitle =
-    variant === "admin" ? "SignLearn Administration" : "Platform Belajar BISINDO";
+  const subtitle = variant === "admin" ? "SignLearn Administration" : "Platform Belajar BISINDO";
 
   return (
     <div

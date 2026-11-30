@@ -1,19 +1,6 @@
 import { ERROR_CODES, STATUS_TO_CODE } from "../constants/errorCodes.js";
 
-/**
- * Error API dengan status HTTP, kode stabil, dan detail per field.
- *
- * `code` yang dibaca frontend; `message` untuk manusia dan boleh berubah
- * kapan saja tanpa memecahkan klien.
- */
 export class ApiError extends Error {
-  /**
-   * @param {number} status  HTTP status
-   * @param {string} message Pesan untuk manusia (Bahasa Indonesia)
-   * @param {object} [opts]
-   * @param {string} [opts.code]    Kode stabil dari ERROR_CODES
-   * @param {Array<{field:string,message:string}>} [opts.errors] Detail per field
-   */
   constructor(status, message, { code, errors } = {}) {
     super(message);
     this.name = "ApiError";
@@ -21,13 +8,8 @@ export class ApiError extends Error {
     this.code = code ?? STATUS_TO_CODE[status] ?? ERROR_CODES.INTERNAL;
     if (errors?.length) this.errors = errors;
 
-    // Buang frame konstruktor dari stack agar menunjuk ke tempat lempar aslinya.
     Error.captureStackTrace?.(this, ApiError);
   }
-
-  // ─── Factory ─────────────────────────────────────────────────────────
-  // Dipakai agar call site membaca seperti kalimat dan status/kode tidak
-  // pernah tertukar pasangannya.
 
   static badRequest(message, errors) {
     return new ApiError(400, message, { code: ERROR_CODES.VALIDATION_FAILED, errors });

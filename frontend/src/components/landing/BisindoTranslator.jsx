@@ -30,7 +30,18 @@ function TranslationModeSwitch({ mode, onChange, inView, reducedMotion }) {
     event.currentTarget.parentElement?.querySelector(`[data-mode="${nextMode}"]`)?.focus();
   };
   return (
-    <motion.div className="kids-mode-switch" role="tablist" aria-label="Pilih mode penerjemah" initial={reducedMotion ? false : { opacity: 0, y: 14 }} animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }} transition={{ duration: reducedMotion ? 0 : 0.46, delay: reducedMotion ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}>
+    <motion.div
+      className="kids-mode-switch"
+      role="tablist"
+      aria-label="Pilih mode penerjemah"
+      initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+      animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+      transition={{
+        duration: reducedMotion ? 0 : 0.46,
+        delay: reducedMotion ? 0 : 0.18,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+    >
       <button
         type="button"
         role="tab"
@@ -43,9 +54,17 @@ function TranslationModeSwitch({ mode, onChange, inView, reducedMotion }) {
         onClick={() => onChange("text")}
         onKeyDown={handleKeyDown}
       >
-        {mode === "text" && <motion.span layoutId="kids-mode-active-pill" className="kids-mode-active-pill" transition={{ duration: reducedMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }} />}
+        {mode === "text" && (
+          <motion.span
+            layoutId="kids-mode-active-pill"
+            className="kids-mode-active-pill"
+            transition={{ duration: reducedMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+          />
+        )}
         <GridIcon size={19} />
-        <span>Teks <span aria-hidden="true">→</span> BISINDO</span>
+        <span>
+          Teks <span aria-hidden="true">→</span> BISINDO
+        </span>
       </button>
       <button
         type="button"
@@ -59,9 +78,17 @@ function TranslationModeSwitch({ mode, onChange, inView, reducedMotion }) {
         onClick={() => onChange("camera")}
         onKeyDown={handleKeyDown}
       >
-        {mode === "camera" && <motion.span layoutId="kids-mode-active-pill" className="kids-mode-active-pill" transition={{ duration: reducedMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }} />}
+        {mode === "camera" && (
+          <motion.span
+            layoutId="kids-mode-active-pill"
+            className="kids-mode-active-pill"
+            transition={{ duration: reducedMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+          />
+        )}
         <CameraIcon size={19} />
-        <span>Kamera <span aria-hidden="true">→</span> Teks</span>
+        <span>
+          Kamera <span aria-hidden="true">→</span> Teks
+        </span>
       </button>
     </motion.div>
   );
@@ -71,7 +98,9 @@ function TranslationInputCard({ value, onChange, onTranslate, onClear, inputRef,
   return (
     <form className="kids-translator-card kids-translation-input" onSubmit={onTranslate}>
       <div className="kids-translator-card-heading">
-        <span className="kids-translator-card-icon" aria-hidden="true"><GridIcon size={22} /></span>
+        <span className="kids-translator-card-icon" aria-hidden="true">
+          <GridIcon size={22} />
+        </span>
         <div>
           <h3>Apa yang ingin kamu katakan?</h3>
           <p>Tulis sesuatu atau coba ucapkan lewat mikrofon</p>
@@ -90,7 +119,9 @@ function TranslationInputCard({ value, onChange, onTranslate, onClear, inputRef,
           onChange={(event) => onChange(event.target.value)}
         />
         <div className="kids-translator-field-meta">
-          <span>{value.length}/{MAX_PHRASE_LENGTH}</span>
+          <span>
+            {value.length}/{MAX_PHRASE_LENGTH}
+          </span>
           <button type="button" onClick={onClear} disabled={!value}>
             <TrashIcon size={15} /> Bersihkan
           </button>
@@ -110,14 +141,14 @@ function TranslationInputCard({ value, onChange, onTranslate, onClear, inputRef,
           </button>
         )}
 
-        {!speech.supported && (
-          <p className="kids-voice-unavailable">{speech.unavailableReason}</p>
-        )}
+        {!speech.supported && <p className="kids-voice-unavailable">{speech.unavailableReason}</p>}
 
         {speech.error && (
           <p className="kids-voice-error" role="alert">
             {speech.error}
-            <button type="button" onClick={speech.clearError} aria-label="Tutup pesan">×</button>
+            <button type="button" onClick={speech.clearError} aria-label="Tutup pesan">
+              ×
+            </button>
           </p>
         )}
 
@@ -133,10 +164,23 @@ function TranslationInputCard({ value, onChange, onTranslate, onClear, inputRef,
       )}
 
       <div className="kids-suggestions" aria-labelledby="translator-suggestions">
-        <p id="translator-suggestions" tabIndex="-1">Coba kata populer</p>
+        <p id="translator-suggestions" tabIndex="-1">
+          Coba kata populer
+        </p>
         <div>
           {EXISTING_DEMO_WORDS.map((word) => (
-            <button type="button" key={word} className={value.trim().toLocaleLowerCase("id-ID") === word.toLocaleLowerCase("id-ID") ? "is-selected" : ""} onClick={() => onChange(word)}>{word}</button>
+            <button
+              type="button"
+              key={word}
+              className={
+                value.trim().toLocaleLowerCase("id-ID") === word.toLocaleLowerCase("id-ID")
+                  ? "is-selected"
+                  : ""
+              }
+              onClick={() => onChange(word)}
+            >
+              {word}
+            </button>
           ))}
         </div>
       </div>
@@ -147,7 +191,9 @@ function TranslationInputCard({ value, onChange, onTranslate, onClear, inputRef,
 function SpellEmptyState() {
   return (
     <div className="kids-player-state kids-player-empty">
-      <span className="kids-player-hand kids-player-hand-wave" aria-hidden="true"><HandSignIcon size={62} /></span>
+      <span className="kids-player-hand kids-player-hand-wave" aria-hidden="true">
+        <HandSignIcon size={62} />
+      </span>
       <h4>Siap belajar BISINDO?</h4>
       <p>Tulis atau ucapkan sesuatu, lalu lihat ejaan isyaratnya di sini.</p>
     </div>
@@ -157,35 +203,36 @@ function SpellEmptyState() {
 function SpellEmptyResult({ note, onRetry }) {
   return (
     <div className="kids-player-state kids-player-error" role="status">
-      <span className="kids-player-hand" aria-hidden="true"><HandSignIcon size={58} /></span>
+      <span className="kids-player-hand" aria-hidden="true">
+        <HandSignIcon size={58} />
+      </span>
       <h4>Tidak ada huruf untuk dieja.</h4>
       <p>{note || "Coba ketik kata yang memakai huruf A sampai Z."}</p>
       <div>
-        <button type="button" className="kids-control-button" onClick={onRetry}>Coba Lagi</button>
+        <button type="button" className="kids-control-button" onClick={onRetry}>
+          Coba Lagi
+        </button>
       </div>
     </div>
   );
 }
 
-/**
- * Panel hasil: kalimat yang dieja huruf per huruf.
- *
- * Menggantikan pemutar video satu-gerakan yang ada sebelumnya. Pemutar itu
- * meminta satu berkas untuk seluruh frasa, sehingga "aku mau makan" hanya bisa
- * berhasil bila ada video berjudul persis itu — yang tidak akan pernah ada.
- * Mengeja per huruf membuat kalimat APA PUN dapat diperagakan dari 26 gambar.
- *
- * `entry` adalah kata Bank Kata yang kebetulan cocok dengan seluruh frasa.
- * Sifatnya tambahan, bukan syarat: ketiadaannya tidak menghalangi ejaan.
- */
 function SignPanel({ spelled, query, entry, reducedMotion, onRetry }) {
   const started = Boolean(query);
 
   return (
-    <article className="kids-translator-card kids-sign-player" aria-labelledby="bisindo-player-title">
+    <article
+      className="kids-translator-card kids-sign-player"
+      aria-labelledby="bisindo-player-title"
+    >
       <header>
-        <div><span className="kids-live-label">BISINDO</span><h3 id="bisindo-player-title">Ejaan isyarat</h3></div>
-        <span className="kids-current-query">Kata: <strong>{query || "—"}</strong></span>
+        <div>
+          <span className="kids-live-label">BISINDO</span>
+          <h3 id="bisindo-player-title">Ejaan isyarat</h3>
+        </div>
+        <span className="kids-current-query">
+          Kata: <strong>{query || "—"}</strong>
+        </span>
       </header>
 
       <div className="kids-sign-viewport kids-sign-viewport-spell">
@@ -227,9 +274,6 @@ function TextToSignMode({ reducedMotion }) {
   const [entry, setEntry] = useState(null);
   const lookupSequenceRef = useRef(0);
 
-  // Ejaan dihitung dari `query`, bukan dari `value`. Menghitungnya dari ketikan
-  // membuat huruf-huruf melompat mengikuti setiap penekanan tombol; anak tidak
-  // sempat membaca apa pun sebelum tampilannya berubah lagi.
   const spelled = useMemo(() => spellPhrase(query), [query]);
 
   const run = useCallback((text) => {
@@ -239,10 +283,8 @@ function TextToSignMode({ reducedMotion }) {
     setEntry(null);
     const sequence = ++lookupSequenceRef.current;
 
-    // Pencarian Bank Kata berjalan di belakang dan tidak pernah menghalangi:
-    // ejaannya sudah tampil, ini hanya menambah keterangan bila katanya ada.
-    // Kegagalan sengaja diabaikan — "tidak ada di kamus" adalah hal biasa.
-    translationService.lookupTranslation(next)
+    translationService
+      .lookupTranslation(next)
       .then((found) => {
         if (lookupSequenceRef.current === sequence) setEntry(found);
       })
@@ -250,10 +292,13 @@ function TextToSignMode({ reducedMotion }) {
   }, []);
 
   const speech = useSpeechRecognition({
-    onResult: useCallback((text) => {
-      setValue(text);
-      run(text);
-    }, [run]),
+    onResult: useCallback(
+      (text) => {
+        setValue(text);
+        run(text);
+      },
+      [run],
+    ),
   });
 
   const translate = (event) => {
@@ -272,11 +317,34 @@ function TextToSignMode({ reducedMotion }) {
 
   return (
     <div className="kids-text-mode">
-      <motion.div className="kids-workspace-motion-item" initial={reducedMotion ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.4, delay: reducedMotion ? 0 : 0.05 }}>
-        <TranslationInputCard value={value} onChange={setValue} onTranslate={translate} onClear={clear} inputRef={inputRef} speech={speech} />
+      <motion.div
+        className="kids-workspace-motion-item"
+        initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: reducedMotion ? 0 : 0.4, delay: reducedMotion ? 0 : 0.05 }}
+      >
+        <TranslationInputCard
+          value={value}
+          onChange={setValue}
+          onTranslate={translate}
+          onClear={clear}
+          inputRef={inputRef}
+          speech={speech}
+        />
       </motion.div>
-      <motion.div className="kids-workspace-motion-item" initial={reducedMotion ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.4, delay: reducedMotion ? 0 : 0.12 }}>
-        <SignPanel spelled={spelled} query={query} entry={entry} reducedMotion={reducedMotion} onRetry={() => inputRef.current?.focus()} />
+      <motion.div
+        className="kids-workspace-motion-item"
+        initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: reducedMotion ? 0 : 0.4, delay: reducedMotion ? 0 : 0.12 }}
+      >
+        <SignPanel
+          spelled={spelled}
+          query={query}
+          entry={entry}
+          reducedMotion={reducedMotion}
+          onRetry={() => inputRef.current?.focus()}
+        />
       </motion.div>
     </div>
   );
@@ -287,7 +355,30 @@ function CameraToTextMode({ camera, reducedMotion }) {
     videoRef: camera.videoRef,
   });
 
-  return <div className="kids-camera-mode"><motion.div className="kids-workspace-motion-item" initial={reducedMotion ? false : { opacity: 0, x: -18 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: reducedMotion ? 0 : 0.44, delay: reducedMotion ? 0 : 0.04 }}><CameraPracticePanel camera={camera} recognition={recognition} reducedMotion={reducedMotion} /></motion.div><motion.div className="kids-workspace-motion-item" initial={reducedMotion ? false : { opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: reducedMotion ? 0 : 0.44, delay: reducedMotion ? 0 : 0.1 }}><TranslationResult recognition={recognition} cameraActive={camera.state === "active"} /></motion.div></div>;
+  return (
+    <div className="kids-camera-mode">
+      <motion.div
+        className="kids-workspace-motion-item"
+        initial={reducedMotion ? false : { opacity: 0, x: -18 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: reducedMotion ? 0 : 0.44, delay: reducedMotion ? 0 : 0.04 }}
+      >
+        <CameraPracticePanel
+          camera={camera}
+          recognition={recognition}
+          reducedMotion={reducedMotion}
+        />
+      </motion.div>
+      <motion.div
+        className="kids-workspace-motion-item"
+        initial={reducedMotion ? false : { opacity: 0, x: 18 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: reducedMotion ? 0 : 0.44, delay: reducedMotion ? 0 : 0.1 }}
+      >
+        <TranslationResult recognition={recognition} cameraActive={camera.state === "active"} />
+      </motion.div>
+    </div>
+  );
 }
 
 export default function BisindoTranslator({ embedded = false, defaultMode = "camera" }) {
@@ -308,23 +399,39 @@ export default function BisindoTranslator({ embedded = false, defaultMode = "cam
       className={`${embedded ? "" : "kids-section "}kids-demo-section kids-translator-section${embedded ? " is-embedded" : ""}`}
       aria-labelledby={embedded ? "user-translator-title" : "demo-title"}
     >
-      {!embedded && <div className="kids-translator-decor" aria-hidden="true"><span /><span /></div>}
+      {!embedded && (
+        <div className="kids-translator-decor" aria-hidden="true">
+          <span />
+          <span />
+        </div>
+      )}
       <div className="kids-container kids-translator-container">
         {!embedded && <TranslatorIntro inView={inView} reducedMotion={reducedMotion} />}
-        <TranslationModeSwitch mode={mode} onChange={changeMode} inView={inView} reducedMotion={reducedMotion} />
-        <AnimatePresence mode="wait" initial={false}><motion.div
-          key={mode}
-          id={`translator-panel-${mode}`}
-          role="tabpanel"
-          aria-labelledby={`translator-tab-${mode}`}
-          className="kids-mode-stage"
-          initial={reducedMotion ? false : { opacity: 0, y: 10, scale: 0.995 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={reducedMotion ? undefined : { opacity: 0, y: -8, scale: 0.995 }}
-          transition={{ duration: reducedMotion ? 0 : 0.26, ease: [0.22, 1, 0.36, 1] }}
-        >
-          {mode === "text" ? <TextToSignMode reducedMotion={reducedMotion} /> : <CameraToTextMode camera={camera} reducedMotion={reducedMotion} />}
-        </motion.div></AnimatePresence>
+        <TranslationModeSwitch
+          mode={mode}
+          onChange={changeMode}
+          inView={inView}
+          reducedMotion={reducedMotion}
+        />
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={mode}
+            id={`translator-panel-${mode}`}
+            role="tabpanel"
+            aria-labelledby={`translator-tab-${mode}`}
+            className="kids-mode-stage"
+            initial={reducedMotion ? false : { opacity: 0, y: 10, scale: 0.995 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reducedMotion ? undefined : { opacity: 0, y: -8, scale: 0.995 }}
+            transition={{ duration: reducedMotion ? 0 : 0.26, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {mode === "text" ? (
+              <TextToSignMode reducedMotion={reducedMotion} />
+            ) : (
+              <CameraToTextMode camera={camera} reducedMotion={reducedMotion} />
+            )}
+          </motion.div>
+        </AnimatePresence>
       </div>
     </section>
   );

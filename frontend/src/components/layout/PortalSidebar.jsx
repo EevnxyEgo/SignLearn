@@ -71,9 +71,7 @@ export default function PortalSidebar({
                   </p>
                   <div className="space-y-0.5">
                     {section.items
-                      .filter(
-                        (item) => !item.roles || item.roles.includes(currentUser?.role),
-                      )
+                      .filter((item) => !item.roles || item.roles.includes(currentUser?.role))
                       .map((item) => {
                         const Icon = item.icon;
                         const isPremiumItem = item.premiumEntry;
@@ -106,10 +104,14 @@ export default function PortalSidebar({
                             <Icon size={18} className="shrink-0 user-nav-icon" />
                             <span className="user-nav-label">{item.label}</span>
                             {isPremiumItem && isPremium && (
-                              <span className="user-nav-premium-badge" aria-label="Premium aktif">AKTIF</span>
+                              <span className="user-nav-premium-badge" aria-label="Premium aktif">
+                                AKTIF
+                              </span>
                             )}
                             {isPremiumItem && !isPremium && (
-                              <span className="user-nav-premium-sparkle" aria-hidden="true">✦</span>
+                              <span className="user-nav-premium-sparkle" aria-hidden="true">
+                                ✦
+                              </span>
                             )}
                           </NavLink>
                         );
@@ -145,12 +147,11 @@ export default function PortalSidebar({
       </nav>
 
       <div className="user-sidebar-footer shrink-0">
-        <div
-          className="user-sidebar-profile"
-          aria-label="Profil pengguna"
-        >
+        <div className="user-sidebar-profile" aria-label="Profil pengguna">
           {isAdmin ? (
-            <span className="admin-header-avatar" aria-hidden="true">A</span>
+            <span className="admin-header-avatar" aria-hidden="true">
+              A
+            </span>
           ) : (
             <SignLearnAvatar id={currentUser?.avatar || "luna"} size="md" />
           )}

@@ -2,33 +2,7 @@ import { useCallback, useState } from "react";
 import { Card, Button, Badge, Modal, Alert, Input } from "../../components/ui/ui";
 import { PlusIcon, EditIcon, TrashIcon, VideoIcon } from "../../components/ui/Icons";
 import { courseService, lessonService } from "../../services";
-import {
-  useAdminResource,
-  useFlash,
-  runMutation,
-  fieldErrors,
-} from "../../hooks/useAdminResource";
-
-/**
- * Manajemen pelajaran — API Contract §8.6-8.9.
- *
- * ── Kenapa kolom "Status" versi mock DIHAPUS ──────────────────────────
- *
- * Versi lama menandai tiap pelajaran `completed` / `current` / `locked` dan
- * menghitung kartu ringkasan darinya. Tiga label itu BUKAN properti pelajaran;
- * ia berasal dari `lesson_progress` yang berbeda untuk SETIAP pengguna.
- * Menampilkannya di panel admin berarti mengklaim satu jawaban untuk
- * pertanyaan yang punya sebanyak-jumlah-pengguna jawaban.
- *
- * Yang benar-benar milik pelajaran adalah `isLocked` — dan itulah yang
- * ditampilkan sekarang.
- *
- * ── Urutan ────────────────────────────────────────────────────────────
- *
- * `PATCH /courses/:id/lessons/reorder` menuntut daftar id LENGKAP milik kursus
- * itu; kurang satu pun ditolak 422. Jadi tombol naik/turun mengirim ulang
- * seluruh urutan, bukan hanya dua id yang bertukar.
- */
+import { useAdminResource, useFlash, runMutation, fieldErrors } from "../../hooks/useAdminResource";
 
 const EMPTY_FORM = {
   title: "",
@@ -50,7 +24,6 @@ export default function AdminLessons() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [reordering, setReordering] = useState(false);
 
-  // ─── Daftar kursus (dimuat sekali) ─────────────────────────────────────
   const loadCourses = useCallback(
     () => courseService.getCourses({ limit: 100, sortBy: "sortOrder", sortDir: "asc" }),
     [],
@@ -58,13 +31,9 @@ export default function AdminLessons() {
   const { data: courseData, loading: coursesLoading } = useAdminResource(loadCourses, []);
   const courses = courseData?.items ?? [];
 
-  // Kursus pertama dipilih otomatis begitu daftarnya tiba. Dilakukan saat
-  // render, bukan di useEffect terpisah, supaya tidak ada satu frame pun yang
-  // menampilkan "belum ada kursus dipilih" padahal kursusnya sudah ada.
   const activeCourseId = selectedCourse || courses[0]?.id || "";
   const activeCourse = courses.find((c) => c.id === activeCourseId) ?? null;
 
-  // ─── Pelajaran kursus terpilih ─────────────────────────────────────────
   const loadLessons = useCallback(
     () => lessonService.getLessons(activeCourseId, { limit: 100 }),
     [activeCourseId],
@@ -113,14 +82,10 @@ export default function AdminLessons() {
       title: form.title.trim(),
       description: form.description.trim() || null,
       duration: form.duration.trim() || null,
-      // `""` gagal `new URL("")` dan ditolak 422; `null` berarti "tanpa video".
       videoUrl: form.videoUrl.trim() || null,
       isLocked: Boolean(form.isLocked),
     };
 
-    // Pelajaran baru diletakkan di akhir. Server memberi default 0 bila
-    // `sortOrder` tidak dikirim, sehingga seluruh pelajaran baru menumpuk di
-    // urutan nol dan tampil dalam urutan id — bukan urutan yang dimaksud admin.
     if (!editLesson) {
       payload.sortOrder = (lessons.at(-1)?.sortOrder ?? 0) + 1;
     }
@@ -163,7 +128,6 @@ export default function AdminLessons() {
     show("success", "Pelajaran berhasil dihapus.");
   }
 
-  /** Menukar dua pelajaran bersebelahan, lalu mengirim SELURUH urutan baru. */
   async function move(index, direction) {
     const target = index + direction;
     if (target < 0 || target >= lessons.length) return;
@@ -330,7 +294,6 @@ export default function AdminLessons() {
         </div>
       </Card>
 
-      {/* Add/Edit modal */}
       <Modal
         open={modalOpen}
         onClose={closeModal}
@@ -355,9 +318,7 @@ export default function AdminLessons() {
           />
 
           <div>
-            <label className="text-sm font-medium text-[var(--text)] mb-1.5 block">
-              Deskripsi
-            </label>
+            <label className="text-sm font-medium text-[var(--text)] mb-1.5 block">Deskripsi</label>
             <textarea
               value={form.description}
               onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
@@ -406,7 +367,6 @@ export default function AdminLessons() {
         </div>
       </Modal>
 
-      {/* Delete modal */}
       <Modal open={!!deleteTarget} onClose={() => setDeleteTarget(null)} size="sm">
         <div className="text-center">
           <div className="w-14 h-14 bg-[var(--danger-light)] rounded-full flex items-center justify-center mx-auto mb-4">
@@ -414,8 +374,8 @@ export default function AdminLessons() {
           </div>
           <h3 className="font-bold text-[var(--text)] mb-2">Hapus Pelajaran?</h3>
           <p className="text-sm text-[var(--text-muted)] mb-5">
-            <strong>{deleteTarget?.title}</strong> akan dihapus permanen, beserta seluruh
-            riwayat belajar pengguna pada pelajaran ini.
+            <strong>{deleteTarget?.title}</strong> akan dihapus permanen, beserta seluruh riwayat
+            belajar pengguna pada pelajaran ini.
           </p>
           <div className="flex gap-3">
             <Button variant="outline" fullWidth onClick={() => setDeleteTarget(null)}>

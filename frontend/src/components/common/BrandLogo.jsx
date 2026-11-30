@@ -11,20 +11,33 @@ export default function BrandLogo({
   const content = (
     <>
       <img className="kids-brand-icon" src={handLogo} alt="" aria-hidden="true" />
-      <span className="kids-brand-wordmark"><span>SignLearn</span><strong>Kids</strong></span>
+      <span className="kids-brand-wordmark">
+        <span>SignLearn</span>
+        <strong>Kids</strong>
+      </span>
     </>
   );
 
   if (to) {
     return (
-      <Link to={to} className={`kids-brand ${className}`.trim()} aria-label={ariaLabel} {...linkProps}>
+      <Link
+        to={to}
+        className={`kids-brand ${className}`.trim()}
+        aria-label={ariaLabel}
+        {...linkProps}
+      >
         {content}
       </Link>
     );
   }
 
   return (
-    <a href={href} className={`kids-brand ${className}`.trim()} aria-label={ariaLabel} {...linkProps}>
+    <a
+      href={href}
+      className={`kids-brand ${className}`.trim()}
+      aria-label={ariaLabel}
+      {...linkProps}
+    >
       {content}
     </a>
   );

@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "../../components/ui/ui";
-import { CameraIcon, CheckCircleIcon, RefreshIcon, AlertCircleIcon } from "../../components/ui/Icons";
+import {
+  CameraIcon,
+  CheckCircleIcon,
+  RefreshIcon,
+  AlertCircleIcon,
+} from "../../components/ui/Icons";
 import { useCameraStream } from "../../hooks/useCameraStream";
 import { useBisindoRecognition } from "../../hooks/useBisindoRecognition";
 import {
@@ -11,17 +16,6 @@ import {
   spellMistakes,
 } from "./spellTracker";
 
-/**
- * Soal kuis yang dijawab dengan memperagakan abjad BISINDO di depan kamera.
- *
- * Model pengenal hanya menguasai 26 huruf statis, sehingga soal ini menguji
- * MENGEJA — bukan isyarat kata yang diajarkan video pelajaran. Perintahnya
- * dibuat eksplisit supaya aplikasi tidak menjanjikan penilaian yang tidak
- * mampu dilakukannya.
- *
- * Kemajuan dilacak per huruf dan huruf yang keliru tidak pernah memundurkan
- * progres; aturannya ada di `spellTracker.js` beserta pengujiannya.
- */
 export default function SpellCameraQuestion({ target, onAnswerChange }) {
   const camera = useCameraStream();
   const active = camera.state === "active";
@@ -30,18 +24,12 @@ export default function SpellCameraQuestion({ target, onAnswerChange }) {
   const [spell, setSpell] = useState(() => createSpellState(target));
   const consumedRef = useRef(0);
 
-  // Target berganti berarti soal berganti; buang progres soal sebelumnya.
   useEffect(() => {
     setSpell(createSpellState(target));
     consumedRef.current = recognition.characters.length;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target]);
 
-  /**
-   * Huruf baru dikonsumsi berdasarkan indeks, bukan dengan mengosongkan buffer
-   * pengenalan. Menyentuh buffer itu akan mereset stabilizer di tengah
-   * peragaan dan membuang bukti yang sedang ia kumpulkan.
-   */
   useEffect(() => {
     const characters = recognition.characters;
     if (characters.length <= consumedRef.current) {
@@ -58,7 +46,6 @@ export default function SpellCameraQuestion({ target, onAnswerChange }) {
     onAnswerChange?.(done ? spell.target : "", spellMistakes(spell));
   }, [done, spell, onAnswerChange]);
 
-  // Kamera tidak lagi diperlukan setelah kata selesai dieja.
   useEffect(() => {
     if (done) camera.stop();
   }, [done, camera]);
@@ -78,19 +65,12 @@ export default function SpellCameraQuestion({ target, onAnswerChange }) {
           className={`absolute inset-0 h-full w-full -scale-x-100 object-cover ${active ? "" : "invisible"}`}
         />
 
-        {!active && (
-          <CameraGate
-            state={camera.state}
-            done={done}
-            onStart={camera.start}
-          />
-        )}
+        {!active && <CameraGate state={camera.state} done={done} onStart={camera.start} />}
 
         {active && waitingFor && (
           <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 bg-gradient-to-t from-black/80 to-transparent px-4 pb-4 pt-10">
             <p className="text-sm text-white/85">
-              Peragakan huruf{" "}
-              <strong className="text-lg font-bold text-white">{waitingFor}</strong>
+              Peragakan huruf <strong className="text-lg font-bold text-white">{waitingFor}</strong>
             </p>
             <p className="text-xs text-white/60">
               {recognition.status === "error"
@@ -179,8 +159,6 @@ function CameraGate({ state, done, onStart }) {
     );
   }
 
-  // Izin ditolak tidak boleh mengunci peserta dari kursus; pesan menjelaskan
-  // cara memulihkannya, dan soal tetap bisa dilewati dari tombol di bawah.
   if (state === "denied" || state === "error" || state === "unsupported") {
     const message =
       state === "denied"

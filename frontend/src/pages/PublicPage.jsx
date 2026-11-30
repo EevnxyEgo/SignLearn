@@ -5,7 +5,13 @@ import AccessibilityMenu from "../components/landing/AccessibilityMenu";
 import LandingHeader from "../components/landing/LandingHeader";
 import LandingFooter from "../components/landing/LandingFooter";
 
-export default function PublicPage({ eyebrow, title, intro, children, showBackToDashboard = false }) {
+export default function PublicPage({
+  eyebrow,
+  title,
+  intro,
+  children,
+  showBackToDashboard = false,
+}) {
   const navigate = useNavigate();
   const { currentUser } = useApp();
   const [accessibilityOpen, setAccessibilityOpen] = useState(false);
@@ -37,10 +43,7 @@ export default function PublicPage({ eyebrow, title, intro, children, showBackTo
         </section>
       </main>
       <LandingFooter />
-      <AccessibilityMenu
-        open={accessibilityOpen}
-        onClose={() => setAccessibilityOpen(false)}
-      />
+      <AccessibilityMenu open={accessibilityOpen} onClose={() => setAccessibilityOpen(false)} />
     </div>
   );
 }

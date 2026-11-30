@@ -1,16 +1,3 @@
-/**
- * Perkakas bersama untuk smoke test lewat HTTP.
- *
- * Diekstrak dari `smoke-auth.mjs` ketika modul kedua membutuhkan hal yang
- * sama. Menyalinnya sekali lagi berarti perbaikan pada satu berkas diam-diam
- * tidak berlaku di berkas lain — dan test yang berbohong lebih buruk daripada
- * tidak ada test sama sekali.
- *
- * Seluruh test di sini menembak API yang BENAR-BENAR BERJALAN. Tidak ada mock:
- * yang ingin dibuktikan justru bahwa Express, middleware, dan PostgreSQL
- * bekerja sebagai satu kesatuan.
- */
-
 import { closePool, query } from "../../src/config/database.js";
 import * as userRepository from "../../src/repositories/userRepository.js";
 import { hashPassword } from "../../src/services/authService.js";
@@ -43,14 +30,6 @@ export function section(title) {
   console.log(c.b(`\n  ${title}`));
 }
 
-/**
- * Menutup laporan dan menentukan hasil.
- *
- * Pemanggil mengatur `process.exitCode`, BUKAN memanggil `process.exit()`.
- * Di Windows, keluar paksa sementara masih ada handle fetch yang terbuka
- * memicu abort libuv ("UV_HANDLE_CLOSING") yang menutupi hasil test
- * sesungguhnya dengan crash yang tidak ada hubungannya.
- */
 export function summary(title) {
   console.log(c.b(`\n  Ringkasan — ${title}`));
   const line = `  ${tally.passed}/${tally.passed + tally.failed} lolos`;
@@ -64,14 +43,10 @@ export function summary(title) {
   return tally.failed === 0;
 }
 
-/**
- * Cookie jar sederhana.
- *
- * `fetch` bawaan Node tidak menyimpan cookie, sedangkan seluruh alur refresh
- * bergantung padanya.
- */
 export class Jar {
-  constructor() { this.cookies = new Map(); }
+  constructor() {
+    this.cookies = new Map();
+  }
 
   absorb(response) {
     for (const line of response.headers.getSetCookie?.() ?? []) {
@@ -103,31 +78,30 @@ export async function call(path, { method = "GET", body, token, jar } = {}) {
 
   jar?.absorb(res);
 
-  let json = null;
-  try { json = await res.json(); } catch { /* 204 dan sejenisnya */ }
+  const json = await res.json().catch(() => null);
 
   return { status: res.status, body: json, data: json?.data ?? null };
 }
 
-/** Menghentikan test lebih awal bila server tidak hidup — sisanya pasti gagal. */
 export async function requireServer() {
-  const health = await fetch(HEALTH_URL).then((r) => r.json()).catch(() => null);
-  check("server merespons", health?.status === "ok",
-    health ? `env=${health.environment}` : "tidak dapat dihubungi");
+  const health = await fetch(HEALTH_URL)
+    .then((r) => r.json())
+    .catch(() => null);
+  check(
+    "server merespons",
+    health?.status === "ok",
+    health ? `env=${health.environment}` : "tidak dapat dihubungi",
+  );
 
   if (!health) {
-    console.log(`\n  ${c.no("Server tidak dapat dihubungi.")} Jalankan 'npm run dev' lebih dulu.\n`);
+    console.log(
+      `\n  ${c.no("Server tidak dapat dihubungi.")} Jalankan 'npm run dev' lebih dulu.\n`,
+    );
     process.exit(1);
   }
   return health;
 }
 
-// ─── Akun uji ────────────────────────────────────────────────────────────
-
-/**
- * Kata sandi yang lolos `passwordPolicy`: ada kapital, kecil, angka, simbol,
- * tanpa deret berurutan, tanpa pengulangan panjang, dan tidak memuat identitas.
- */
 export const TEST_PASSWORD = "Kupu2#Terbang";
 
 export async function registerUser(label = "user") {
@@ -135,10 +109,6 @@ export async function registerUser(label = "user") {
   const email = `${label}+${stamp}@signlearn.test`;
   const jar = new Jar();
 
-  // Suite selain smoke autentikasi membutuhkan akun siap pakai sebagai
-  // fixture, bukan kotak masuk email. Membuatnya langsung mencegah puluhan
-  // email dummy terkirim ketika SMTP nyata sedang aktif. Alur registrasi dan
-  // verifikasi tetap diuji end-to-end oleh smoke-auth.mjs.
   const user = await userRepository.create({
     name: `Uji ${label}`,
     email,
@@ -168,7 +138,6 @@ export async function registerUser(label = "user") {
   };
 }
 
-/** Memberi entitlement Premium langsung sebagai fixture untuk suite non-payment. */
 export async function grantPremiumFixture(userId) {
   const { rows } = await query(
     `INSERT INTO subscriptions (user_id, plan_id, start_date, end_date, status)
@@ -188,12 +157,6 @@ export function closeHarnessDatabase() {
   return closePool();
 }
 
-/**
- * Masuk sebagai admin hasil seed.
- *
- * Kata sandinya TIDAK punya nilai bawaan di sini. Menanamkan kredensial admin
- * di berkas test adalah cara paling umum kredensial itu berakhir di produksi.
- */
 export async function loginAdmin() {
   const email = process.env.SEED_ADMIN_EMAIL || "admin@signlearn.local";
   const password = process.env.SEED_ADMIN_PASSWORD;

@@ -5,75 +5,47 @@ import { query, withTransaction, closePool, testConnection } from "../config/dat
 import { validatePassword } from "../validators/passwordPolicy.js";
 import { insertCatalogue } from "./courseCatalogue.js";
 
-/**
- * Seed database.
- *
- *   npm run seed
- *
- * Sifat:
- *   · IDEMPOTEN — aman dijalankan berulang; tidak menduplikasi baris
- *   · TIDAK merusak — hanya menyisipkan yang belum ada
- *   · TANPA kredensial default — lihat catatan di bawah
- *
- * ── Kenapa tidak ada password admin bawaan ────────────────────────
- *
- * Kredensial default adalah salah satu penyebab pembobolan paling umum:
- * ia ikut ter-commit, tersalin ke produksi, dan tidak pernah diganti.
- *
- * Skrip ini membaca SEED_ADMIN_PASSWORD dari environment. Bila tidak ada,
- * ia MEMBANGKITKAN kata sandi acak kuat dan menampilkannya SEKALI. Tidak
- * pernah ada nilai lemah yang diketahui publik.
- */
-
 const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL || "admin@signlearn.local";
 const ADMIN_NAME = process.env.SEED_ADMIN_NAME || "Administrator";
 
-/**
- * Membangkitkan kata sandi yang memenuhi kebijakan (§passwordPolicy).
- *
- * Dibangun per golongan karakter, bukan diacak dari satu himpunan besar —
- * pengacakan polos bisa menghasilkan string tanpa angka atau tanpa simbol,
- * yang lalu ditolak validator kita sendiri.
- */
 function generateStrongPassword() {
-  const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ"; // tanpa I, O
-  const lower = "abcdefghijkmnpqrstuvwxyz"; // tanpa l, o
-  const digit = "23456789"; // tanpa 0, 1
+  const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const lower = "abcdefghijkmnpqrstuvwxyz";
+  const digit = "23456789";
   const symbol = "!@#$%^&*?";
 
   const pick = (set, n) =>
     Array.from({ length: n }, () => set[crypto.randomInt(set.length)]).join("");
 
-  // Disusun berselang-seling agar tidak ada karakter sama berturut-turut
-  // maupun deret berurutan — dua hal yang ditolak kebijakan.
   const parts = [
-    pick(upper, 2), pick(lower, 3), pick(digit, 2),
-    pick(symbol, 1), pick(lower, 3), pick(upper, 1),
-    pick(digit, 1), pick(symbol, 1),
+    pick(upper, 2),
+    pick(lower, 3),
+    pick(digit, 2),
+    pick(symbol, 1),
+    pick(lower, 3),
+    pick(upper, 1),
+    pick(digit, 1),
+    pick(symbol, 1),
   ];
 
   const password = parts.join("");
   const errors = validatePassword(password);
 
-  // Sangat jarang, tetapi bila tetap gagal (mis. kebetulan membentuk deret),
-  // coba lagi ketimbang mengirim kata sandi yang tidak lolos kebijakan.
   return errors.length === 0 ? password : generateStrongPassword();
 }
 
-// ─── Konten contoh ───────────────────────────────────────────────────────
-// Agar FE dan CMS punya data untuk dikembangkan sejak hari pertama.
-// Katalog kursus tinggal di `courseCatalogue.js` supaya seed dan skrip reset
-// konten tidak pernah menulis daftar yang berbeda.
-
 const SAMPLE_TRANSLATIONS = [
   { word: "Halo", translation: "HALO", category: "Sapaan", aliases: ["hai"] },
-  { word: "Terima kasih", translation: "TERIMA KASIH", category: "Sapaan", aliases: ["terimakasih", "makasih"] },
+  {
+    word: "Terima kasih",
+    translation: "TERIMA KASIH",
+    category: "Sapaan",
+    aliases: ["terimakasih", "makasih"],
+  },
   { word: "Maaf", translation: "MAAF", category: "Percakapan", aliases: [] },
   { word: "Tolong", translation: "TOLONG", category: "Percakapan", aliases: [] },
   { word: "Teman", translation: "TEMAN", category: "Keluarga dan Sosial", aliases: ["kawan"] },
 ];
-
-// ─── Langkah seed ────────────────────────────────────────────────────────
 
 async function seedRoles() {
   await query(
@@ -84,10 +56,9 @@ async function seedRoles() {
 }
 
 async function seedAdmin() {
-  const { rows } = await query(
-    `SELECT id FROM users WHERE LOWER(email) = LOWER($1) LIMIT 1`,
-    [ADMIN_EMAIL],
-  );
+  const { rows } = await query(`SELECT id FROM users WHERE LOWER(email) = LOWER($1) LIMIT 1`, [
+    ADMIN_EMAIL,
+  ]);
 
   if (rows[0]) {
     console.log(`  · admin sudah ada (${ADMIN_EMAIL}) — dilewati`);
@@ -117,7 +88,7 @@ async function seedAdmin() {
   );
 
   console.log(`  ✓ admin dibuat (${ADMIN_EMAIL})`);
-  return provided ? null : password; // hanya kembalikan bila kita yang membangkitkan
+  return provided ? null : password;
 }
 
 async function seedCourses() {
@@ -128,8 +99,6 @@ async function seedCourses() {
     return;
   }
 
-  // Satu transaksi: kursus tanpa pelajarannya lebih buruk daripada tidak ada
-  // kursus sama sekali, karena total_lessons akan berbohong.
   const total = await withTransaction(insertCatalogue);
   console.log(`  ✓ ${total} kursus, ${total} pelajaran, ${total} kuis`);
 }
@@ -138,7 +107,7 @@ async function seedTranslations() {
   for (const item of SAMPLE_TRANSLATIONS) {
     await query(
       `INSERT INTO translations (word, normalized_word, translation, category, aliases)
-       VALUES ($1, LOWER($1), $2, $3, $4)
+       VALUES ($1::text, LOWER($1::text), $2, $3, $4)
        ON CONFLICT (normalized_word) DO NOTHING`,
       [item.word, item.translation, item.category, item.aliases],
     );
@@ -146,11 +115,7 @@ async function seedTranslations() {
   console.log(`  ✓ ${SAMPLE_TRANSLATIONS.length} kata BISINDO contoh`);
 }
 
-// ─── Main ────────────────────────────────────────────────────────────────
-
 async function main() {
-  // Seed menulis data contoh dan akun admin — bukan sesuatu yang boleh
-  // berjalan tanpa sengaja di produksi.
   if (env.isProduction && process.env.SEED_ALLOW_PRODUCTION !== "true") {
     console.error("\n[seed] Ditolak: NODE_ENV=production.");
     console.error("       Setel SEED_ALLOW_PRODUCTION=true bila memang disengaja.\n");

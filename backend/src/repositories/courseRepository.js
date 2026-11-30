@@ -1,29 +1,11 @@
 import { query } from "../config/database.js";
 
-/**
- * Repository kursus — satu-satunya lapisan yang mengetahui nama kolom SQL.
- *
- * ── Kenapa `pg`, bukan @supabase/supabase-js ──────────────────────────
- *
- * SDK Supabase tidak mendukung transaksi (ia berbicara ke PostgREST lewat
- * HTTP, satu request per panggilan) dan dirancang untuk klien dengan RLS
- * sebagai penjaganya. Backend ini sudah melakukan otorisasi sendiri lewat
- * JWT + RBAC, sementara JOIN dan agregasi di bawah mustahil lewat SDK.
- */
-
 const COLUMNS = `
   id, title, title_en, category, level, description, thumbnail,
   total_lessons, estimated_hours, is_locked, sort_order,
   created_at, updated_at
 `;
 
-/**
- * Allowlist kolom pengurutan.
- *
- * `sortBy` TIDAK PERNAH diinterpolasi langsung ke SQL. Nilai dari klien
- * dicocokkan ke peta ini; yang tidak cocok tidak akan pernah sampai ke query.
- * Tanpa ini, `?sortBy=` menjadi jalur SQL injection.
- */
 const SORTABLE = {
   sortOrder: "c.sort_order",
   title: "c.title",
@@ -50,20 +32,15 @@ export function toCourseDto(row) {
   };
 }
 
-/** Membangun klausa WHERE + parameter dari filter. */
 function buildFilters({ q, category, level }, startIndex = 1) {
   const clauses = [];
   const values = [];
   let i = startIndex;
 
   if (q && String(q).trim().length >= 2) {
-    // ILIKE = case-insensitive di Postgres.
-    //
-    // `%` dan `_` adalah wildcard LIKE, jadi harus di-escape sebelum
-    // dibungkus wildcard kita sendiri. Tanpa ini, pengguna yang mengetik
-    // "100%" mendapat seluruh baris, dan "_" mencocokkan karakter apa pun.
-    // Parameterisasi mencegah SQL injection, TIDAK mencegah ini.
-    const escaped = String(q).trim().replace(/[\\%_]/g, (ch) => `\\${ch}`);
+    const escaped = String(q)
+      .trim()
+      .replace(/[\\%_]/g, (ch) => `\\${ch}`);
     values.push(`%${escaped}%`);
     clauses.push(`(c.title ILIKE $${i} ESCAPE '\\' OR c.title_en ILIKE $${i} ESCAPE '\\')`);
     i++;
@@ -84,15 +61,16 @@ function buildFilters({ q, category, level }, startIndex = 1) {
   };
 }
 
-// ─── Baca ────────────────────────────────────────────────────────────────
-
 export async function count(filters = {}) {
   const { where, values } = buildFilters(filters);
   const { rows } = await query(`SELECT COUNT(*)::int AS total FROM courses c ${where}`, values);
   return rows[0].total;
 }
 
-export async function findAll(filters = {}, { limit = 20, offset = 0, sortBy = "sortOrder", sortDir = "asc" } = {}) {
+export async function findAll(
+  filters = {},
+  { limit = 20, offset = 0, sortBy = "sortOrder", sortDir = "asc" } = {},
+) {
   const column = SORTABLE[sortBy] ?? SORTABLE.sortOrder;
   const direction = String(sortDir).toLowerCase() === "desc" ? "DESC" : "ASC";
 
@@ -100,7 +78,9 @@ export async function findAll(filters = {}, { limit = 20, offset = 0, sortBy = "
   values.push(limit, offset);
 
   const { rows } = await query(
-    `SELECT ${COLUMNS.split(",").map((c) => `c.${c.trim()}`).join(", ")}
+    `SELECT ${COLUMNS.split(",")
+      .map((c) => `c.${c.trim()}`)
+      .join(", ")}
        FROM courses c
        ${where}
       ORDER BY ${column} ${direction}, c.id ASC
@@ -110,13 +90,6 @@ export async function findAll(filters = {}, { limit = 20, offset = 0, sortBy = "
   return rows.map(toCourseDto);
 }
 
-/**
- * Daftar kursus beserta progres satu pengguna.
- *
- * Dihitung lewat LEFT JOIN teragregasi, bukan N+1 query per kursus.
- * Dengan 12 kursus, pendekatan naif berarti 13 round-trip ke database
- * hanya untuk merender satu halaman.
- */
 export async function findAllWithProgress(userId, filters = {}, options = {}) {
   const { limit = 20, offset = 0, sortBy = "sortOrder", sortDir = "asc" } = options;
   const column = SORTABLE[sortBy] ?? SORTABLE.sortOrder;
@@ -127,7 +100,9 @@ export async function findAllWithProgress(userId, filters = {}, options = {}) {
   const userIdx = nextIndex;
 
   const { rows } = await query(
-    `SELECT ${COLUMNS.split(",").map((c) => `c.${c.trim()}`).join(", ")},
+    `SELECT ${COLUMNS.split(",")
+      .map((c) => `c.${c.trim()}`)
+      .join(", ")},
             COALESCE(p.completed, 0)::int AS completed_lessons,
             COALESCE(p.started, 0)::int   AS started_lessons,
             p.last_seen
@@ -161,15 +136,6 @@ export async function findAllWithProgress(userId, filters = {}, options = {}) {
   });
 }
 
-/**
- * Status belajar sebuah kursus bagi satu pengguna.
- *
- * Diturunkan di server, bukan di tiap halaman. Sebelumnya frontend menebaknya
- * dengan `completedLessons > 0 && completedLessons < totalLessons`, yang
- * MUSTAHIL benar untuk kursus berisi satu pelajaran: nilainya hanya bisa 0
- * atau 1, sehingga kursus yang sedang dipelajari tidak pernah terhitung dan
- * ringkasan selalu menampilkan "0 belajar".
- */
 function courseProgressStatus({ startedLessons, completedLessons, totalLessons }) {
   if (totalLessons === 0) return "empty";
   if (completedLessons >= totalLessons) return "completed";
@@ -184,17 +150,16 @@ function buildProgress(started, completed, totalLessons, lastSeen) {
     totalLessons,
     percent: totalLessons ? Math.round((completed / totalLessons) * 100) : 0,
     status: courseProgressStatus({
-      startedLessons: started, completedLessons: completed, totalLessons,
+      startedLessons: started,
+      completedLessons: completed,
+      totalLessons,
     }),
     lastAccessedAt: lastSeen?.toISOString() ?? null,
   };
 }
 
 export async function findById(id) {
-  const { rows } = await query(
-    `SELECT ${COLUMNS} FROM courses WHERE id = $1 LIMIT 1`,
-    [id],
-  );
+  const { rows } = await query(`SELECT ${COLUMNS} FROM courses WHERE id = $1 LIMIT 1`, [id]);
   return toCourseDto(rows[0]);
 }
 
@@ -223,7 +188,6 @@ export async function findByIdWithProgress(id, userId) {
   };
 }
 
-/** Kuis milik kursus — dipakai halaman detail (API Contract §8.2). */
 export async function findQuizzes(courseId) {
   const { rows } = await query(
     `SELECT id, course_id, lesson_id, title, total_questions,
@@ -244,7 +208,6 @@ export async function findQuizzes(courseId) {
   }));
 }
 
-/** Daftar kategori berikut jumlah kursusnya — untuk filter di UI. */
 export async function listCategories() {
   const { rows } = await query(
     `SELECT category, COUNT(*)::int AS course_count
@@ -254,7 +217,6 @@ export async function listCategories() {
   return rows.map((r) => ({ category: r.category, courseCount: r.course_count }));
 }
 
-/** Apakah ada pelajaran di kursus ini yang sudah diselesaikan pengguna? */
 export async function hasCompletions(courseId) {
   const { rows } = await query(
     `SELECT 1
@@ -267,12 +229,6 @@ export async function hasCompletions(courseId) {
   return rows.length > 0;
 }
 
-// ─── Tulis ───────────────────────────────────────────────────────────────
-
-/**
- * `total_lessons` TIDAK diterima dari klien — ia dihitung dari baris lessons
- * dan dipelihara lessonRepository. Menerimanya membuat dua sumber kebenaran.
- */
 export async function create(data) {
   const { rows } = await query(
     `INSERT INTO courses
@@ -296,7 +252,6 @@ export async function create(data) {
   return toCourseDto(rows[0]);
 }
 
-/** Partial update — hanya field yang dikirim yang diubah. */
 export async function update(id, data) {
   const columnMap = {
     title: "title",

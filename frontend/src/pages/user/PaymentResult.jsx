@@ -11,25 +11,23 @@ const money = new Intl.NumberFormat("id-ID", {
 });
 
 const dateFmt = (v) =>
-  v
-    ? new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" }).format(new Date(v))
-    : "—";
+  v ? new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" }).format(new Date(v)) : "—";
 
-const statusLabel = (status) => ({
-  paid: "Berhasil",
-  pending: "Menunggu",
-  failed: "Gagal",
-  expired: "Kedaluwarsa",
-  cancelled: "Dibatalkan",
-}[status] ?? status);
+const statusLabel = (status) =>
+  ({
+    paid: "Berhasil",
+    pending: "Menunggu",
+    failed: "Gagal",
+    expired: "Kedaluwarsa",
+    cancelled: "Dibatalkan",
+  })[status] ?? status;
 
 const views = {
   paid: {
     icon: "🎉",
     title: "Premium Aktif!",
     subtitle: "Pembayaran berhasil diverifikasi.",
-    description:
-      "Akunmu sekarang memiliki akses ke SignLearn Premium.",
+    description: "Akunmu sekarang memiliki akses ke SignLearn Premium.",
     variant: "success",
     features: [
       "Quiz setelah setiap pelajaran",
@@ -43,24 +41,21 @@ const views = {
     icon: "⏳",
     title: "Menunggu Pembayaran",
     subtitle: "Pembayaranmu belum selesai.",
-    description:
-      "Selesaikan pembayaran sesuai metode yang kamu pilih.",
+    description: "Selesaikan pembayaran sesuai metode yang kamu pilih.",
     variant: "warning",
   },
   failed: {
     icon: "⚠️",
     title: "Pembayaran Belum Berhasil",
     subtitle: "Pembayaran tidak dapat diselesaikan.",
-    description:
-      "Kamu bisa mencoba kembali tanpa kehilangan data akunmu.",
+    description: "Kamu bisa mencoba kembali tanpa kehilangan data akunmu.",
     variant: "danger",
   },
   expired: {
     icon: "⌛",
     title: "Pembayaran Kedaluwarsa",
     subtitle: "Waktu pembayaran telah berakhir.",
-    description:
-      "Silakan buat transaksi baru untuk melanjutkan.",
+    description: "Silakan buat transaksi baru untuk melanjutkan.",
     variant: "muted",
   },
   cancelled: {
@@ -105,7 +100,7 @@ export default function PaymentResult() {
         setVerifying(false);
       }
     },
-    [orderId, refreshSubscription]
+    [orderId, refreshSubscription],
   );
 
   useEffect(() => {
@@ -185,18 +180,11 @@ export default function PaymentResult() {
           {status === "paid" ? (
             <Button onClick={() => navigate("/courses")}>Mulai Belajar</Button>
           ) : status === "expired" ? (
-            <Button onClick={() => navigate("/premium/checkout")}>
-              Buat Pembayaran Baru
-            </Button>
+            <Button onClick={() => navigate("/premium/checkout")}>Buat Pembayaran Baru</Button>
           ) : (
-            <Button onClick={() => navigate("/premium/checkout")}>
-              Coba Lagi
-            </Button>
+            <Button onClick={() => navigate("/premium/checkout")}>Coba Lagi</Button>
           )}
-          <Button
-            variant="secondary"
-            onClick={() => navigate("/dashboard")}
-          >
+          <Button variant="secondary" onClick={() => navigate("/dashboard")}>
             Kembali ke Dashboard
           </Button>
         </div>

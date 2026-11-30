@@ -14,12 +14,14 @@ import { formatEstimatedHours } from "../../features/lesson/courseMeta";
 import { getCourseThumbnail } from "../../utils/courseThumbnail";
 import PremiumModal from "../../components/premium/PremiumModal";
 
-/** Thumbnail dengan fallback untuk halaman detail kursus. */
 function CourseThumbnail({ src, alt, className }) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
     return (
-      <div className={`${className} flex items-center justify-center text-5xl bg-[var(--surface-3)]`} aria-hidden="true">
+      <div
+        className={`${className} flex items-center justify-center text-5xl bg-[var(--surface-3)]`}
+        aria-hidden="true"
+      >
         📚
       </div>
     );
@@ -47,8 +49,7 @@ export default function CourseDetail() {
   const kkm = courseQuiz?.minPassingScore ?? 70;
   const currentLesson = course.lessons.find((l) => l.status === "current");
   const allLessonsCompleted =
-    course.lessons.length > 0 &&
-    course.lessons.every((l) => l.status === "completed");
+    course.lessons.length > 0 && course.lessons.every((l) => l.status === "completed");
 
   const handleLessonClick = (lesson) => {
     if (lesson.status === "locked") return;
@@ -94,7 +95,6 @@ export default function CourseDetail() {
         Kembali ke Katalog Kursus
       </button>
 
-      {/* ── Hero ─────────────────────────────────────────────────────── */}
       <div className="course-hero bg-gradient-to-br from-[#1A2332] to-[#2D3748] rounded-2xl overflow-hidden">
         <div className="flex flex-col lg:flex-row">
           <div className="lg:w-2/5 relative">
@@ -107,31 +107,23 @@ export default function CourseDetail() {
           </div>
           <div className="flex-1 p-8 text-white">
             <div className="flex items-center gap-2 mb-3">
-              <Badge
-                variant="primary"
-                className="bg-[#4F8EF7]/20 text-[#93C5FD]"
-              >
+              <Badge variant="primary" className="bg-[#4F8EF7]/20 text-[#93C5FD]">
                 {course.category}
               </Badge>
-              <Badge
-                variant={course.level === "Pemula" ? "success" : "warning"}
-              >
+              <Badge variant={course.level === "Pemula" ? "success" : "warning"}>
                 {course.level}
               </Badge>
               {course.isLocked && <Badge variant="muted">🔒 Terkunci</Badge>}
             </div>
             <h1 className="text-3xl font-extrabold mb-3">{course.title}</h1>
-            <p className="text-white/70 text-sm leading-relaxed mb-5">
-              {course.description}
-            </p>
+            <p className="text-white/70 text-sm leading-relaxed mb-5">{course.description}</p>
             <div className="flex flex-wrap gap-5 mb-5 text-sm text-white/70">
               <div className="flex items-center gap-1.5">
                 <BookIcon size={15} /> {course.totalLessons} Pelajaran
               </div>
               {formatEstimatedHours(course.estimatedHours) && (
                 <div className="flex items-center gap-1.5">
-                  <ClockIcon size={15} />{" "}
-                  {formatEstimatedHours(course.estimatedHours)} estimasi
+                  <ClockIcon size={15} /> {formatEstimatedHours(course.estimatedHours)} estimasi
                 </div>
               )}
               <div className="flex items-center gap-1.5">
@@ -143,8 +135,7 @@ export default function CourseDetail() {
                 <div className="flex items-center justify-between text-sm mb-2">
                   <span className="text-white/70">Progress Belajar</span>
                   <span className="font-semibold">
-                    {course.completedLessons}/{course.totalLessons} selesai (
-                    {pct}%)
+                    {course.completedLessons}/{course.totalLessons} selesai ({pct}%)
                   </span>
                 </div>
                 <div className="h-2 bg-white/20 rounded-full overflow-hidden">
@@ -159,7 +150,6 @@ export default function CourseDetail() {
         </div>
       </div>
 
-      {/* ── Locked course notice ──────────────────────────────────────── */}
       {course.isLocked && (
         <Card>
           <div className="text-center py-8">
@@ -177,127 +167,96 @@ export default function CourseDetail() {
         </Card>
       )}
 
-      {/* ── Main grid ────────────────────────────────────────────────── */}
       {!course.isLocked && (
-      <div className="grid lg:grid-cols-3 gap-6">
-        {/* ── Left column: Lessons + Quiz ────────────────────────────── */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Daftar Pelajaran */}
-          <Card>
-            <h2 className="text-lg font-bold text-[var(--text)] mb-5">
-              Daftar Pelajaran
-            </h2>
-            {course.lessons.length === 0 ? (
-              <div className="text-center py-10">
-                <LockIcon
-                  size={32}
-                  className="text-[var(--text-subtle)] mx-auto mb-3"
-                />
-                <p className="text-[var(--text-muted)]">
-                  Pelajaran akan tersedia setelah kursus dibuka.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {course.lessons.map((lesson, idx) => (
-                  <LessonRow
-                    key={lesson.id}
-                    lesson={lesson}
-                    index={idx}
-                    onClick={() => handleLessonClick(lesson)}
-                  />
-                ))}
-              </div>
-            )}
-          </Card>
-
-          {/* Evaluasi — quiz is a separate section */}
-          {courseQuiz && (
+        <div className="grid lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-6">
             <Card>
-              <h2 className="text-lg font-bold text-[var(--text)] mb-2">
-                Evaluasi
-              </h2>
-              <p className="text-sm text-[var(--text-muted)] mb-5">
-                Uji kemampuanmu setelah menyelesaikan seluruh materi.
-              </p>
-              <QuizCard
-                quiz={courseQuiz}
-                isPremium={isPremium}
-                onAction={handleQuizClick}
-              />
+              <h2 className="text-lg font-bold text-[var(--text)] mb-5">Daftar Pelajaran</h2>
+              {course.lessons.length === 0 ? (
+                <div className="text-center py-10">
+                  <LockIcon size={32} className="text-[var(--text-subtle)] mx-auto mb-3" />
+                  <p className="text-[var(--text-muted)]">
+                    Pelajaran akan tersedia setelah kursus dibuka.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {course.lessons.map((lesson, idx) => (
+                    <LessonRow
+                      key={lesson.id}
+                      lesson={lesson}
+                      index={idx}
+                      onClick={() => handleLessonClick(lesson)}
+                    />
+                  ))}
+                </div>
+              )}
             </Card>
-          )}
-        </div>
 
-        {/* ── Right column: Sidebar ──────────────────────────────────── */}
-        <div className="space-y-4">
-          {/* Informasi Kursus */}
-          <Card>
-            <h3 className="font-bold text-[var(--text)] mb-4">
-              Informasi Kursus
-            </h3>
-            <div className="space-y-3">
-              <InfoRow label="Kategori" value={course.category} />
-              <InfoRow label="Level" value={course.level} />
-              <InfoRow
-                label="Total Pelajaran"
-                value={`${course.totalLessons} pelajaran`}
-              />
-              <InfoRow
-                label="Durasi Estimasi"
-                value={formatEstimatedHours(course.estimatedHours) ?? "—"}
-              />
-              <InfoRow label="Nilai KKM" value={`${kkm} / 100`} />
-              <InfoRow label="Tipe Konten" value="Video + Kuis + AI Practice" />
-            </div>
-          </Card>
-
-          {/* Cara Belajar */}
-          <Card className="bg-[var(--primary-light)] border-[#4F8EF7]/20">
-            <div className="flex items-start gap-3">
-              <span className="text-xl">📌</span>
-              <div>
-                <p className="font-semibold text-[var(--primary)] text-sm mb-2">
-                  Cara Belajar
+            {courseQuiz && (
+              <Card>
+                <h2 className="text-lg font-bold text-[var(--text)] mb-2">Evaluasi</h2>
+                <p className="text-sm text-[var(--text-muted)] mb-5">
+                  Uji kemampuanmu setelah menyelesaikan seluruh materi.
                 </p>
-                <ul className="space-y-1.5 text-xs text-[var(--text-muted)] leading-relaxed">
-                  <li className="flex items-start gap-2">
-                    <span className="text-[#2ECC71] mt-0.5">✓</span>
-                    Video pembelajaran dapat diakses gratis
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-[#2ECC71] mt-0.5">✓</span>
-                    Progress tersimpan otomatis
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-[#F4B400] mt-0.5">⭐</span>
-                    Quiz &amp; latihan AI tersedia untuk Premium
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </Card>
+                <QuizCard quiz={courseQuiz} isPremium={isPremium} onAction={handleQuizClick} />
+              </Card>
+            )}
+          </div>
 
-          {/* Context-aware CTA */}
-          {ctaLabel && (
-            <Button fullWidth size="lg" onClick={handleCta}>
-              <PlayIcon size={16} />
-              {ctaLabel}
-            </Button>
-          )}
+          <div className="space-y-4">
+            <Card>
+              <h3 className="font-bold text-[var(--text)] mb-4">Informasi Kursus</h3>
+              <div className="space-y-3">
+                <InfoRow label="Kategori" value={course.category} />
+                <InfoRow label="Level" value={course.level} />
+                <InfoRow label="Total Pelajaran" value={`${course.totalLessons} pelajaran`} />
+                <InfoRow
+                  label="Durasi Estimasi"
+                  value={formatEstimatedHours(course.estimatedHours) ?? "—"}
+                />
+                <InfoRow label="Nilai KKM" value={`${kkm} / 100`} />
+                <InfoRow label="Tipe Konten" value="Video + Kuis + AI Practice" />
+              </div>
+            </Card>
+
+            <Card className="bg-[var(--primary-light)] border-[#4F8EF7]/20">
+              <div className="flex items-start gap-3">
+                <span className="text-xl">📌</span>
+                <div>
+                  <p className="font-semibold text-[var(--primary)] text-sm mb-2">Cara Belajar</p>
+                  <ul className="space-y-1.5 text-xs text-[var(--text-muted)] leading-relaxed">
+                    <li className="flex items-start gap-2">
+                      <span className="text-[#2ECC71] mt-0.5">✓</span>
+                      Video pembelajaran dapat diakses gratis
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <span className="text-[#2ECC71] mt-0.5">✓</span>
+                      Progress tersimpan otomatis
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <span className="text-[#F4B400] mt-0.5">⭐</span>
+                      Quiz &amp; latihan AI tersedia untuk Premium
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </Card>
+
+            {ctaLabel && (
+              <Button fullWidth size="lg" onClick={handleCta}>
+                <PlayIcon size={16} />
+                {ctaLabel}
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
       )}
 
-      <PremiumModal
-        open={premiumOpen}
-        onClose={() => setPremiumOpen(false)}
-      />
+      <PremiumModal open={premiumOpen} onClose={() => setPremiumOpen(false)} />
     </div>
   );
 }
-
-/* ── Lesson row ──────────────────────────────────────────────────────── */
 
 function LessonRow({ lesson, index, onClick }) {
   const isCompleted = lesson.status === "completed";
@@ -323,7 +282,6 @@ function LessonRow({ lesson, index, onClick }) {
       }}
       aria-label={`Pelajaran ${index + 1}: ${lesson.title}`}
     >
-      {/* Number / status indicator */}
       <div
         className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm flex-shrink-0 ${
           isCompleted
@@ -333,27 +291,18 @@ function LessonRow({ lesson, index, onClick }) {
               : "bg-[#E2E8F0] text-[var(--text-muted)]"
         }`}
       >
-        {isCompleted ? (
-          <CheckCircleIcon size={16} />
-        ) : (
-          index + 1
-        )}
+        {isCompleted ? <CheckCircleIcon size={16} /> : index + 1}
       </div>
 
-      {/* Content */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-0.5">
           <span className="text-xs font-medium text-[var(--text-subtle)]">
             Pelajaran {index + 1}
           </span>
           {isCompleted && <Badge variant="success">Selesai</Badge>}
-          {isCurrent && (
-            <Badge variant="primary">Sedang Dipelajari</Badge>
-          )}
+          {isCurrent && <Badge variant="primary">Sedang Dipelajari</Badge>}
         </div>
-        <p className="font-semibold truncate text-[var(--text)]">
-          {lesson.title}
-        </p>
+        <p className="font-semibold truncate text-[var(--text)]">{lesson.title}</p>
         <p className="text-xs text-[var(--text-subtle)] flex items-center gap-1 mt-0.5">
           <ClockIcon size={11} /> {lesson.duration}
           <span className="mx-1">•</span>
@@ -361,7 +310,6 @@ function LessonRow({ lesson, index, onClick }) {
         </p>
       </div>
 
-      {/* Action button */}
       <div className="flex-shrink-0">
         {isCompleted ? (
           <Button
@@ -400,8 +348,6 @@ function LessonRow({ lesson, index, onClick }) {
   );
 }
 
-/* ── Quiz card (Evaluasi section) ────────────────────────────────────── */
-
 function QuizCard({ quiz, isPremium, onAction }) {
   return (
     <div
@@ -420,12 +366,9 @@ function QuizCard({ quiz, isPremium, onAction }) {
           🧠
         </div>
         <div className="flex-1">
-          <h3 className="font-bold text-[var(--text)] mb-1">
-            {quiz.title || "Quiz Akhir"}
-          </h3>
+          <h3 className="font-bold text-[var(--text)] mb-1">{quiz.title || "Quiz Akhir"}</h3>
           <p className="text-sm text-[var(--text-muted)] mb-3">
-            {quiz.totalQuestions ?? 5} soal pilihan + praktik bahasa isyarat
-            menggunakan AI Camera
+            {quiz.totalQuestions ?? 5} soal pilihan + praktik bahasa isyarat menggunakan AI Camera
           </p>
           <div className="flex items-center gap-3 mb-4">
             <Badge variant={isPremium ? "primary" : "warning"}>
@@ -452,8 +395,6 @@ function QuizCard({ quiz, isPremium, onAction }) {
     </div>
   );
 }
-
-/* ── Info row helper ─────────────────────────────────────────────────── */
 
 function InfoRow({ label, value }) {
   return (

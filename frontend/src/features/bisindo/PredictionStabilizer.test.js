@@ -59,16 +59,29 @@ test("one noisy frame does not reset a B majority", () => {
 
 test("held gesture commits once without character spam", () => {
   const stabilizer = new PredictionStabilizer(config);
-  const commits = collect(stabilizer, Array.from({ length: 34 }, () => frame("A")));
+  const commits = collect(
+    stabilizer,
+    Array.from({ length: 34 }, () => frame("A")),
+  );
   assert.deepEqual(commits, ["A"]);
 });
 
 test("different stable letters transition directly without removing the hand", () => {
   const stabilizer = new PredictionStabilizer(config);
   const inputs = [
-    frame("A"), frame("A"), frame("A"),
-    frame("B"), frame("B"), frame("B"), frame("B"), frame("B"),
-    frame("C"), frame("C"), frame("C"), frame("C"), frame("C"),
+    frame("A"),
+    frame("A"),
+    frame("A"),
+    frame("B"),
+    frame("B"),
+    frame("B"),
+    frame("B"),
+    frame("B"),
+    frame("C"),
+    frame("C"),
+    frame("C"),
+    frame("C"),
+    frame("C"),
   ];
   assert.deepEqual(collect(stabilizer, inputs), ["A", "B", "C"]);
 });
@@ -86,9 +99,15 @@ test("default EMA smoothing still permits direct A to B to C transitions", () =>
 test("intentional duplicate is allowed after a timed no-hand release", () => {
   const stabilizer = new PredictionStabilizer(config);
   const inputs = [
-    frame("L"), frame("L"), frame("L"),
-    { detected: false }, { detected: false }, { detected: false },
-    frame("L"), frame("L"), frame("L"),
+    frame("L"),
+    frame("L"),
+    frame("L"),
+    { detected: false },
+    { detected: false },
+    { detected: false },
+    frame("L"),
+    frame("L"),
+    frame("L"),
   ];
   assert.deepEqual(collect(stabilizer, inputs), ["L", "L"]);
 });
@@ -123,8 +142,17 @@ test("no-hand and low-confidence frames never commit", () => {
 test("server-rejected frames never vote or unlock a held duplicate", () => {
   const stabilizer = new PredictionStabilizer(config);
   const rejected = { ...frame("A", 0.92), accepted: false, rejectionReason: "low_confidence" };
-  const inputs = [frame("A"), frame("A"), frame("A"), rejected, rejected, rejected,
-    frame("A"), frame("A"), frame("A")];
+  const inputs = [
+    frame("A"),
+    frame("A"),
+    frame("A"),
+    rejected,
+    rejected,
+    rejected,
+    frame("A"),
+    frame("A"),
+    frame("A"),
+  ];
   assert.deepEqual(collect(stabilizer, inputs), ["A"]);
   assert.equal(stabilizer.update(rejected, 900).rejectionReason, RejectionReason.MODEL_REJECTED);
 });

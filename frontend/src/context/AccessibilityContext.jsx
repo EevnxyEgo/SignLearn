@@ -4,24 +4,9 @@ import {
   DEFAULT_ACCESSIBILITY_PREFERENCES,
   sanitizeAccessibilityPreferences,
 } from "../config/accessibility";
+import { readJson, writeJson } from "../utils/storage";
 
 const AccessibilityContext = createContext(null);
-
-function getItem(key) {
-  try {
-    return JSON.parse(localStorage.getItem(key));
-  } catch {
-    return null;
-  }
-}
-
-function setItem(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Ignore storage errors; accessibility preferences still work for the session.
-  }
-}
 
 export function applyAccessibilityPreferences(preferences) {
   const root = document.documentElement;
@@ -34,45 +19,42 @@ export function applyAccessibilityPreferences(preferences) {
 }
 
 export function initializeAccessibilityPreferences() {
-  const initialPreferences = sanitizeAccessibilityPreferences(getItem(ACCESSIBILITY_STORAGE_KEY));
+  const initialPreferences = sanitizeAccessibilityPreferences(readJson(ACCESSIBILITY_STORAGE_KEY));
   applyAccessibilityPreferences(initialPreferences);
   return initialPreferences;
 }
 
 export function AccessibilityProvider({ children }) {
   const [preferences, setPreferences] = useState(() =>
-    sanitizeAccessibilityPreferences(getItem(ACCESSIBILITY_STORAGE_KEY)),
+    sanitizeAccessibilityPreferences(readJson(ACCESSIBILITY_STORAGE_KEY)),
   );
 
   useEffect(() => {
     applyAccessibilityPreferences(preferences);
-    setItem(ACCESSIBILITY_STORAGE_KEY, preferences);
+    writeJson(ACCESSIBILITY_STORAGE_KEY, preferences);
   }, [preferences]);
 
   const updatePreference = useCallback((key, value) => {
-    setPreferences((current) =>
-      sanitizeAccessibilityPreferences({ ...current, [key]: value }),
-    );
+    setPreferences((current) => sanitizeAccessibilityPreferences({ ...current, [key]: value }));
   }, []);
 
   const resetAccessibility = useCallback(() => {
     setPreferences({ ...DEFAULT_ACCESSIBILITY_PREFERENCES });
   }, []);
 
-  const value = useMemo(() => ({
-    ...preferences,
-    setTextSize: (textSize) => updatePreference("textSize", textSize),
-    setHighContrast: (enabled) => updatePreference("highContrast", enabled),
-    setReduceMotion: (enabled) => updatePreference("reduceMotion", enabled),
-    setTheme: (theme) => updatePreference("theme", theme),
-    resetAccessibility,
-  }), [preferences, resetAccessibility, updatePreference]);
-
-  return (
-    <AccessibilityContext.Provider value={value}>
-      {children}
-    </AccessibilityContext.Provider>
+  const value = useMemo(
+    () => ({
+      ...preferences,
+      setTextSize: (textSize) => updatePreference("textSize", textSize),
+      setHighContrast: (enabled) => updatePreference("highContrast", enabled),
+      setReduceMotion: (enabled) => updatePreference("reduceMotion", enabled),
+      setTheme: (theme) => updatePreference("theme", theme),
+      resetAccessibility,
+    }),
+    [preferences, resetAccessibility, updatePreference],
   );
+
+  return <AccessibilityContext.Provider value={value}>{children}</AccessibilityContext.Provider>;
 }
 
 export function useAccessibility() {

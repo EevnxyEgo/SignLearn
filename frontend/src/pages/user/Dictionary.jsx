@@ -56,7 +56,8 @@ export default function Dictionary() {
     setLoading(true);
     const params = { limit: 200 };
     if (search) params.q = search;
-    translationService.getTranslations(params)
+    translationService
+      .getTranslations(params)
       .then((payload) => {
         if (cancelled) return;
         setWords(payload?.items ?? []);
@@ -67,8 +68,12 @@ export default function Dictionary() {
         setWords([]);
         setWordsError(error?.message ?? "Daftar kata gagal dimuat.");
       })
-      .finally(() => { if (!cancelled) setLoading(false); });
-    return () => { cancelled = true; };
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [search]);
 
   const letters = useMemo(() => matchLetters(search), [search]);
@@ -119,7 +124,10 @@ export default function Dictionary() {
 
   const scrollToVocab = () => {
     if (vocabRef.current) {
-      vocabRef.current.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+      vocabRef.current.scrollIntoView({
+        behavior: reducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
     }
   };
 
@@ -140,12 +148,16 @@ export default function Dictionary() {
   const pageRange = useMemo(() => buildPageRange(safePage, totalPages), [safePage, totalPages]);
 
   const showSearchInfo = search && !loading;
-  const showSearchEmpty = search && !loading && !wordsError && filteredWords.length === 0 && (!showAlphabet || letters.length === 0);
+  const showSearchEmpty =
+    search &&
+    !loading &&
+    !wordsError &&
+    filteredWords.length === 0 &&
+    (!showAlphabet || letters.length === 0);
   const searchResultCount = filteredWords.length;
 
   return (
     <div className="dictionary-page space-y-5">
-      {/* Header */}
       <header className="dictionary-header">
         <div>
           <h1 className="text-2xl font-extrabold text-[var(--text)]">Kamus BISINDO</h1>
@@ -159,7 +171,6 @@ export default function Dictionary() {
         </div>
       </header>
 
-      {/* Search */}
       <div className="dictionary-search-wrap" role="search" aria-label="Cari di Kamus BISINDO">
         <div className="dictionary-search-inner">
           <SearchIcon size={17} className="dictionary-search-icon" aria-hidden="true" />
@@ -168,7 +179,10 @@ export default function Dictionary() {
             type="search"
             className="dictionary-search-input"
             value={searchInput}
-            onChange={(event) => { setSearchInput(event.target.value); setCurrentPage(1); }}
+            onChange={(event) => {
+              setSearchInput(event.target.value);
+              setCurrentPage(1);
+            }}
             onKeyDown={handleSearchKeyDown}
             placeholder="Cari huruf atau kata..."
             aria-label="Cari huruf atau kata dalam kamus"
@@ -187,7 +201,6 @@ export default function Dictionary() {
         <p className="dictionary-search-hint">Contoh: A, makan, teman</p>
       </div>
 
-      {/* Type filter */}
       <div className="dictionary-type-filter" role="tablist" aria-label="Tipe konten">
         {TYPE_FILTERS.map((f) => (
           <button
@@ -203,17 +216,18 @@ export default function Dictionary() {
         ))}
       </div>
 
-      {/* Search info */}
       {showSearchInfo && (
         <p className="dictionary-search-info" aria-live="polite" aria-atomic="true">
           Hasil untuk &ldquo;{search}&rdquo;
           {searchResultCount > 0 && (
-            <> &mdash; <strong>{searchResultCount} kata ditemukan</strong></>
+            <>
+              {" "}
+              &mdash; <strong>{searchResultCount} kata ditemukan</strong>
+            </>
           )}
         </p>
       )}
 
-      {/* Search empty result */}
       {showSearchEmpty && (
         <Card>
           <div className="dictionary-empty">
@@ -230,7 +244,6 @@ export default function Dictionary() {
         </Card>
       )}
 
-      {/* Alphabet section */}
       {showAlphabet && letters.length > 0 && (
         <section aria-labelledby="dict-alphabet">
           <h2 id="dict-alphabet" className="mb-3 text-lg font-extrabold text-[var(--text)]">
@@ -246,7 +259,10 @@ export default function Dictionary() {
                 aria-label={`Lihat isyarat huruf ${letter}`}
                 initial={reducedMotion ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: reducedMotion ? 0 : 0.25, delay: reducedMotion ? 0 : i * 0.02 }}
+                transition={{
+                  duration: reducedMotion ? 0 : 0.25,
+                  delay: reducedMotion ? 0 : i * 0.02,
+                }}
               >
                 <img src={letterImage(letter)} alt="" loading="lazy" draggable="false" />
                 <span>{letter}</span>
@@ -256,19 +272,22 @@ export default function Dictionary() {
         </section>
       )}
 
-      {/* Vocabulary error */}
-      {wordsError && <Alert type="warning" message={`${wordsError} Abjad di atas tetap bisa dipelajari.`} />}
+      {wordsError && (
+        <Alert type="warning" message={`${wordsError} Abjad di atas tetap bisa dipelajari.`} />
+      )}
 
-      {/* Vocabulary section */}
       {showVocabulary && (
-        <section ref={vocabRef} aria-labelledby="dict-vocabulary" className="dictionary-vocab-section">
+        <section
+          ref={vocabRef}
+          aria-labelledby="dict-vocabulary"
+          className="dictionary-vocab-section"
+        >
           <div className="dictionary-vocab-header">
             <h2 id="dict-vocabulary" className="text-lg font-extrabold text-[var(--text)]">
               Kosakata BISINDO
             </h2>
           </div>
 
-          {/* Category chips */}
           {categories.length > 2 && (
             <div className="dictionary-category-chips" role="tablist" aria-label="Filter kategori">
               {categories.map((cat) => (
@@ -286,7 +305,6 @@ export default function Dictionary() {
             </div>
           )}
 
-          {/* Vocabulary grid */}
           {loading ? (
             <div className="bisindo-word-grid">
               {Array.from({ length: 8 }).map((_, i) => (
@@ -298,7 +316,10 @@ export default function Dictionary() {
               ))}
             </div>
           ) : paginatedWords.length > 0 ? (
-            <div className="bisindo-word-grid dictionary-result-enter" key={`${search}-${safePage}-${activeCategory}`}>
+            <div
+              className="bisindo-word-grid dictionary-result-enter"
+              key={`${search}-${safePage}-${activeCategory}`}
+            >
               {paginatedWords.map((item) => (
                 <button
                   type="button"
@@ -315,7 +336,9 @@ export default function Dictionary() {
                     />
                   )}
                   <strong>{item.word}</strong>
-                  <span className="bisindo-word-spelling">{toSpellingText(item.word) || item.translation}</span>
+                  <span className="bisindo-word-spelling">
+                    {toSpellingText(item.word) || item.translation}
+                  </span>
                   {item.description && <small>{item.description}</small>}
                   {(item.signImage || item.signVideo) && (
                     <span className="bisindo-word-media-badges" aria-label="Media tersedia">
@@ -335,7 +358,6 @@ export default function Dictionary() {
             </Card>
           ) : null}
 
-          {/* Pagination */}
           {!loading && filteredWords.length > PAGE_SIZE && (
             <nav className="dictionary-pagination" aria-label="Navigasi halaman kosakata">
               <p className="dictionary-pagination-info">
@@ -354,7 +376,11 @@ export default function Dictionary() {
                 <div className="dictionary-pagination-pages" role="list">
                   {pageRange.map((page, i) =>
                     page === "..." ? (
-                      <span key={`ellipsis-${i}`} className="dictionary-pagination-ellipsis" aria-hidden="true">
+                      <span
+                        key={`ellipsis-${i}`}
+                        className="dictionary-pagination-ellipsis"
+                        aria-hidden="true"
+                      >
                         …
                       </span>
                     ) : (
@@ -369,7 +395,7 @@ export default function Dictionary() {
                       >
                         {page}
                       </button>
-                    )
+                    ),
                   )}
                 </div>
                 <button
@@ -388,8 +414,8 @@ export default function Dictionary() {
       )}
 
       <p className="text-xs leading-5 text-[var(--text-subtle)]">
-        Gambar alfabet berasal dari lembar BISINDO yang disetujui proyek dan
-        dipotong tanpa mengubah pose, arah tangan, atau susunan jari.
+        Gambar alfabet berasal dari lembar BISINDO yang disetujui proyek dan dipotong tanpa mengubah
+        pose, arah tangan, atau susunan jari.
       </p>
 
       <DetailModal detail={detail} onClose={() => setDetail(null)} />
@@ -415,8 +441,8 @@ function DetailModal({ detail, onClose }) {
             className="bisindo-detail-hero"
           />
           <p>
-            Bentuk tangan untuk huruf <strong>{detail.letter}</strong>. Beberapa
-            huruf BISINDO memakai dua tangan, jadi perhatikan keduanya.
+            Bentuk tangan untuk huruf <strong>{detail.letter}</strong>. Beberapa huruf BISINDO
+            memakai dua tangan, jadi perhatikan keduanya.
           </p>
         </div>
       </Modal>

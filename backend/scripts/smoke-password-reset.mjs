@@ -54,44 +54,61 @@ async function main() {
     const forgot = await request(baseUrl, "/auth/forgot-password", {
       email: "nonexistent-reset-check@signlearn.test",
     });
-    check("forgot-password tidak pernah membocorkan kode ke frontend",
-      forgot.response.status === 200 && forgot.json.data === null &&
-        !Object.hasOwn(forgot.json, "devCode") && !JSON.stringify(forgot.json).includes("devCode"));
+    check(
+      "forgot-password tidak pernah membocorkan kode ke frontend",
+      forgot.response.status === 200 &&
+        forgot.json.data === null &&
+        !Object.hasOwn(forgot.json, "devCode") &&
+        !JSON.stringify(forgot.json).includes("devCode"),
+    );
 
     const reset = await request(baseUrl, "/auth/reset-password", {
       email,
       code: RESET_CODE,
       password: NEW_PASSWORD,
     });
-    check("reset password via HTTP berhasil", reset.response.status === 200,
-      `${reset.response.status} ${reset.json.code ?? ""}`);
+    check(
+      "reset password via HTTP berhasil",
+      reset.response.status === 200,
+      `${reset.response.status} ${reset.json.code ?? ""}`,
+    );
 
     const oldLogin = await request(baseUrl, "/auth/login", {
       email,
       password: OLD_PASSWORD,
     });
-    check("password lama ditolak via HTTP", oldLogin.response.status === 401,
-      `${oldLogin.response.status}`);
+    check(
+      "password lama ditolak via HTTP",
+      oldLogin.response.status === 401,
+      `${oldLogin.response.status}`,
+    );
 
     const newLogin = await request(baseUrl, "/auth/login", {
       email,
       password: NEW_PASSWORD,
     });
-    check("password baru dapat login via HTTP",
+    check(
+      "password baru dapat login via HTTP",
       newLogin.response.status === 200 && Boolean(newLogin.json.data?.accessToken),
-      `${newLogin.response.status}`);
+      `${newLogin.response.status}`,
+    );
 
     const replay = await request(baseUrl, "/auth/reset-password", {
       email,
       code: RESET_CODE,
       password: "Replay#Ditolak2028",
     });
-    check("kode reset tidak dapat dipakai ulang via HTTP", replay.response.status === 401,
-      `${replay.response.status}`);
+    check(
+      "kode reset tidak dapat dipakai ulang via HTTP",
+      replay.response.status === 401,
+      `${replay.response.status}`,
+    );
 
     const stored = await userRepo.findByEmailWithSecret(email);
-    check("database menyimpan hash password baru",
-      await authService.verifyPassword(NEW_PASSWORD, stored.passwordHash));
+    check(
+      "database menyimpan hash password baru",
+      await authService.verifyPassword(NEW_PASSWORD, stored.passwordHash),
+    );
 
     const ok = summary("reset password via HTTP");
     process.exitCode = ok ? 0 : 1;

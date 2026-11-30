@@ -2,34 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Card, Button, Badge, Input, Modal, Alert } from "../../components/ui/ui";
 import { SearchIcon, EditIcon, TrashIcon, EyeIcon, EyeOffIcon } from "../../components/ui/Icons";
 import { adminService, userService } from "../../services";
-import {
-  useAdminResource,
-  useFlash,
-  runMutation,
-  fieldErrors,
-} from "../../hooks/useAdminResource";
+import { useAdminResource, useFlash, runMutation, fieldErrors } from "../../hooks/useAdminResource";
 import { useApp } from "../../context/app";
 import { SignLearnAvatar } from "../../components/common/SignLearnAvatar";
-
-/**
- * Manajemen pengguna — API Contract §7.3-7.6.
- *
- * ── Tiga hal yang berubah dari versi mock ─────────────────────────────
- *
- * 1. TIDAK ADA "Tambah Pengguna". Backend tidak punya `POST /users`; akun
- *    dibuat lewat pendaftaran mandiri di `/register`. Tombol yang memanggil
- *    endpoint tak ada hanya memindahkan kegagalan ke saat demo.
- *
- * 2. "Hapus" adalah PENONAKTIFAN, bukan penghapusan. `DELETE /users/:id`
- *    melakukan soft delete — status menjadi `inactive` dan barisnya tetap ada
- *    (§7.6). Teks modal lama berkata "dihapus permanen"; itu keliru, dan admin
- *    yang percaya kalimat itu akan salah menduga data pengguna sudah hilang.
- *
- * 3. Pencarian dan filter dikerjakan SERVER. Versi lama menyaring array di
- *    memori — yang hanya benar selama seluruh pengguna muat dalam satu
- *    halaman. Pada pengguna ke-21, pencarian diam-diam berhenti menemukan
- *    orang yang jelas-jelas terdaftar.
- */
+import { PROFILE_LABELS } from "../../constants/app";
 
 const STATUS_FILTERS = [
   { id: "all", label: "Semua" },
@@ -37,12 +13,6 @@ const STATUS_FILTERS = [
   { id: "inactive", label: "Nonaktif" },
   { id: "suspended", label: "Ditangguhkan" },
 ];
-
-const PROFILE_LABEL = {
-  general: "Pelajar Umum",
-  parent: "Orang Tua",
-  deaf: "Tunarungu",
-};
 
 const STATUS_LABEL = {
   active: "Aktif",
@@ -53,9 +23,7 @@ const STATUS_LABEL = {
 const PAGE_SIZE = 20;
 
 const dateFmt = (value) =>
-  value
-    ? new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" }).format(new Date(value))
-    : null;
+  value ? new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" }).format(new Date(value)) : null;
 
 export default function AdminUsers() {
   const { currentUser } = useApp();
@@ -73,14 +41,6 @@ export default function AdminUsers() {
   const [statusUpdatingId, setStatusUpdatingId] = useState(null);
   const [deactivateTarget, setDeactivateTarget] = useState(null);
 
-  /**
-   * Debounce 350 ms.
-   *
-   * Tanpa ini setiap ketikan menembak satu permintaan; mengetik "budi" berarti
-   * empat query beruntun, dan yang terakhir belum tentu yang terakhir tiba.
-   * (Balasan basi tetap dijaga `useAdminResource`, tetapi tidak ada gunanya
-   * mengirim permintaan yang sudah pasti dibuang.)
-   */
   useEffect(() => {
     const timer = setTimeout(() => {
       setSearch(searchInput.trim());
@@ -90,7 +50,6 @@ export default function AdminUsers() {
   }, [searchInput]);
 
   const load = useCallback(async () => {
-    // Validator menolak `q` sepanjang 1 karakter (§7.3), jadi jangan kirim.
     const params = { page, limit: PAGE_SIZE, sortBy: "createdAt", sortDir: "desc" };
     if (search.length >= 2) params.q = search;
     if (filterStatus !== "all") params.status = filterStatus;
@@ -119,9 +78,6 @@ export default function AdminUsers() {
       { label: "Aktif", value: stats.activeUsers, color: "var(--chart-green)" },
       { label: "Premium", value: stats.premiumUsers ?? 0, color: "#F4B400" },
       {
-        // `adminTotals` hanya menghitung status='active'; sisanya adalah
-        // gabungan `inactive` dan `suspended`. Labelnya menyebut keduanya
-        // supaya angkanya tidak dibaca sebagai "nonaktif" saja.
         label: "Nonaktif / Ditangguhkan",
         value: Math.max(0, stats.users - stats.activeUsers),
         color: "var(--chart-red)",
@@ -152,15 +108,6 @@ export default function AdminUsers() {
     setSaving(true);
     setFormErrors({});
 
-    /**
-     * Hanya kirim yang BERUBAH.
-     *
-     * Validator §7.5 menolak body tanpa satu pun field yang dapat diperbarui,
-     * dan mengirim seluruh objek apa adanya berarti setiap penyimpanan
-     * menghitung sebagai perubahan peran/status — yang MENCABUT SELURUH SESI
-     * pengguna itu (userService.updateByAdmin). Admin yang cuma membetulkan
-     * ejaan nama akan diam-diam mengeluarkan orang itu dari aplikasi.
-     */
     const patch = {};
     if (form.name.trim() !== (editUser.name ?? "")) patch.name = form.name.trim();
     if (form.phone !== (editUser.phone ?? "")) patch.phone = form.phone || null;
@@ -193,26 +140,26 @@ export default function AdminUsers() {
     if (statusUpdatingId) return;
     const next = user.status === "active" ? "inactive" : "active";
     setStatusUpdatingId(user.id);
-    const outcome = await runMutation(() =>
-      userService.updateUser(user.id, { status: next }),
-    );
+    const outcome = await runMutation(() => userService.updateUser(user.id, { status: next }));
 
     if (!outcome.ok) {
       setStatusUpdatingId(null);
       show("danger", outcome.message);
       return;
     }
-    setData((current) => current
-      ? {
-          ...current,
-          list: {
-            ...current.list,
-            items: current.list.items.map((item) =>
-              String(item.id) === String(user.id) ? outcome.result : item,
-            ),
-          },
-        }
-      : current);
+    setData((current) =>
+      current
+        ? {
+            ...current,
+            list: {
+              ...current.list,
+              items: current.list.items.map((item) =>
+                String(item.id) === String(user.id) ? outcome.result : item,
+              ),
+            },
+          }
+        : current,
+    );
     await reload();
     setStatusUpdatingId(null);
     show("success", `Pengguna kini ${STATUS_LABEL[next].toLowerCase()}.`);
@@ -221,9 +168,7 @@ export default function AdminUsers() {
   async function handleDeactivate() {
     if (!deactivateTarget) return;
 
-    const outcome = await runMutation(() =>
-      userService.deactivateUser(deactivateTarget.id),
-    );
+    const outcome = await runMutation(() => userService.deactivateUser(deactivateTarget.id));
     setDeactivateTarget(null);
 
     if (!outcome.ok) {
@@ -307,14 +252,16 @@ export default function AdminUsers() {
           <table className="w-full">
             <thead>
               <tr className="border-b border-[var(--border)] bg-[var(--surface-2)]">
-                {["Pengguna", "Profil", "Peran", "Paket", "Status", "Bergabung", "Aksi"].map((col) => (
-                  <th
-                    key={col}
-                    className="px-4 py-3 text-left text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wide"
-                  >
-                    {col}
-                  </th>
-                ))}
+                {["Pengguna", "Profil", "Peran", "Paket", "Status", "Bergabung", "Aksi"].map(
+                  (col) => (
+                    <th
+                      key={col}
+                      className="px-4 py-3 text-left text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wide"
+                    >
+                      {col}
+                    </th>
+                  ),
+                )}
               </tr>
             </thead>
             <tbody>
@@ -341,7 +288,7 @@ export default function AdminUsers() {
                   </td>
                   <td className="px-4 py-4">
                     <span className="text-xs text-[var(--text-muted)]">
-                      {PROFILE_LABEL[user.profile] ?? user.profile}
+                      {PROFILE_LABELS[user.profile] ?? user.profile}
                     </span>
                   </td>
                   <td className="px-4 py-4">
@@ -387,15 +334,14 @@ export default function AdminUsers() {
                         <EditIcon size={14} />
                       </button>
 
-                      {/*
-                        Aksi pada baris SENDIRI dimatikan di UI.
-                        Server juga menolaknya (§7.5), tetapi tombol yang selalu
-                        gagal adalah jebakan — apalagi di tengah demo.
-                      */}
                       <button
                         onClick={() => handleToggleStatus(user)}
                         disabled={isSelf(user) || statusUpdatingId === user.id}
-                        aria-label={user.status === "active" ? `Nonaktifkan ${user.name}` : `Aktifkan ${user.name}`}
+                        aria-label={
+                          user.status === "active"
+                            ? `Nonaktifkan ${user.name}`
+                            : `Aktifkan ${user.name}`
+                        }
                         aria-pressed={user.status !== "active"}
                         className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent ${
                           user.status === "active"
@@ -410,7 +356,11 @@ export default function AdminUsers() {
                               : "Aktifkan"
                         }
                       >
-                        {user.status === "active" ? <EyeIcon size={14} /> : <EyeOffIcon size={14} />}
+                        {user.status === "active" ? (
+                          <EyeIcon size={14} />
+                        ) : (
+                          <EyeOffIcon size={14} />
+                        )}
                       </button>
 
                       <button
@@ -470,7 +420,6 @@ export default function AdminUsers() {
         )}
       </Card>
 
-      {/* Edit modal */}
       <Modal open={!!editUser} onClose={closeEdit} title="Edit Pengguna">
         {form && (
           <div className="space-y-4">
@@ -482,11 +431,6 @@ export default function AdminUsers() {
               error={formErrors.name}
             />
 
-            {/*
-              Email hanya dibaca. `validateAdminUpdateUser` MENOLAK field email
-              terang-terangan (bukan mengabaikannya), jadi field yang dapat
-              diketik di sini akan membuat setiap penyimpanan gagal 422.
-            */}
             <div>
               <label className="text-sm font-medium text-[var(--text)] mb-1.5 block">Email</label>
               <input
@@ -555,9 +499,7 @@ export default function AdminUsers() {
                   ? "Peran dan status akun sendiri tidak dapat diubah dari sini."
                   : "Mengubah peran atau status akan mengeluarkan pengguna dari seluruh sesinya."}
               </p>
-              {formErrors.role && (
-                <p className="text-xs text-[#E74C3C] mt-1">{formErrors.role}</p>
-              )}
+              {formErrors.role && <p className="text-xs text-[#E74C3C] mt-1">{formErrors.role}</p>}
             </div>
 
             <div className="flex gap-3 pt-2">
@@ -572,7 +514,6 @@ export default function AdminUsers() {
         )}
       </Modal>
 
-      {/* Deactivate modal */}
       <Modal open={!!deactivateTarget} onClose={() => setDeactivateTarget(null)} size="sm">
         <div className="text-center">
           <div className="w-14 h-14 bg-[var(--danger-light)] rounded-full flex items-center justify-center mx-auto mb-4">

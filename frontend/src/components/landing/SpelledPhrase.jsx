@@ -3,23 +3,6 @@ import { PlayIcon, RefreshIcon } from "../ui/Icons";
 import { letterImage } from "../../features/bisindo/alphabetImages";
 import { describeSkipped } from "../../features/bisindo/spelling";
 
-/**
- * Menampilkan kalimat sebagai deretan isyarat abjad BISINDO.
- *
- * Tata letaknya mengikuti acuan yang diminta: kata dipisahkan jarak yang jelas,
- * hurufnya mengalir dan membungkus seperti teks biasa. Jarak antar kata sengaja
- * dibuat jauh lebih lebar daripada jarak antar huruf — tanpa itu "AKU MAU"
- * terbaca sebagai satu kata sepanjang enam huruf.
- *
- * ── Peragaan ──────────────────────────────────────────────────────────
- *
- * Menyorot satu huruf pada satu waktu. Seluruh kalimat tetap terlihat selama
- * peragaan berjalan, bukan diganti satu gambar besar: anak perlu tahu sudah
- * sampai mana dan masih berapa lagi. Sorotan memakai indeks datar melintasi
- * semua kata, sehingga jeda antar kata jatuh dengan sendirinya di tempat yang
- * benar.
- */
-
 const SPEEDS = [
   { label: "Pelan", ms: 1100 },
   { label: "Sedang", ms: 750 },
@@ -31,12 +14,9 @@ export default function SpelledPhrase({ spelled, reducedMotion }) {
   const [speedIndex, setSpeedIndex] = useState(1);
   const timerRef = useRef(null);
 
-  // Indeks datar memberi setiap huruf satu nomor urut melintasi seluruh kata,
-  // sehingga peragaan tidak perlu tahu apa pun tentang batas kata.
   const flat = useMemo(
-    () => spelled.words.flatMap((word, wordIndex) =>
-      word.letters.map((char) => ({ char, wordIndex })),
-    ),
+    () =>
+      spelled.words.flatMap((word, wordIndex) => word.letters.map((char) => ({ char, wordIndex }))),
     [spelled],
   );
 
@@ -46,15 +26,18 @@ export default function SpelledPhrase({ spelled, reducedMotion }) {
     setCursor(-1);
   }, []);
 
-  // Peragaan dihentikan setiap kali kalimatnya berubah. Tanpa ini, sorotan
-  // dari kalimat sebelumnya terus berjalan melewati akhir kalimat yang baru.
-  useEffect(() => { stop(); }, [spelled, stop]);
+  useEffect(() => {
+    stop();
+  }, [spelled, stop]);
   useEffect(() => stop, [stop]);
 
   const playing = cursor >= 0;
 
   const play = () => {
-    if (playing) { stop(); return; }
+    if (playing) {
+      stop();
+      return;
+    }
     if (!flat.length) return;
 
     setCursor(0);
@@ -108,8 +91,6 @@ export default function SpelledPhrase({ spelled, reducedMotion }) {
         ))}
       </div>
 
-      {/* Kalimat utuh untuk pembaca layar. Deretan gambar di atas akan terbaca
-          sebagai puluhan potongan terpisah; ini menyampaikan maksudnya sekali. */}
       <p className="sr-only" role="status">
         {spelled.words.map((word) => `${word.text}: ${word.letters.join(", ")}`).join(". ")}
       </p>

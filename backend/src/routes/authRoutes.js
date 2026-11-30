@@ -24,24 +24,7 @@ import {
 
 const router = Router();
 
-/**
- * Rute auth.
- *
- * Urutan middleware pada tiap rute disengaja dan bermakna:
- *   rate limit → validasi → controller
- *
- * Rate limit didahulukan agar request yang membanjir ditolak sebelum menyentuh
- * validator maupun database. Menempatkannya setelah validasi berarti penyerang
- * tetap dapat memaksa server bekerja pada setiap request.
- */
-
-// ─── Publik ──────────────────────────────────────────────────────────────
-router.post(
-  "/register",
-  registerLimiter,
-  validate(validateRegister),
-  authController.register,
-);
+router.post("/register", registerLimiter, validate(validateRegister), authController.register);
 
 router.post(
   "/verify-email",
@@ -59,33 +42,26 @@ router.post(
 
 router.post(
   "/login",
-  loginLimiter,        // per IP
-  loginEmailLimiter,   // per email — menutup serangan terdistribusi
+  loginLimiter,
+  loginEmailLimiter,
   validate(validateLogin),
   authController.login,
 );
 
-// Tanpa `authenticate`: access token justru sudah kedaluwarsa saat ini dipanggil.
-// Kredensialnya adalah cookie HttpOnly, bukan header Authorization.
 router.post("/refresh", refreshLimiter, authController.refresh);
 
 router.post("/logout", authController.logout);
 
 router.post(
   "/forgot-password",
-  forgotPasswordLimiter,       // per IP
-  forgotPasswordEmailLimiter,  // per email — melindungi kotak masuk target
+  forgotPasswordLimiter,
+  forgotPasswordEmailLimiter,
   validate(validateForgotPassword),
   authController.forgotPassword,
 );
 
-router.post(
-  "/reset-password",
-  validate(validateResetPassword),
-  authController.resetPassword,
-);
+router.post("/reset-password", validate(validateResetPassword), authController.resetPassword);
 
-// ─── Terautentikasi ──────────────────────────────────────────────────────
 router.get("/me", authenticate, authController.me);
 router.get("/sessions", authenticate, authController.listSessions);
 router.post("/logout-all", authenticate, authController.logoutAll);

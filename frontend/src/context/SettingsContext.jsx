@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useMemo } from "react";
 import { useApp } from "./app";
 
-// "id" adalah satu-satunya bahasa yang didukung.
 const DEFAULT_SETTINGS = {
   language: "id",
   notifications: {
@@ -21,9 +20,6 @@ const DEFAULT_SETTINGS = {
   },
 };
 
-// Bahasa Indonesia adalah satu-satunya bahasa yang didukung aplikasi ini.
-// (Pilihan "en" sebelumnya dihapus karena terjemahannya belum lengkap dan
-// tampil campur-campur di UI.)
 const MESSAGES = {
   id: {
     "settings.title": "Pengaturan",
@@ -73,7 +69,6 @@ const SettingsContext = createContext(null);
 export function SettingsProvider({ children }) {
   const { currentUser, updateUserSettings } = useApp();
 
-  // Per-user settings from the current user object.
   const settings = sanitizeSettings(currentUser?.settings);
 
   const persist = useCallback(
@@ -84,7 +79,6 @@ export function SettingsProvider({ children }) {
   );
 
   const setLanguage = useCallback(() => {
-    // Hanya "id" yang didukung; dipertahankan agar pemanggil lama tidak error.
     persist({ language: "id" });
   }, [persist]);
 
@@ -119,10 +113,7 @@ export function SettingsProvider({ children }) {
     persist(DEFAULT_SETTINGS);
   }, [persist]);
 
-  const t = useCallback(
-    (key) => MESSAGES[settings.language]?.[key] ?? key,
-    [settings.language],
-  );
+  const t = useCallback((key) => MESSAGES[settings.language]?.[key] ?? key, [settings.language]);
 
   const value = useMemo(
     () => ({
@@ -137,22 +128,10 @@ export function SettingsProvider({ children }) {
       resetSettings,
       t,
     }),
-    [
-      settings,
-      setLanguage,
-      setNotification,
-      setPrivacy,
-      setSecurity,
-      resetSettings,
-      t,
-    ],
+    [settings, setLanguage, setNotification, setPrivacy, setSecurity, resetSettings, t],
   );
 
-  return (
-    <SettingsContext.Provider value={value}>
-      {children}
-    </SettingsContext.Provider>
-  );
+  return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;
 }
 
 export function useSettings() {

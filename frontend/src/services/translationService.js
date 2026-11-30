@@ -5,11 +5,6 @@ export async function getTranslations(params = {}) {
   return request({ url: "/translations", params });
 }
 
-export async function getTranslation(id) {
-  const payload = await request({ url: `/translations/${id}` });
-  return payload.translation;
-}
-
 export async function lookupTranslation(word) {
   const payload = await request({ url: "/translations/lookup", params: { word } });
   return payload.translation;

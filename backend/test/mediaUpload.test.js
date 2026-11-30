@@ -2,11 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { Writable } from "node:stream";
 import { detectImageMime } from "../src/middleware/imageUpload.middleware.js";
-import {
-  createPublicId,
-  destroyImage,
-  uploadImage,
-} from "../src/services/cloudinaryService.js";
+import { createPublicId, destroyImage, uploadImage } from "../src/services/cloudinaryService.js";
 import { validateUpdateProfile } from "../src/validators/userValidator.js";
 import { replaceMedia } from "../src/services/mediaService.js";
 
@@ -34,14 +30,16 @@ test("uploads through a signed server-side stream with bounded transformation", 
             done();
           },
         });
-        stream.on("finish", () => callback(null, {
-          public_id: uploadOptions.public_id,
-          secure_url: "https://res.cloudinary.com/demo/image/upload/example.webp",
-          width: 800,
-          height: 450,
-          format: "webp",
-          bytes: received.length,
-        }));
+        stream.on("finish", () =>
+          callback(null, {
+            public_id: uploadOptions.public_id,
+            secure_url: "https://res.cloudinary.com/demo/image/upload/example.webp",
+            width: 800,
+            height: 450,
+            format: "webp",
+            bytes: received.length,
+          }),
+        );
         return stream;
       },
     },
@@ -68,7 +66,11 @@ test("maps provider errors to a stable production API error", async () => {
   const client = {
     uploader: {
       upload_stream(_options, callback) {
-        const stream = new Writable({ write(_chunk, _encoding, done) { done(); } });
+        const stream = new Writable({
+          write(_chunk, _encoding, done) {
+            done();
+          },
+        });
         stream.on("finish", () => callback(new Error("secret provider detail")));
         return stream;
       },
@@ -135,7 +137,9 @@ test("media replacement persists the new public id then removes the old asset", 
     {
       createPublicId: () => "new-public-id",
       uploadImage: async () => ({ publicId: "new-public-id", secureUrl: "https://new" }),
-      destroyImageBestEffort: async (publicId) => { if (publicId) destroyed.push(publicId); },
+      destroyImageBestEffort: async (publicId) => {
+        if (publicId) destroyed.push(publicId);
+      },
     },
   );
 
@@ -153,13 +157,17 @@ test("media replacement cleans the new upload when database persistence fails", 
         collection: "test",
         resourceId: "8",
         findCurrent: async () => ({ url: null, publicId: null }),
-        persist: async () => { throw new Error("database unavailable"); },
+        persist: async () => {
+          throw new Error("database unavailable");
+        },
         notFoundMessage: "Tidak ditemukan.",
       },
       {
         createPublicId: () => "new-public-id",
         uploadImage: async () => ({ publicId: "new-public-id", secureUrl: "https://new" }),
-        destroyImageBestEffort: async (publicId) => { destroyed.push(publicId); },
+        destroyImageBestEffort: async (publicId) => {
+          destroyed.push(publicId);
+        },
       },
     ),
     /database unavailable/,
@@ -182,7 +190,9 @@ test("media replacement rejects stale concurrent writes and cleans its upload", 
       {
         createPublicId: () => "new-public-id",
         uploadImage: async () => ({ publicId: "new-public-id", secureUrl: "https://new" }),
-        destroyImageBestEffort: async (publicId) => { destroyed.push(publicId); },
+        destroyImageBestEffort: async (publicId) => {
+          destroyed.push(publicId);
+        },
       },
     ),
     (error) => error.status === 409 && error.code === "STALE_RESOURCE",

@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { AuthBrandPanel, AuthCard, AuthField, AuthStatus, AuthSubmitButton, authEntrance } from "../components/auth/AuthUI";
+import {
+  AuthBrandPanel,
+  AuthCard,
+  AuthField,
+  AuthStatus,
+  AuthSubmitButton,
+  authEntrance,
+} from "../components/auth/AuthUI";
 import { CheckCircleIcon, LockIcon, MailIcon } from "../components/ui/Icons";
 import { useApp } from "../context/app";
 import { useReducedMotion } from "../hooks/useLandingMotion";
@@ -36,10 +43,7 @@ export default function VerifyEmail() {
 
   useEffect(() => {
     if (cooldown <= 0) return undefined;
-    const timer = window.setInterval(
-      () => setCooldown((value) => Math.max(0, value - 1)),
-      1000,
-    );
+    const timer = window.setInterval(() => setCooldown((value) => Math.max(0, value - 1)), 1000);
     return () => window.clearInterval(timer);
   }, [cooldown]);
 
@@ -166,7 +170,9 @@ export default function VerifyEmail() {
           </motion.p>
           <motion.p className="login-register-link" {...authEntrance(reducedMotion, 0.44)}>
             Sudah terverifikasi?{" "}
-            <button type="button" onClick={() => navigate("/login")}>Masuk di sini</button>
+            <button type="button" onClick={() => navigate("/login")}>
+              Masuk di sini
+            </button>
           </motion.p>
         </AuthCard>
       </section>

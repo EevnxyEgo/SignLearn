@@ -1,11 +1,5 @@
 import { motion } from "framer-motion";
-import {
-  AlertCircleIcon,
-  ArrowRightIcon,
-  EyeIcon,
-  EyeOffIcon,
-  HandSignIcon,
-} from "../ui/Icons";
+import { AlertCircleIcon, ArrowRightIcon, EyeIcon, EyeOffIcon, HandSignIcon } from "../ui/Icons";
 import BrandLogo from "../common/BrandLogo";
 import { usePointerMotion } from "../../hooks/usePointerMotion";
 import { useReducedMotion } from "../../hooks/useLandingMotion";
@@ -29,27 +23,62 @@ export function AuthBrandPanel({ id, eyebrow, title, description, benefits, cele
   const reducedMotion = useReducedMotion();
 
   return (
-    <section className={`login-brand-panel auth-brand-panel ${celebratory ? "is-celebratory" : ""}`} aria-labelledby={id}>
-      <div className="login-brand-decor" aria-hidden="true"><i /><i /><i /><HandSignIcon size={190} /></div>
-      <motion.div className="login-brand-top" {...authEntrance(reducedMotion, 0.04)}><BrandLogo className="auth-brand-logo" ariaLabel="SignLearn Kids, kembali ke beranda" /></motion.div>
+    <section
+      className={`login-brand-panel auth-brand-panel ${celebratory ? "is-celebratory" : ""}`}
+      aria-labelledby={id}
+    >
+      <div className="login-brand-decor" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <HandSignIcon size={190} />
+      </div>
+      <motion.div className="login-brand-top" {...authEntrance(reducedMotion, 0.04)}>
+        <BrandLogo className="auth-brand-logo" ariaLabel="SignLearn Kids, kembali ke beranda" />
+      </motion.div>
       <div className="login-brand-content">
         <motion.div
           className="login-mascot-frame"
           initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: reducedMotion ? 0.18 : 0.66, delay: reducedMotion ? 0 : 0.1, ease: premiumEase }}
+          transition={{
+            duration: reducedMotion ? 0.18 : 0.66,
+            delay: reducedMotion ? 0 : 0.1,
+            ease: premiumEase,
+          }}
         >
           <span className="login-mascot-glow" aria-hidden="true" />
-          <img src={mascotImage} alt="Finn, maskot burung biru SignLearn Kids, melambaikan tangan" width="1254" height="1254" decoding="async" />
-          {celebratory && <span className="auth-mascot-badge" aria-hidden="true">Mulai!</span>}
+          <img
+            src={mascotImage}
+            alt="Finn, maskot burung biru SignLearn Kids, melambaikan tangan"
+            width="1254"
+            height="1254"
+            decoding="async"
+          />
+          {celebratory && (
+            <span className="auth-mascot-badge" aria-hidden="true">
+              Mulai!
+            </span>
+          )}
         </motion.div>
         <motion.div className="login-welcome-copy" {...authEntrance(reducedMotion, 0.22)}>
           <p className="login-eyebrow">{eyebrow}</p>
           <h1 id={id}>{title}</h1>
           <p>{description}</p>
         </motion.div>
-        <motion.ul className="login-benefits" aria-label="Manfaat SignLearn Kids" {...authEntrance(reducedMotion, 0.3)}>
-          {benefits.map(({ label, icon: Icon }) => <li key={label}><span aria-hidden="true"><Icon size={18} /></span>{label}</li>)}
+        <motion.ul
+          className="login-benefits"
+          aria-label="Manfaat SignLearn Kids"
+          {...authEntrance(reducedMotion, 0.3)}
+        >
+          {benefits.map(({ label, icon: Icon }) => (
+            <li key={label}>
+              <span aria-hidden="true">
+                <Icon size={18} />
+              </span>
+              {label}
+            </li>
+          ))}
         </motion.ul>
       </div>
     </section>
@@ -76,19 +105,41 @@ export function AuthCard({ children, className = "" }) {
   );
 }
 
-export function AuthField({ id, label, error, icon: Icon, rightElement, inputRef, describedBy, ...props }) {
+export function AuthField({
+  id,
+  label,
+  error,
+  icon: Icon,
+  rightElement,
+  inputRef,
+  describedBy,
+  ...props
+}) {
   const errorId = `${id}-error`;
-  const descriptionIds = [describedBy, error ? errorId : null].filter(Boolean).join(" ") || undefined;
+  const descriptionIds =
+    [describedBy, error ? errorId : null].filter(Boolean).join(" ") || undefined;
 
   return (
     <div className={`login-field ${error ? "has-error" : ""}`}>
       {label && <label htmlFor={id}>{label}</label>}
       <div className="login-input-wrap">
-        <span className="login-input-icon" aria-hidden="true"><Icon size={19} /></span>
-        <input ref={inputRef} id={id} aria-invalid={Boolean(error)} aria-describedby={descriptionIds} {...props} />
+        <span className="login-input-icon" aria-hidden="true">
+          <Icon size={19} />
+        </span>
+        <input
+          ref={inputRef}
+          id={id}
+          aria-invalid={Boolean(error)}
+          aria-describedby={descriptionIds}
+          {...props}
+        />
         {rightElement}
       </div>
-      {error && <p id={errorId} className="login-field-error"><AlertCircleIcon size={14} aria-hidden="true" /> {error}</p>}
+      {error && (
+        <p id={errorId} className="login-field-error">
+          <AlertCircleIcon size={14} aria-hidden="true" /> {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -110,17 +161,47 @@ export function PasswordToggle({ visible, onToggle, label = "kata sandi" }) {
 export function AuthStatus({ error, onDismiss }) {
   return (
     <div className="login-auth-status" aria-live="polite">
-      {error && <div className="login-auth-error" role="alert"><AlertCircleIcon size={19} /><span>{error}</span><button type="button" onClick={onDismiss} aria-label="Tutup pesan kesalahan">×</button></div>}
+      {error && (
+        <div className="login-auth-error" role="alert">
+          <AlertCircleIcon size={19} />
+          <span>{error}</span>
+          <button type="button" onClick={onDismiss} aria-label="Tutup pesan kesalahan">
+            ×
+          </button>
+        </div>
+      )}
     </div>
   );
 }
 
-export function AuthSubmitButton({ loading, loadingLabel, children, className = "login-submit", disabled = false, ...props }) {
+export function AuthSubmitButton({
+  loading,
+  loadingLabel,
+  children,
+  className = "login-submit",
+  disabled = false,
+  ...props
+}) {
   const pointerMotion = usePointerMotion({ maxShift: 3 });
 
   return (
-    <button ref={pointerMotion.ref} className={className} disabled={loading || disabled} aria-busy={loading} {...pointerMotion.pointerProps} {...props}>
-      {loading ? <><span className="login-spinner" aria-hidden="true" /> {loadingLabel}</> : <>{children} <ArrowRightIcon size={18} /></>}
+    <button
+      ref={pointerMotion.ref}
+      className={className}
+      disabled={loading || disabled}
+      aria-busy={loading}
+      {...pointerMotion.pointerProps}
+      {...props}
+    >
+      {loading ? (
+        <>
+          <span className="login-spinner" aria-hidden="true" /> {loadingLabel}
+        </>
+      ) : (
+        <>
+          {children} <ArrowRightIcon size={18} />
+        </>
+      )}
     </button>
   );
 }

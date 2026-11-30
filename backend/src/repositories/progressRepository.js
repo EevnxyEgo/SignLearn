@@ -1,35 +1,7 @@
 import { query } from "../config/database.js";
 
-/**
- * Repository progres belajar.
- *
- * Versi sebelumnya meng-import `supabase` dari `config/database.js` dan
- * memanggil `.from().upsert()`. Modul itu kini mengekspor connection pool
- * `pg`, sehingga seluruh fungsi di sini akan melempar TypeError saat dipanggil.
- */
-
-// ─── Tulis ───────────────────────────────────────────────────────────────
-
-/**
- * Menyimpan progres satu pelajaran — IDEMPOTEN.
- *
- * `ON CONFLICT` memakai constraint `uq_user_lesson (user_id, lesson_id)`.
- *
- * Dua sifat yang dijaga di level SQL, bukan di aplikasi:
- *
- *   1. `completed_at` hanya diisi pada penyelesaian PERTAMA. Menekan tombol
- *      "selesai" dua kali tidak menggeser tanggalnya — data itu dipakai
- *      laporan admin dan streak belajar.
- *   2. Status tidak pernah MUNDUR dari `completed` ke `in_progress`. Membuka
- *      ulang pelajaran yang sudah selesai adalah hal wajar; ia tidak boleh
- *      menghapus capaian.
- */
 export async function upsert(userId, lessonId, status) {
   const { rows } = await query(
-    // `$3` di-cast eksplisit ke varchar. Tanpa cast, Postgres menyimpulkan
-    // dua tipe berbeda untuk parameter yang sama — varchar dari kolom
-    // `status`, dan text dari perbandingan di dalam CASE — lalu menolak
-    // query dengan "inconsistent types deduced for parameter $3".
     `INSERT INTO lesson_progress (user_id, lesson_id, status, completed_at, updated_at)
      VALUES ($1, $2, $3::varchar,
              CASE WHEN $3::varchar = 'completed' THEN NOW() ELSE NULL END, NOW())
@@ -53,9 +25,6 @@ export async function upsert(userId, lessonId, status) {
   };
 }
 
-// ─── Baca ────────────────────────────────────────────────────────────────
-
-/** Ringkasan lintas kursus untuk halaman progres & dashboard. */
 export async function summary(userId) {
   const { rows } = await query(
     `SELECT
@@ -81,7 +50,6 @@ export async function summary(userId) {
   };
 }
 
-/** Rincian per kursus — hanya kursus yang sudah disentuh pengguna. */
 export async function byCourse(userId) {
   const { rows } = await query(
     `SELECT c.id, c.title, c.total_lessons,
@@ -110,7 +78,6 @@ export async function byCourse(userId) {
   });
 }
 
-/** Jumlah hari berturut-turut pengguna belajar, dihitung sampai hari ini. */
 export async function streakDays(userId) {
   const { rows } = await query(
     `SELECT DISTINCT DATE(updated_at) AS day
@@ -124,28 +91,19 @@ export async function streakDays(userId) {
   const today = new Date().toISOString().slice(0, 10);
   const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
 
-  // Streak masih hidup bila aktivitas terakhir hari ini ATAU kemarin —
-  // kalau hanya menerima hari ini, streak putus setiap tengah malam
-  // bagi pengguna yang belajar malam hari.
   if (days[0] !== today && days[0] !== yesterday) return 0;
 
   let streak = 1;
   for (let i = 1; i < days.length; i++) {
     const expected = new Date(new Date(days[i - 1]).getTime() - 86_400_000)
-      .toISOString().slice(0, 10);
+      .toISOString()
+      .slice(0, 10);
     if (days[i] !== expected) break;
     streak++;
   }
   return streak;
 }
 
-/**
- * Pelajaran satu kursus beserta status DAN kelayakan akses.
- *
- * Aturan buka-kunci (tracker fitur #12) dihitung di sini karena butuh tiga
- * sumber sekaligus: urutan pelajaran, progres pengguna, dan hasil kuis.
- * `LAG()` memberi pelajaran sebelumnya tanpa query terpisah per baris.
- */
 export async function lessonsWithAccess(courseId, userId) {
   const { rows } = await query(
     `WITH ordered AS (
@@ -183,7 +141,6 @@ export async function lessonsWithAccess(courseId, userId) {
   }));
 }
 
-/** Data mentah untuk menghitung kelayakan akses satu pelajaran. */
 export async function accessInfo(lessonId, userId) {
   const { rows } = await query(
     `WITH target AS (SELECT id, course_id, sort_order, is_locked FROM lessons WHERE id = $1),
@@ -218,7 +175,6 @@ export async function accessInfo(lessonId, userId) {
   };
 }
 
-/** Bahan penghitungan badge — semuanya diturunkan, tidak ada tabel badge. */
 export async function badgeStats(userId) {
   const { rows } = await query(
     `SELECT

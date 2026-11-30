@@ -1,18 +1,11 @@
 import { query, withTransaction } from "../config/database.js";
 
-/**
- * Repository kuis dan pertanyaan.
- *
- * Satu-satunya lapisan yang mengetahui nama kolom SQL; service bekerja
- * dengan objek camelCase (API Contract §2.5).
- */
-
 const QUIZ_COLUMNS = `
   id, course_id, lesson_id, title, total_questions,
   min_passing_score, duration_seconds, created_at, updated_at
 `;
 
-export function toQuizDto(row) {
+function toQuizDto(row) {
   if (!row) return null;
   return {
     id: String(row.id),
@@ -27,14 +20,6 @@ export function toQuizDto(row) {
   };
 }
 
-/**
- * Memetakan pertanyaan ke DTO.
- *
- * ⚠ `includeAnswer` menentukan apakah `correctIndex` ikut. Ia HANYA boleh
- * true untuk peran admin. Kunci jawaban di respons berarti kuis dapat
- * diselesaikan dari DevTools tanpa menonton satu pelajaran pun — dan itu
- * membuat seluruh mekanisme KKM tidak bermakna (API Contract §5.5).
- */
 export function toQuestionDto(row, includeAnswer = false) {
   if (!row) return null;
   const dto = {
@@ -47,18 +32,9 @@ export function toQuestionDto(row, includeAnswer = false) {
   };
   if (includeAnswer) dto.correctIndex = Number(row.correct_index);
 
-  // `answerText` ikut untuk semua peran, dan itu disengaja: pada soal
-  // camera-spell kata targetnya ADALAH soalnya — peserta harus melihat kata
-  // apa yang diminta untuk dieja. Tantangannya memeragakan, bukan menebak,
-  // sehingga menyembunyikannya justru membuat soal mustahil dikerjakan.
-  //
-  // Konsekuensinya jujur: skor soal kamera tidak antimanipulasi lewat
-  // DevTools. Menutup celah itu menuntut verifikasi frame di sisi server.
   if (row.question_type === "camera-spell") dto.answerText = row.answer_text ?? null;
   return dto;
 }
-
-// ─── Kuis: baca ──────────────────────────────────────────────────────────
 
 export async function findByCourse(courseId, { limit = 20, offset = 0 } = {}) {
   const { rows } = await query(
@@ -70,21 +46,17 @@ export async function findByCourse(courseId, { limit = 20, offset = 0 } = {}) {
 }
 
 export async function countByCourse(courseId) {
-  const { rows } = await query(
-    `SELECT COUNT(*)::int AS total FROM quizzes WHERE course_id = $1`,
-    [courseId],
-  );
+  const { rows } = await query(`SELECT COUNT(*)::int AS total FROM quizzes WHERE course_id = $1`, [
+    courseId,
+  ]);
   return rows[0].total;
 }
 
-/**
- * Daftar kuis beserta ringkasan percobaan satu pengguna.
- *
- * Agregasi dilakukan dalam satu query, bukan N+1 per kuis.
- */
 export async function findByCourseWithAttempts(courseId, userId, { limit = 20, offset = 0 } = {}) {
   const { rows } = await query(
-    `SELECT ${QUIZ_COLUMNS.split(",").map((c) => `q.${c.trim()}`).join(", ")},
+    `SELECT ${QUIZ_COLUMNS.split(",")
+      .map((c) => `q.${c.trim()}`)
+      .join(", ")},
             a.best_score, a.attempt_count, a.ever_passed, a.last_taken
        FROM quizzes q
        LEFT JOIN (
@@ -115,14 +87,9 @@ export async function findByCourseWithAttempts(courseId, userId, { limit = 20, o
 }
 
 export async function findById(id) {
-  const { rows } = await query(
-    `SELECT ${QUIZ_COLUMNS} FROM quizzes WHERE id = $1 LIMIT 1`,
-    [id],
-  );
+  const { rows } = await query(`SELECT ${QUIZ_COLUMNS} FROM quizzes WHERE id = $1 LIMIT 1`, [id]);
   return toQuizDto(rows[0]);
 }
-
-// ─── Pertanyaan: baca ────────────────────────────────────────────────────
 
 export async function findQuestions(quizId, includeAnswer = false) {
   const { rows } = await query(
@@ -133,50 +100,87 @@ export async function findQuestions(quizId, includeAnswer = false) {
   return rows.map((r) => toQuestionDto(r, includeAnswer));
 }
 
-export async function findAdaptiveQuestionPool(quizId,userId){
-  const {rows}=await query(`WITH performance AS(
-    SELECT (answer->>'questionId')::bigint question_id,COUNT(*)::int seen_count,
-      COUNT(*) FILTER(WHERE COALESCE((answer->>'isCorrect')::boolean,false)=false)::int wrong_count,
-      MAX(qr.taken_at) last_seen
-    FROM quiz_results qr CROSS JOIN LATERAL jsonb_array_elements(COALESCE(qr.answers,'[]'::jsonb)) answer
-    WHERE qr.quiz_id=$1 AND qr.user_id=$2 GROUP BY (answer->>'questionId')::bigint)
-    SELECT q.id,q.quiz_id,q.question,q.question_type,q.options,q.correct_index,q.answer_text,q.sort_order,
-      COALESCE(p.seen_count,0)::int seen_count,COALESCE(p.wrong_count,0)::int wrong_count,p.last_seen
-    FROM quiz_questions q LEFT JOIN performance p ON p.question_id=q.id
-    WHERE q.quiz_id=$1 ORDER BY q.sort_order,q.id`,[quizId,userId]);
-  return rows.map(row=>({...toQuestionDto(row,false),seenCount:Number(row.seen_count),wrongCount:Number(row.wrong_count),lastSeenAt:row.last_seen?.toISOString()??null}));
+export async function findAdaptiveQuestionPool(quizId, userId) {
+  const { rows } = await query(
+    `WITH performance AS (
+       SELECT (answer->>'questionId')::bigint AS question_id,
+              COUNT(*)::int AS seen_count,
+              COUNT(*) FILTER (
+                WHERE COALESCE((answer->>'isCorrect')::boolean, false) = false
+              )::int AS wrong_count,
+              MAX(qr.taken_at) AS last_seen
+         FROM quiz_results qr
+        CROSS JOIN LATERAL jsonb_array_elements(COALESCE(qr.answers, '[]'::jsonb)) AS answer
+        WHERE qr.quiz_id = $1 AND qr.user_id = $2
+        GROUP BY (answer->>'questionId')::bigint
+     )
+     SELECT q.id, q.quiz_id, q.question, q.question_type, q.options, q.correct_index,
+            q.answer_text, q.sort_order,
+            COALESCE(p.seen_count, 0)::int AS seen_count,
+            COALESCE(p.wrong_count, 0)::int AS wrong_count,
+            p.last_seen
+       FROM quiz_questions q
+       LEFT JOIN performance p ON p.question_id = q.id
+      WHERE q.quiz_id = $1
+      ORDER BY q.sort_order, q.id`,
+    [quizId, userId],
+  );
+  return rows.map((row) => ({
+    ...toQuestionDto(row, false),
+    seenCount: Number(row.seen_count),
+    wrongCount: Number(row.wrong_count),
+    lastSeenAt: row.last_seen?.toISOString() ?? null,
+  }));
 }
 
-export async function createQuizSession({id,userId,quizId,questionIds}){
-  const {rows}=await query(`INSERT INTO lesson_quiz_sessions(id,user_id,quiz_id,question_ids,expires_at)
-    VALUES($1,$2,$3,$4,NOW()+INTERVAL '30 minutes') RETURNING id,expires_at`,[id,userId,quizId,questionIds]);
-  return{id:rows[0].id,expiresAt:rows[0].expires_at.toISOString()};
+export async function createQuizSession({ id, userId, quizId, questionIds }) {
+  const { rows } = await query(
+    `INSERT INTO lesson_quiz_sessions (id, user_id, quiz_id, question_ids, expires_at)
+     VALUES ($1, $2, $3, $4, NOW() + INTERVAL '30 minutes')
+     RETURNING id, expires_at`,
+    [id, userId, quizId, questionIds],
+  );
+  return { id: rows[0].id, expiresAt: rows[0].expires_at.toISOString() };
 }
 
-export async function findQuizSession(id,userId,quizId){const{rows}=await query(`SELECT id,question_ids,status,expires_at FROM lesson_quiz_sessions WHERE id=$1 AND user_id=$2 AND quiz_id=$3 LIMIT 1`,[id,userId,quizId]);const row=rows[0];return row?{id:row.id,questionIds:row.question_ids.map(String),status:row.status,expiresAt:row.expires_at.toISOString()}:null;}
+export async function findQuizSession(id, userId, quizId) {
+  const { rows } = await query(
+    `SELECT id, question_ids, status, expires_at
+       FROM lesson_quiz_sessions
+      WHERE id = $1 AND user_id = $2 AND quiz_id = $3
+      LIMIT 1`,
+    [id, userId, quizId],
+  );
+  const row = rows[0];
+  if (!row) return null;
+  return {
+    id: row.id,
+    questionIds: row.question_ids.map(String),
+    status: row.status,
+    expiresAt: row.expires_at.toISOString(),
+  };
+}
 
-export async function findAnswerKeyByIds(quizId,questionIds){const{rows}=await query(`SELECT id,question_type,correct_index,answer_text,jsonb_array_length(options) option_count FROM quiz_questions WHERE quiz_id=$1 AND id=ANY($2::bigint[]) ORDER BY array_position($2::bigint[],id)`,[quizId,questionIds]);return rows.map(r=>({id:String(r.id),questionType:r.question_type,correctIndex:Number(r.correct_index),answerText:r.answer_text??null,optionCount:Number(r.option_count)}));}
+function toAnswerKey(row) {
+  return {
+    id: String(row.id),
+    questionType: row.question_type,
+    correctIndex: Number(row.correct_index),
+    answerText: row.answer_text ?? null,
+    optionCount: Number(row.option_count),
+  };
+}
 
-/**
- * Kunci jawaban saja — untuk penilaian di server.
- *
- * Dipisahkan dari `findQuestions` agar jalur penilaian tidak pernah
- * bergantung pada flag boolean yang bisa salah dilewatkan.
- */
-export async function findAnswerKey(quizId) {
+export async function findAnswerKeyByIds(quizId, questionIds) {
   const { rows } = await query(
     `SELECT id, question_type, correct_index, answer_text,
             jsonb_array_length(options) AS option_count
-       FROM quiz_questions WHERE quiz_id = $1 ORDER BY sort_order ASC, id ASC`,
-    [quizId],
+       FROM quiz_questions
+      WHERE quiz_id = $1 AND id = ANY($2::bigint[])
+      ORDER BY array_position($2::bigint[], id)`,
+    [quizId, questionIds],
   );
-  return rows.map((r) => ({
-    id: String(r.id),
-    questionType: r.question_type,
-    correctIndex: Number(r.correct_index),
-    answerText: r.answer_text ?? null,
-    optionCount: Number(r.option_count),
-  }));
+  return rows.map(toAnswerKey);
 }
 
 export async function findQuestionById(id) {
@@ -187,8 +191,6 @@ export async function findQuestionById(id) {
   );
   return rows[0] ? toQuestionDto(rows[0], true) : null;
 }
-
-// ─── Kuis: tulis ─────────────────────────────────────────────────────────
 
 export async function create(courseId, data) {
   const { rows } = await query(
@@ -239,16 +241,10 @@ export async function remove(id) {
 }
 
 export async function hasResults(quizId) {
-  const { rows } = await query(
-    `SELECT 1 FROM quiz_results WHERE quiz_id = $1 LIMIT 1`,
-    [quizId],
-  );
+  const { rows } = await query(`SELECT 1 FROM quiz_results WHERE quiz_id = $1 LIMIT 1`, [quizId]);
   return rows.length > 0;
 }
 
-// ─── Pertanyaan: tulis ───────────────────────────────────────────────────
-
-/** Membuat pertanyaan dan menyelaraskan `quizzes.total_questions`. */
 export async function createQuestion(quizId, data) {
   return withTransaction(async (client) => {
     let sortOrder = data.sortOrder;
@@ -260,10 +256,6 @@ export async function createQuestion(quizId, data) {
       sortOrder = rows[0].next;
     }
 
-    // Kedua tipe soal memakai tabel yang sama tetapi kolom jawaban yang
-    // berbeda. Kolom milik tipe yang tidak dipakai diisi nilai netral, bukan
-    // dibiarkan menerima input, supaya tidak ada baris yang punya dua kunci
-    // jawaban yang bisa saling bertentangan.
     const questionType = data.questionType ?? "multiple-choice";
     const isSpell = questionType === "camera-spell";
 
@@ -315,9 +307,6 @@ export async function updateQuestion(id, data) {
     sets.push(`options = $${values.length}::jsonb`);
   }
 
-  // Berpindah tipe harus ikut membersihkan kolom milik tipe lama, kalau tidak
-  // constraint bentuk jawaban akan menolak baris itu — atau lebih buruk, soal
-  // menyimpan dua kunci jawaban sekaligus.
   if (data.questionType === "camera-spell") {
     sets.push(`options = '[]'::jsonb`, `correct_index = 0`);
   } else if (data.questionType === "multiple-choice") {
@@ -353,10 +342,9 @@ export async function removeQuestion(id) {
 
 export async function reorderQuestions(quizId, orderedIds) {
   return withTransaction(async (client) => {
-    const { rows } = await client.query(
-      `SELECT id FROM quiz_questions WHERE quiz_id = $1`,
-      [quizId],
-    );
+    const { rows } = await client.query(`SELECT id FROM quiz_questions WHERE quiz_id = $1`, [
+      quizId,
+    ]);
     const existing = rows.map((r) => String(r.id)).sort();
     const incoming = orderedIds.map(String).sort();
 
@@ -382,26 +370,38 @@ export async function reorderQuestions(quizId, orderedIds) {
   });
 }
 
-// ─── Hasil ───────────────────────────────────────────────────────────────
+export async function saveSessionResult({ sessionId, userId, quizId, score, passed, answers }) {
+  return withTransaction(async (client) => {
+    const consumed = await client.query(
+      `UPDATE lesson_quiz_sessions
+          SET status = 'submitted', submitted_at = NOW()
+        WHERE id = $1 AND user_id = $2 AND quiz_id = $3
+          AND status = 'active' AND expires_at > NOW()
+        RETURNING id`,
+      [sessionId, userId, quizId],
+    );
+    if (!consumed.rowCount) {
+      const error = new Error("QUIZ_SESSION_INVALID");
+      error.code = "QUIZ_SESSION_INVALID";
+      throw error;
+    }
 
-export async function saveResult({ userId, quizId, score, passed, answers }) {
-  const { rows } = await query(
-    `INSERT INTO quiz_results (user_id, quiz_id, score, passed, answers)
-     VALUES ($1, $2, $3, $4, $5::jsonb)
-     RETURNING id, quiz_id, score, passed, taken_at`,
-    [userId, quizId, score, passed, JSON.stringify(answers)],
-  );
-  const r = rows[0];
-  return {
-    id: String(r.id),
-    quizId: String(r.quiz_id),
-    score: Number(r.score),
-    passed: r.passed,
-    takenAt: r.taken_at.toISOString(),
-  };
+    const { rows } = await client.query(
+      `INSERT INTO quiz_results (user_id, quiz_id, score, passed, answers)
+       VALUES ($1, $2, $3, $4, $5::jsonb)
+       RETURNING id, quiz_id, score, passed, taken_at`,
+      [userId, quizId, score, passed, JSON.stringify(answers)],
+    );
+    const row = rows[0];
+    return {
+      id: String(row.id),
+      quizId: String(row.quiz_id),
+      score: Number(row.score),
+      passed: row.passed,
+      takenAt: row.taken_at.toISOString(),
+    };
+  });
 }
-
-export async function saveSessionResult({sessionId,userId,quizId,score,passed,answers}){return withTransaction(async client=>{const consumed=await client.query(`UPDATE lesson_quiz_sessions SET status='submitted',submitted_at=NOW() WHERE id=$1 AND user_id=$2 AND quiz_id=$3 AND status='active' AND expires_at>NOW() RETURNING id`,[sessionId,userId,quizId]);if(!consumed.rowCount){const error=new Error("QUIZ_SESSION_INVALID");error.code="QUIZ_SESSION_INVALID";throw error;}const{rows}=await client.query(`INSERT INTO quiz_results(user_id,quiz_id,score,passed,answers) VALUES($1,$2,$3,$4,$5::jsonb) RETURNING id,quiz_id,score,passed,taken_at`,[userId,quizId,score,passed,JSON.stringify(answers)]);const r=rows[0];return{id:String(r.id),quizId:String(r.quiz_id),score:Number(r.score),passed:r.passed,takenAt:r.taken_at.toISOString()};});}
 
 export async function findBestAttempt(quizId, userId) {
   const { rows } = await query(
@@ -418,14 +418,6 @@ export async function findBestAttempt(quizId, userId) {
   };
 }
 
-// ─── Riwayat pengerjaan pembelajar ───────────────────────────────────────
-
-/**
- * Seluruh percobaan milik satu pengguna, beserta kuis dan kursusnya.
- *
- * `answers` ikut diambil karena agregat huruf-yang-sering-salah dihitung di
- * server; ia TIDAK diteruskan apa adanya ke daftar riwayat.
- */
 export async function findResultsForUser(userId) {
   const { rows } = await query(
     `SELECT qr.id, qr.quiz_id, qr.score, qr.passed, qr.taken_at, qr.answers,
@@ -452,12 +444,6 @@ export async function findResultsForUser(userId) {
   }));
 }
 
-/**
- * Satu percobaan lengkap dengan soalnya.
- *
- * Dibatasi ke pemiliknya lewat `user_id` di WHERE, bukan diperiksa setelah
- * diambil: percobaan orang lain tidak boleh pernah termuat ke memori proses.
- */
 export async function findResultDetail(resultId, userId) {
   const { rows } = await query(
     `SELECT qr.id, qr.quiz_id, qr.score, qr.passed, qr.taken_at, qr.answers,
@@ -500,14 +486,12 @@ export async function findResultDetail(resultId, userId) {
         id: String(q.id),
         question: q.question,
         questionType: q.question_type,
-        // Kunci jawaban ikut DI SINI dengan sengaja: percobaan sudah selesai
-        // dan peserta memang perlu tahu yang benar apa untuk belajar darinya.
         correctAnswer: isSpell
           ? q.answer_text
-          : (Array.isArray(q.options) ? q.options[q.correct_index] : null) ?? null,
+          : ((Array.isArray(q.options) ? q.options[q.correct_index] : null) ?? null),
         givenAnswer: isSpell
-          ? (answer?.answerText || null)
-          : (Array.isArray(q.options) ? q.options[answer?.selectedIndex] : null) ?? null,
+          ? answer?.answerText || null
+          : ((Array.isArray(q.options) ? q.options[answer?.selectedIndex] : null) ?? null),
         isCorrect: Boolean(answer?.isCorrect),
         answered: isSpell
           ? Boolean(answer?.answerText)

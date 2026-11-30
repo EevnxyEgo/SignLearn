@@ -14,16 +14,6 @@ import {
 
 const router = Router();
 
-/**
- * Rute pengguna & profil (API Contract §7).
- *
- * `/profile` didaftarkan SEBELUM `/:id`. Express mencocokkan berurutan, jadi
- * bila terbalik, permintaan ke `/profile` tertangkap sebagai id = "profile",
- * lalu ditolak `requireAdmin` — pengguna biasa menerima 403 saat membuka
- * halaman profilnya sendiri, dan penyebabnya nyaris mustahil ditebak.
- */
-
-// ─── Profil sendiri — pengguna terautentikasi mana pun ───────────────────
 router.get("/profile", authenticate, profileController.getProfile);
 router.put(
   "/profile",
@@ -39,7 +29,6 @@ router.post(
   profileController.uploadAvatar,
 );
 
-// ─── Administrasi pengguna — admin saja ──────────────────────────────────
 router.get(
   "/",
   authenticate,

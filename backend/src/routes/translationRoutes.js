@@ -18,8 +18,20 @@ router.get("/lookup", validate(validateLookup), controller.lookup);
 router.get("/categories", optionalAuthenticate, controller.categories);
 router.get("/", optionalAuthenticate, validate(validateTranslationQuery), controller.list);
 router.get("/:id", optionalAuthenticate, controller.getById);
-router.post("/", authenticate, requireAdmin, validate(validateCreateTranslation), controller.createItem);
-router.put("/:id", authenticate, requireAdmin, validate(validateUpdateTranslation), controller.updateItem);
+router.post(
+  "/",
+  authenticate,
+  requireAdmin,
+  validate(validateCreateTranslation),
+  controller.createItem,
+);
+router.put(
+  "/:id",
+  authenticate,
+  requireAdmin,
+  validate(validateUpdateTranslation),
+  controller.updateItem,
+);
 router.post(
   "/:id/image",
   authenticate,

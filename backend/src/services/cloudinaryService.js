@@ -50,7 +50,6 @@ function compactResult(result) {
   };
 }
 
-/** Upload signed server-side; API secret tidak pernah mencapai browser. */
 export function uploadImage(
   buffer,
   { publicId, maxWidth = 2400, maxHeight = 2400 } = {},
@@ -115,7 +114,6 @@ export async function destroyImage(publicId, client = cloudinary) {
   });
 }
 
-/** Cleanup tidak boleh membalikkan mutasi database yang sudah berhasil. */
 export async function destroyImageBestEffort(publicId, client = cloudinary) {
   if (!publicId) return;
   try {

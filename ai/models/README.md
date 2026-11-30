@@ -72,17 +72,9 @@ Rekam set milik sendiri dengan `npm run ai:capture`, lalu ukur dengan
 
 ## Artifact lama
 
-`rf_bisindo_99.pkl` dan `bisindo_geometry_v5.pkl` dilatih sebelum landmark
-dikoreksi ke satuan isotropik. Bentuk fiturnya masih cocok, sehingga memuatnya
-tidak akan melempar error — ia hanya akan mengembalikan huruf yang salah secara
-diam-diam. Karena itu `BisindoClassifier` menolaknya dengan pesan eksplisit dan
-keduanya tidak dapat dipakai sebagai rollback. Keduanya boleh dihapus dari
-repository.
-
-Untuk konteks, v5 mencapai `0,7467` accuracy pada test signer-held-out dengan
-P dan S di recall `0,00`, dan artifact yang dikirimnya di-refit pada train, val,
-dan test sekaligus sehingga angka publikasinya menggambarkan model yang tidak
-pernah di-deploy.
+`rf_bisindo_99.pkl` dan `bisindo_geometry_v5.pkl` dihapus dari repository karena
+dilatih sebelum koreksi aspect ratio dan ditolak oleh `BisindoClassifier`.
+Keduanya masih tersedia di riwayat git.
 
 ## Mengganti artifact
 

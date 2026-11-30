@@ -176,13 +176,7 @@ export const CheckCircleIcon = icon(
 );
 
 export const PlayIcon = ({ size = 20, className = "" }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    className={className}
-  >
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className}>
     <polygon points="5 3 19 12 5 21 5 3" />
   </svg>
 );
@@ -275,13 +269,6 @@ export const VideoIcon = icon(
   </>,
 );
 
-export const FileIcon = icon(
-  <>
-    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-    <polyline points="14 2 14 8 20 8" />
-  </>,
-);
-
 export const DownloadIcon = icon(
   <>
     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -305,9 +292,7 @@ export const MenuIcon = icon(
   </>,
 );
 
-export const ShieldIcon = icon(
-  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />,
-);
+export const ShieldIcon = icon(<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />);
 
 export const EyeIcon = icon(
   <>
@@ -344,30 +329,11 @@ export const GridIcon = icon(
   </>,
 );
 
-export const ListIcon = icon(
-  <>
-    <line x1="8" y1="6" x2="21" y2="6" />
-    <line x1="8" y1="12" x2="21" y2="12" />
-    <line x1="8" y1="18" x2="21" y2="18" />
-    <line x1="3" y1="6" x2="3.01" y2="6" />
-    <line x1="3" y1="12" x2="3.01" y2="12" />
-    <line x1="3" y1="18" x2="3.01" y2="18" />
-  </>,
-);
-
 export const AlertCircleIcon = icon(
   <>
     <circle cx="12" cy="12" r="10" />
     <line x1="12" y1="8" x2="12" y2="12" />
     <line x1="12" y1="16" x2="12.01" y2="16" />
-  </>,
-);
-
-export const InfoIcon = icon(
-  <>
-    <circle cx="12" cy="12" r="10" />
-    <line x1="12" y1="16" x2="12" y2="12" />
-    <line x1="12" y1="8" x2="12.01" y2="8" />
   </>,
 );
 
@@ -380,21 +346,11 @@ export const CameraIcon = icon(
 
 export const ChevronDownIcon = icon(<polyline points="6 9 12 15 18 9" />);
 export const ChevronRightIcon = icon(<polyline points="9 18 15 12 9 6" />);
-export const ChevronUpIcon = icon(<polyline points="18 15 12 9 6 15" />);
-
 export const GlobeIcon = icon(
   <>
     <circle cx="12" cy="12" r="10" />
     <line x1="2" y1="12" x2="22" y2="12" />
     <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-  </>,
-);
-
-export const DatabaseIcon = icon(
-  <>
-    <ellipse cx="12" cy="5" rx="9" ry="3" />
-    <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
-    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
   </>,
 );
 
@@ -405,24 +361,9 @@ export const MailIcon = icon(
   </>,
 );
 
-export const SunIcon = icon(
-  <>
-    <circle cx="12" cy="12" r="4.4" />
-    <path d="M12 2.5v2.4M12 19.1v2.4M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.6 19.4l1.7-1.7M17.7 6.3l1.7-1.7" />
-  </>,
-);
-
-export const MoonIcon = icon(
-  <path d="M20.5 14.3A8.4 8.4 0 0 1 9.7 3.5a8.6 8.6 0 1 0 10.8 10.8Z" />,
-);
-
 export const MicIcon = icon(
   <>
     <rect x="9" y="2" width="6" height="12" rx="3" />
     <path d="M5 11a7 7 0 0 0 14 0M12 18v4M8.5 22h7" />
   </>,
-);
-
-export const BookmarkIcon = icon(
-  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />,
 );

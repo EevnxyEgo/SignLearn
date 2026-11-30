@@ -5,39 +5,12 @@ import { adminService, userService } from "../../services";
 import { useAdminResource, useFlash } from "../../hooks/useAdminResource";
 import { SignLearnAvatar } from "../../components/common/SignLearnAvatar";
 
-/**
- * Laporan & analitik admin — API Contract §10.4-10.6.
- *
- * ── Yang DIHAPUS dari versi mock ──────────────────────────────────────
- *
- * · Tombol periode ("7 Hari", "30 Hari", …) hanya mengubah teks di bawah
- *   grafik. Tidak satu pun angka di halaman itu berubah ketika ditekan.
- * · Batang "Aktivitas Mingguan" adalah konstanta `[60,80,40,100,75,90,55]`.
- * · "Tingkat Keterlibatan 68%" konstanta.
- * · "Distribusi Nilai Kuis" dihitung dari `QUIZ_HISTORY` di `data/mock.js` —
- *   riwayat satu pengguna fiktif, bukan seluruh platform.
- *
- * Sekarang periode benar-benar menggerakkan rentang `from`/`to` yang dikirim
- * ke server, dan setiap angka punya endpoint asalnya.
- *
- * ── Kenapa distribusi nilai butuh endpoint sendiri ────────────────────
- *
- * `/admin/activities?type=quiz_passed` hanya memuat pengerjaan yang LULUS.
- * Grafik distribusi yang dibangun darinya tidak akan pernah menampilkan satu
- * pun batang merah — laporan yang selalu mengabarkan kabar baik. Karena itu
- * halaman ini memakai `/admin/quiz-results`, yang membaca `quiz_results`
- * apa adanya.
- */
-
 const iso = (d) => d.toISOString().slice(0, 10);
 
-/** Preset periode → rentang tanggal sungguhan. */
 const PERIODS = [
   { id: "7d", label: "7 Hari", days: 7 },
   { id: "30d", label: "30 Hari", days: 30 },
   { id: "90d", label: "90 Hari", days: 90 },
-  // Rentang laporan dibatasi 365 hari oleh validator (§10.5); "Semua Waktu"
-  // yang tak terbatas akan ditolak 422, jadi batasnya dinyatakan jujur.
   { id: "365d", label: "1 Tahun", days: 365 },
 ];
 
@@ -57,19 +30,11 @@ const TABS = [
 
 const GROUP_LABEL = { day: "hari", week: "minggu", month: "bulan" };
 
-/**
- * Menyusun CSV dan mengunduhnya di sisi klien.
- *
- * Tidak ada endpoint ekspor di backend, dan membuatnya hanya untuk ini berarti
- * menambah permukaan API demi pekerjaan yang sudah dimiliki browser. Data
- * laporannya sudah ada di memori halaman.
- */
 function downloadCsv(filename, rows) {
   if (rows.length === 0) return;
 
   const escape = (v) => {
     const s = v === null || v === undefined ? "" : String(v);
-    // Koma, kutip, dan baris baru harus dibungkus; kutip di dalam digandakan.
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
 
@@ -79,8 +44,6 @@ function downloadCsv(filename, rows) {
     ...rows.map((r) => headers.map((h) => escape(r[h])).join(",")),
   ].join("\n");
 
-  // BOM agar Excel membaca UTF-8 dengan benar — tanpa itu nama ber-aksen dan
-  // tanda baca Indonesia tampil rusak, dan orang menyalahkan datanya.
   const blob = new Blob([`﻿${csv}`], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
 
@@ -102,7 +65,6 @@ function StatTile({ label, value, color }) {
   );
 }
 
-/** Batang aktivitas dari deret laporan — satu batang per bucket. */
 function ActivityBars({ series, metric, color }) {
   const points = series ?? [];
   if (points.length === 0) {
@@ -113,8 +75,6 @@ function ActivityBars({ series, metric, color }) {
     );
   }
 
-  // Skala dari nilai terbesar, dengan lantai 1 supaya deret yang seluruhnya
-  // nol tidak menghasilkan pembagian nol dan tinggi batang NaN.
   const max = Math.max(1, ...points.map((p) => p[metric]));
 
   return (
@@ -145,10 +105,6 @@ export default function AdminReports() {
   const period = PERIODS.find((p) => p.id === periodId) ?? PERIODS[1];
   const range = useMemo(() => rangeFor(period.days), [period.days]);
 
-  /**
-   * Bucket harian pada rentang panjang menghasilkan 365 batang yang tidak
-   * terbaca. Server mendukung `week` dan `month`, jadi satuannya menyesuaikan.
-   */
   const groupBy = period.days <= 31 ? "day" : period.days <= 120 ? "week" : "month";
 
   const load = useCallback(async () => {
@@ -292,13 +248,21 @@ export default function AdminReports() {
         <>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <StatTile label="Total Pengguna" value={totals.users ?? 0} color="var(--chart-blue)" />
-            <StatTile label="Pengguna Aktif" value={totals.activeUsers ?? 0} color="var(--chart-green)" />
+            <StatTile
+              label="Pengguna Aktif"
+              value={totals.activeUsers ?? 0}
+              color="var(--chart-green)"
+            />
             <StatTile
               label="Rata-rata Skor"
               value={`${quizSummary?.avgScore ?? engagement.avgQuizScore ?? 0}%`}
               color="var(--chart-yellow)"
             />
-            <StatTile label="Tingkat Kelulusan" value={`${passRate}%`} color="var(--chart-purple)" />
+            <StatTile
+              label="Tingkat Kelulusan"
+              value={`${passRate}%`}
+              color="var(--chart-purple)"
+            />
           </div>
 
           <div className="grid lg:grid-cols-3 gap-5">
@@ -330,8 +294,8 @@ export default function AdminReports() {
           <Card>
             <h2 className="font-bold text-[var(--text)] mb-1">Distribusi Nilai Kuis</h2>
             <p className="text-xs text-[var(--text-subtle)] mb-4">
-              Rentang 90/70 adalah pengelompokan tampilan. Kelulusan sendiri ditentukan
-              KKM masing-masing kuis, yang bisa berbeda-beda.
+              Rentang 90/70 adalah pengelompokan tampilan. Kelulusan sendiri ditentukan KKM
+              masing-masing kuis, yang bisa berbeda-beda.
             </p>
             {!quizSummary || quizSummary.total === 0 ? (
               <p className="text-sm text-[var(--text-subtle)] py-6 text-center">
@@ -427,8 +391,8 @@ export default function AdminReports() {
           <div className="px-5 pt-5">
             <h2 className="font-bold text-[var(--text)]">Kursus Paling Aktif</h2>
             <p className="text-xs text-[var(--text-subtle)] mb-4">
-              Pembelajar dihitung dari yang menyentuh kursus pada rentang ini; penyelesaian
-              dihitung dari progres menyeluruh mereka.
+              Pembelajar dihitung dari yang menyentuh kursus pada rentang ini; penyelesaian dihitung
+              dari progres menyeluruh mereka.
             </p>
           </div>
           <div className="overflow-x-auto">
@@ -461,7 +425,8 @@ export default function AdminReports() {
                               className="h-full rounded-full"
                               style={{
                                 width: `${pct}%`,
-                                background: pct >= 60 ? "var(--chart-green)" : "var(--chart-yellow)",
+                                background:
+                                  pct >= 60 ? "var(--chart-green)" : "var(--chart-yellow)",
                               }}
                             />
                           </div>
@@ -488,8 +453,8 @@ export default function AdminReports() {
             <h2 className="font-bold text-[var(--text)]">Riwayat Pengerjaan Kuis</h2>
             {quizSummary && (
               <p className="text-xs text-[var(--text-muted)]">
-                {quizSummary.total} pengerjaan · {quizSummary.passedCount} lulus ·
-                rata-rata {quizSummary.avgScore}
+                {quizSummary.total} pengerjaan · {quizSummary.passedCount} lulus · rata-rata{" "}
+                {quizSummary.avgScore}
               </p>
             )}
           </div>

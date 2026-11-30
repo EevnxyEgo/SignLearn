@@ -1,15 +1,6 @@
 import { useState } from "react";
-import {
-  Card,
-  Toggle,
-  Input,
-  Select,
-} from "../../components/ui/ui";
-import {
-  ShieldIcon,
-  GlobeIcon,
-  EyeIcon,
-} from "../../components/ui/Icons";
+import { Card, Toggle, Input, Select } from "../../components/ui/ui";
+import { ShieldIcon, GlobeIcon, EyeIcon } from "../../components/ui/Icons";
 import { useTheme } from "../../context/ThemeContext";
 
 const GENERAL_OPTIONS = [{ value: "id", label: "Bahasa Indonesia" }];
@@ -30,51 +21,38 @@ export default function AdminSettings() {
     setHighContrast,
   } = useTheme();
 
-
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-[var(--text)]">
-          Pengaturan Sistem
-        </h1>
-        <p className="text-[var(--text-muted)] mt-1">
-          Kelola konfigurasi platform SignLearn
-        </p>
+        <h1 className="text-2xl font-extrabold text-[var(--text)]">Pengaturan Sistem</h1>
+        <p className="text-[var(--text-muted)] mt-1">Kelola konfigurasi platform SignLearn</p>
       </div>
 
-
-      {/* General */}
-        <Card>
-          <div className="flex items-center gap-3 mb-5">
-            <div className="w-9 h-9 bg-[var(--primary-light)] rounded-xl flex items-center justify-center text-[var(--primary)]">
-              <GlobeIcon size={18} />
-            </div>
-            <div>
-              <h2 className="font-bold text-[var(--text)]">Pengaturan Umum</h2>
-              <p className="text-xs text-[var(--text-subtle)]">
-                Konfigurasi dasar platform
-              </p>
-            </div>
+      <Card>
+        <div className="flex items-center gap-3 mb-5">
+          <div className="w-9 h-9 bg-[var(--primary-light)] rounded-xl flex items-center justify-center text-[var(--primary)]">
+            <GlobeIcon size={18} />
           </div>
-          <div className="grid md:grid-cols-2 gap-4">
-            <Input
-              label="Nama Aplikasi"
-              value={general.appName}
-              onChange={(e) =>
-                setGeneral((p) => ({ ...p, appName: e.target.value }))
-              }
-            />
-            <Select
-              label="Bahasa Default"
-              value={general.language}
-              onChange={(v) => setGeneral((p) => ({ ...p, language: v }))}
-              options={GENERAL_OPTIONS}
-            />
-
+          <div>
+            <h2 className="font-bold text-[var(--text)]">Pengaturan Umum</h2>
+            <p className="text-xs text-[var(--text-subtle)]">Konfigurasi dasar platform</p>
           </div>
-        </Card>
+        </div>
+        <div className="grid md:grid-cols-2 gap-4">
+          <Input
+            label="Nama Aplikasi"
+            value={general.appName}
+            onChange={(e) => setGeneral((p) => ({ ...p, appName: e.target.value }))}
+          />
+          <Select
+            label="Bahasa Default"
+            value={general.language}
+            onChange={(v) => setGeneral((p) => ({ ...p, language: v }))}
+            options={GENERAL_OPTIONS}
+          />
+        </div>
+      </Card>
 
-      {/* Appearance */}
       <Card>
         <div className="flex items-center gap-3 mb-5">
           <div className="w-9 h-9 bg-[var(--primary-light)] rounded-xl flex items-center justify-center text-[var(--primary)]">
@@ -118,11 +96,11 @@ export default function AdminSettings() {
                   }`}
                 >
                   <div className="text-xl mb-1">{option.icon}</div>
-                  <p className={`text-xs font-medium ${
-                    theme === option.id
-                      ? "text-[var(--primary)]"
-                      : "text-[var(--text-muted)]"
-                  }`}>
+                  <p
+                    className={`text-xs font-medium ${
+                      theme === option.id ? "text-[var(--primary)]" : "text-[var(--text-muted)]"
+                    }`}
+                  >
                     {option.label}
                   </p>
                 </button>
@@ -174,7 +152,6 @@ export default function AdminSettings() {
                   ariaLabel="Kontras tinggi"
                 />
               </div>
-
             </div>
           </div>
         </div>
@@ -182,7 +159,9 @@ export default function AdminSettings() {
 
       <div className="flex items-center gap-2 text-[var(--text-subtle)]">
         <ShieldIcon size={14} />
-        <span className="text-xs">Preferensi tampilan dan aksesibilitas tersimpan otomatis di perangkat ini.</span>
+        <span className="text-xs">
+          Preferensi tampilan dan aksesibilitas tersimpan otomatis di perangkat ini.
+        </span>
       </div>
     </div>
   );

@@ -3,9 +3,6 @@ import test from "node:test";
 import { authErrorMessage, authFieldErrors, isAuthFailure } from "./authResult.js";
 
 test("a failed result is recognised even though it is a truthy object", () => {
-  // Inti bug-nya: halaman pendaftaran memakai `if (!result)`, dan
-  // `{ success: false }` adalah objek yang selalu truthy — sehingga setiap
-  // pendaftaran yang ditolak server tetap dirayakan sebagai berhasil.
   const rejected = { success: false, message: "Email ini sudah terdaftar." };
   assert.equal(Boolean(rejected), true, "objek hasil memang selalu truthy");
   assert.equal(isAuthFailure(rejected), true);
@@ -22,14 +19,15 @@ test("anything that is not an explicit success counts as failure", () => {
 });
 
 test("shows the server's reason rather than a guess", () => {
-  // Menampilkan "Email sudah digunakan" untuk kata sandi lemah atau rate
-  // limit akan menyuruh pengguna memperbaiki hal yang tidak salah.
   assert.equal(
     authErrorMessage({ success: false, message: "Kata sandi terlalu umum." }),
     "Kata sandi terlalu umum.",
   );
   assert.equal(
-    authErrorMessage({ success: false, message: "Terlalu banyak pendaftaran dari perangkat ini. Coba lagi dalam 1 jam." }),
+    authErrorMessage({
+      success: false,
+      message: "Terlalu banyak pendaftaran dari perangkat ini. Coba lagi dalam 1 jam.",
+    }),
     "Terlalu banyak pendaftaran dari perangkat ini. Coba lagi dalam 1 jam.",
   );
 });
@@ -56,8 +54,6 @@ test("maps field errors so the form can mark the offending input", () => {
       errors: [
         { field: "email", message: "Format email tidak valid." },
         { field: "password", message: "Terlalu pendek." },
-        // Galat kedua untuk kolom yang sama diabaikan; satu pesan per kolom
-        // sudah cukup dan yang pertama paling relevan.
         { field: "email", message: "Sudah dipakai." },
       ],
     }),

@@ -1,7 +1,6 @@
 const env = import.meta.env;
 
-export const BISINDO_AI_BASE_URL =
-  env.VITE_BISINDO_AI_URL || "/bisindo-ai";
+export const BISINDO_AI_BASE_URL = env.VITE_BISINDO_AI_URL || "/bisindo-ai";
 
 export async function predictBisindoFrame(imageBlob, signal) {
   const response = await fetch(`${BISINDO_AI_BASE_URL}/predict`, {

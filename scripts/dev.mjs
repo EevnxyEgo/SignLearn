@@ -1,102 +1,52 @@
-import { spawn, execSync } from "node:child_process";
-import { existsSync } from "node:fs";
-import os from "node:os";
-import path from "node:path";
+// Starts backend, AI service and frontend together: npm run dev
+import { execSync, spawn } from "node:child_process";
 import process from "node:process";
+import { setTimeout as delay } from "node:timers/promises";
 
-/**
- * Menjalankan ketiga layanan sekaligus: backend, AI, dan frontend.
- *
- * ── Kenapa berkas ini peduli pada sistem operasi ──────────────────────
- *
- * Python menaruh executable virtualenv di tempat yang BERBEDA per platform:
- * `.venv/bin/` di macOS dan Linux, `.venv/Scripts/` di Windows. Versi
- * sebelumnya menuliskan `bin/` saja, sehingga di Windows pemeriksaan di bawah
- * gagal dan menampilkan "AI virtual environment is missing" — padahal venv-nya
- * ada dan lengkap. Pesan yang salah menuduh membuat orang membongkar ulang
- * lingkungan yang sebenarnya sehat.
- */
+import { IS_WINDOWS, pythonEnv, requireVenvExecutable, ROOT } from "./venv.mjs";
 
-const root = path.resolve(import.meta.dirname, "..");
-const isWindows = os.platform() === "win32";
+const PORTS = [Number(process.env.PORT || 4789), 4788, 8000];
 
-// ─── Port cleanup ─────────────────────────────────────────────────────
-// When a previous dev session is killed abruptly (terminal closed, SIGKILL),
-// child processes (Vite, Node) may become orphaned and keep holding their
-// ports. This causes "Port XXXX is already in use" on the next start.
-// We detect and terminate stale processes before spawning new ones.
-function killStaleProcessOnPort(port) {
+// Frees ports held by a previous session that was killed abruptly.
+// Relies on `lsof`, so it only runs on macOS and Linux.
+function freePort(port) {
+  if (IS_WINDOWS) return;
+  let pids = [];
   try {
-    const pids = execSync(`lsof -ti:${port}`, { encoding: "utf-8" })
-      .trim()
-      .split("\n")
-      .filter(Boolean);
-    for (const pid of pids) {
-      try {
-        process.kill(Number(pid), "SIGTERM");
-        console.log(`[cleanup] Killed stale process PID ${pid} on port ${port}`);
-      } catch {
-        // Process may have exited between lsof and kill — ignore.
-      }
-    }
+    pids = execSync(`lsof -ti:${port}`, { encoding: "utf-8" }).trim().split("\n").filter(Boolean);
   } catch {
-    // lsof returns non-zero when no process uses the port — that's fine.
+    return;
+  }
+  for (const pid of pids) {
+    try {
+      process.kill(Number(pid), "SIGTERM");
+      console.log(`[cleanup] Menghentikan proses lama PID ${pid} pada port ${port}`);
+    } catch {
+      // The process exited between lsof and kill.
+    }
   }
 }
 
-const services = [
-  { name: "frontend", port: parseInt(process.env.PORT || "4789", 10) },
-  { name: "backend", port: 4788 },
-  { name: "ai", port: 8000 },
-];
+PORTS.forEach(freePort);
+await delay(500);
 
-for (const { port } of services) {
-  killStaleProcessOnPort(port);
-}
+const uvicorn = requireVenvExecutable("uvicorn");
 
-// Give the OS a moment to fully release the ports after killing stale processes.
-await new Promise((r) => setTimeout(r, 500));
-
-const venvBin = path.join(root, "ai", ".venv", isWindows ? "Scripts" : "bin");
-const uvicorn = path.join(venvBin, isWindows ? "uvicorn.exe" : "uvicorn");
-
-if (!existsSync(uvicorn)) {
-  console.error(`Virtual environment AI tidak ditemukan di: ${uvicorn}`);
-  console.error("Ikuti langkah penyiapan di ai/README.md lebih dulu.");
-  process.exit(1);
-}
-
-/**
- * `npm` di Windows adalah `npm.cmd`, bukan biner.
- *
- * `spawn("npm", …)` tanpa `shell: true` gagal dengan ENOENT di sana, dan
- * pesannya hanya menyebut "npm" — tidak menjelaskan bahwa masalahnya ekstensi
- * berkas, bukan npm yang belum terpasang.
- */
-const npmRun = (workspace) =>
+const npmDev = (workspace) =>
   spawn("npm", ["--prefix", workspace, "run", "dev"], {
-    cwd: root,
+    cwd: ROOT,
     stdio: "inherit",
-    env: process.env,
-    shell: isWindows,
+    shell: IS_WINDOWS,
   });
 
-// Direktori cache Matplotlib & XDG. `/tmp` tidak ada di Windows; memakainya
-// membuat Matplotlib memuntahkan peringatan setiap start.
-const cacheDir = path.join(os.tmpdir(), "signlearn-cache");
-
-const childProcesses = [
-  npmRun("backend"),
+const children = [
+  npmDev("backend"),
   spawn(uvicorn, ["app.main:app", "--app-dir", "ai", "--host", "127.0.0.1", "--port", "8000"], {
-    cwd: root,
+    cwd: ROOT,
     stdio: "inherit",
-    env: {
-      ...process.env,
-      MPLCONFIGDIR: path.join(cacheDir, "matplotlib"),
-      XDG_CACHE_HOME: cacheDir,
-    },
+    env: pythonEnv(),
   }),
-  npmRun("frontend"),
+  npmDev("frontend"),
 ];
 
 let stopping = false;
@@ -104,22 +54,21 @@ let stopping = false;
 function stop(exitCode = 0) {
   if (stopping) return;
   stopping = true;
-  for (const proc of childProcesses) {
-    if (!proc.killed) proc.kill("SIGTERM");
+  for (const child of children) {
+    if (!child.killed) child.kill("SIGTERM");
   }
   setTimeout(() => process.exit(exitCode), 100);
 }
 
-for (const proc of childProcesses) {
-  proc.on("error", (error) => {
+for (const child of children) {
+  child.on("error", (error) => {
     console.error(error.message);
     stop(1);
   });
-  proc.on("exit", (code, signal) => {
-    if (!stopping) {
-      console.error(`Layanan pengembangan berhenti (${signal || code}).`);
-      stop(code || 1);
-    }
+  child.on("exit", (code, signal) => {
+    if (stopping) return;
+    console.error(`Layanan pengembangan berhenti (${signal || code}).`);
+    stop(code || 1);
   });
 }
 

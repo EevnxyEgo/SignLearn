@@ -3,35 +3,8 @@ import { Card, Button, Badge, Modal, Alert, Input } from "../../components/ui/ui
 import { PlusIcon, EditIcon, TrashIcon, SearchIcon } from "../../components/ui/Icons";
 import { courseService } from "../../services";
 import { getCourseThumbnail } from "../../utils/courseThumbnail";
-import {
-  IMAGE_UPLOAD_ACCEPT,
-  validateImageFile,
-} from "../../features/media/imageUpload";
-import {
-  useAdminResource,
-  useFlash,
-  runMutation,
-  fieldErrors,
-} from "../../hooks/useAdminResource";
-
-/**
- * Manajemen kursus — API Contract §8.1-8.5.
- *
- * ── Yang berubah dari versi mock ──────────────────────────────────────
- *
- * · `totalLessons` TIDAK dikirim saat menyimpan. Server menghitungnya dari
- *   jumlah baris `lessons`, dan `validateUpdateCourse` menolak field itu
- *   terang-terangan. Versi lama menyalin seluruh objek kursus apa adanya —
- *   yang berarti setiap penyimpanan akan gagal 422 begitu tersambung API.
- *
- * · Thumbnail diunggah setelah kursus memiliki ID. Backend menyimpan URL dan
- *   public ID Cloudinary agar penggantian/penghapusan tidak meninggalkan aset
- *   yatim di object storage.
- *
- * · Menghapus kursus dapat DITOLAK 409 bila sudah ada yang mempelajarinya.
- *   Itu bukan galat tak terduga melainkan penjagaan yang disengaja, jadi
- *   pesannya ditampilkan apa adanya beserta jalan keluarnya: kunci kursus.
- */
+import { IMAGE_UPLOAD_ACCEPT, validateImageFile } from "../../features/media/imageUpload";
+import { useAdminResource, useFlash, runMutation, fieldErrors } from "../../hooks/useAdminResource";
 
 const LEVELS = ["Pemula", "Menengah", "Lanjutan"];
 
@@ -46,7 +19,6 @@ const EMPTY_FORM = {
   isLocked: false,
 };
 
-/** Thumbnail dengan fallback untuk daftar kursus admin. */
 function Thumbnail({ src, className, fallbackClassName }) {
   const [failed, setFailed] = useState(false);
 
@@ -162,14 +134,6 @@ export default function AdminCourses() {
     }
   }
 
-  /**
-   * Menyusun body permintaan.
-   *
-   * String kosong dikirim sebagai `null`, bukan `""`. Validator memperlakukan
-   * keduanya berbeda pada `thumbnail`: `""` lolos `isBlank` tetapi tersimpan
-   * sebagai URL kosong. Atribut src yang kosong membuat browser meminta ulang
-   * halaman itu sendiri, lalu menampilkan ikon gambar rusak di setiap kartu.
-   */
   function buildPayload() {
     return {
       title: form.title.trim(),
@@ -231,8 +195,6 @@ export default function AdminCourses() {
     setDeleteTarget(null);
 
     if (!outcome.ok) {
-      // 409 CONFLICT = ada riwayat belajar. Tawarkan penguncian, bukan sekadar
-      // menampilkan galat merah lalu membiarkan admin buntu.
       if (outcome.code === "CONFLICT") {
         setDeleteBlocked({ course: target, message: outcome.message });
         return;
@@ -389,7 +351,6 @@ export default function AdminCourses() {
         </div>
       )}
 
-      {/* Add/Edit modal */}
       <Modal
         open={modalOpen}
         onClose={closeModal}
@@ -419,11 +380,6 @@ export default function AdminCourses() {
               <label className="text-sm font-medium text-[var(--text)] mb-1.5 block">
                 Kategori
               </label>
-              {/*
-                Datalist, bukan <select> tertutup: kategori adalah kolom teks
-                bebas di skema, bukan enum. Mengunci pilihan ke daftar tetap
-                berarti kategori baru mustahil dibuat lewat panel ini.
-              */}
               <input
                 list="course-categories"
                 value={form.category}
@@ -483,9 +439,7 @@ export default function AdminCourses() {
           </div>
 
           <div>
-            <label className="text-sm font-medium text-[var(--text)] mb-1.5 block">
-              Deskripsi
-            </label>
+            <label className="text-sm font-medium text-[var(--text)] mb-1.5 block">Deskripsi</label>
             <textarea
               value={form.description}
               onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
@@ -550,7 +504,6 @@ export default function AdminCourses() {
         </div>
       </Modal>
 
-      {/* Delete confirm */}
       <Modal open={!!deleteTarget} onClose={() => setDeleteTarget(null)} size="sm">
         <div className="text-center">
           <div className="w-14 h-14 bg-[var(--danger-light)] rounded-full flex items-center justify-center mx-auto mb-4">
@@ -558,8 +511,8 @@ export default function AdminCourses() {
           </div>
           <h3 className="font-bold text-[var(--text)] mb-2">Hapus Kursus?</h3>
           <p className="text-sm text-[var(--text-muted)] mb-5">
-            <strong>{deleteTarget?.title}</strong> beserta seluruh pelajaran dan kuis di
-            dalamnya akan dihapus permanen.
+            <strong>{deleteTarget?.title}</strong> beserta seluruh pelajaran dan kuis di dalamnya
+            akan dihapus permanen.
           </p>
           <div className="flex gap-3">
             <Button variant="outline" fullWidth onClick={() => setDeleteTarget(null)}>
@@ -572,7 +525,6 @@ export default function AdminCourses() {
         </div>
       </Modal>
 
-      {/* 409 — sudah dipelajari, tawarkan penguncian */}
       <Modal open={!!deleteBlocked} onClose={() => setDeleteBlocked(null)} size="sm">
         <div className="text-center">
           <div className="w-14 h-14 bg-[var(--warning-light)] rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">

@@ -1,0 +1,10 @@
+.venv
+.env
+.diag
+__pycache__
+data
+reports
+tests
+training
+models/candidates
+*.md

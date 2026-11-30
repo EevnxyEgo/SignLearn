@@ -3,11 +3,7 @@ import { env } from "../config/env.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ERROR_CODES } from "../constants/errorCodes.js";
 
-export const ALLOWED_IMAGE_MIME_TYPES = Object.freeze([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-]);
+export const ALLOWED_IMAGE_MIME_TYPES = Object.freeze(["image/jpeg", "image/png", "image/webp"]);
 
 const parser = multer({
   storage: multer.memoryStorage(),
@@ -21,9 +17,7 @@ const parser = multer({
       callback(
         new ApiError(415, "Format gambar tidak didukung.", {
           code: ERROR_CODES.UNSUPPORTED_MEDIA_TYPE,
-          errors: [
-            { field: "image", message: "Gunakan gambar JPEG, PNG, atau WebP." },
-          ],
+          errors: [{ field: "image", message: "Gunakan gambar JPEG, PNG, atau WebP." }],
         }),
       );
       return;
@@ -32,20 +26,10 @@ const parser = multer({
   },
 }).single("image");
 
-/**
- * MIME dari browser tidak dipercaya. Pemeriksaan magic bytes ini sengaja
- * terbatas pada tiga format yang diterima sehingga tidak memerlukan parser
- * berkas kompleks di jalur request publik.
- */
 export function detectImageMime(buffer) {
   if (!Buffer.isBuffer(buffer)) return null;
 
-  if (
-    buffer.length >= 3 &&
-    buffer[0] === 0xff &&
-    buffer[1] === 0xd8 &&
-    buffer[2] === 0xff
-  ) {
+  if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
     return "image/jpeg";
   }
 
@@ -68,17 +52,6 @@ export function detectImageMime(buffer) {
 export function uploadSingleImage(req, res, next) {
   parser(req, res, (error) => {
     if (error) {
-      // Multer melaporkan pelanggaran batas sebagai `MulterError`, dan error
-      // itu sudah diterjemahkan di error.middleware. Yang TIDAK ditangani
-      // adalah kegagalan parser di bawahnya: busboy melempar Error biasa
-      // ("Malformed part header") ketika header multipart rusak — misalnya
-      // nama berkas yang memuat null byte, muatan yang lazim dipakai memindai
-      // kerentanan. Error biasa berakhir sebagai 500.
-      //
-      // Itu jawaban yang salah dan mahal: permintaan rusak adalah kesalahan
-      // KLIEN, sedangkan 500 berarti "kami yang rusak". Setiap probe murah
-      // menghasilkan satu stack trace di log, sehingga insiden sungguhan
-      // tenggelam dalam derau yang dikendalikan penyerang.
       if (!(error instanceof ApiError) && error.name !== "MulterError") {
         return next(
           ApiError.badRequest("Permintaan upload tidak dapat dibaca.", [
@@ -102,9 +75,7 @@ export function uploadSingleImage(req, res, next) {
       return next(
         new ApiError(415, "Isi berkas tidak cocok dengan format gambarnya.", {
           code: ERROR_CODES.UNSUPPORTED_MEDIA_TYPE,
-          errors: [
-            { field: "image", message: "Gunakan berkas JPEG, PNG, atau WebP yang valid." },
-          ],
+          errors: [{ field: "image", message: "Gunakan berkas JPEG, PNG, atau WebP yang valid." }],
         }),
       );
     }

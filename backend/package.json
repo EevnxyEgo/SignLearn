@@ -5,10 +5,10 @@
   "type": "module",
   "main": "src/server.js",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
-    "dev": "nodemon src/server.js",
+    "dev": "node --watch-path=src src/server.js",
     "start": "node src/server.js",
     "seed": "node src/database/seed.js",
     "db:reset-content": "node src/database/resetContent.js",
@@ -22,7 +22,7 @@
     "smoke:dashboard": "node scripts/smoke-dashboard.mjs",
     "smoke:db": "node scripts/smoke-db.mjs",
     "smoke:all": "node scripts/smoke-all.mjs",
-    "test": "node --test --test-concurrency=1 test/*.test.js",
+    "test": "node --test --test-concurrency=1 --import ./test/setup.js \"test/*.test.js\"",
     "db:schema": "psql \"$DATABASE_URL\" -f src/database/schema.sql",
     "db:migrate": "node scripts/migrate.mjs",
     "gen:secret": "node -e \"console.log(require('crypto').randomBytes(48).toString('hex'))\"",
@@ -31,7 +31,8 @@
     "smoke:wordbank": "node scripts/smoke-wordbank.mjs",
     "smoke:security": "node scripts/smoke-security.mjs",
     "smoke:upload-security": "node scripts/smoke-upload-security.mjs",
-    "clean:test-data": "node scripts/clean-test-data.mjs"
+    "clean:test-data": "node scripts/clean-test-data.mjs",
+    "lint": "oxlint src test scripts"
   },
   "keywords": [
     "signlearn",
@@ -49,16 +50,16 @@
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
-    "express": "^4.19.2",
+    "express": "^4.22.3",
     "express-rate-limit": "^7.4.0",
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.2",
     "morgan": "^1.10.0",
     "multer": "^2.2.0",
-    "nodemailer": "^9.0.5",
+    "nodemailer": "^10.6.2",
     "pg": "^8.22.0"
   },
   "devDependencies": {
-    "nodemon": "^3.1.4"
+    "oxlint": "^1.77.0"
   }
 }
