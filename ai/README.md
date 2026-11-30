@@ -3,8 +3,6 @@
 Layanan FastAPI dan pipeline machine learning untuk mengenali alfabet statis
 BISINDO A-Z dari landmark tangan MediaPipe.
 
-[Kembali ke dokumentasi utama](../README.md)
-
 ## Gambaran umum
 
 Modul ini memiliki dua tanggung jawab terpisah:
@@ -103,40 +101,8 @@ J `0,97`, Y `0,97`, dan R `0,98`. Dengan acceptance policy: accepted accuracy
 Sebagai pembanding, model v5 sebelumnya mencapai `0,7467` pada test-nya dengan
 **P dan S di recall `0,00`**.
 
-## Yang membuat v5 hanya menguasai 18 huruf
-
-Akar masalahnya bukan arsitektur model atau hyperparameter. Di dalam satu sesi
-rekaman, 1-NN sederhana atas fitur yang sama sudah mencapai 97-99%, jadi
-informasinya selalu ada. Yang salah adalah data latihnya.
-
-Enam belas huruf BISINDO memakai dua tangan. Pada korpus Mendeley — kamera
-fisheye dengan penanda duduk jauh, tangan hanya 13,8% lebar frame — MediaPipe
-**sering hanya menemukan satu tangan**. Ketika itu terjadi, blok
-`cross_distances` dan `pair`, yaitu 504 dari 1.179 fitur, serentak menjadi nol
-sementara labelnya tetap huruf penuh. Sekitar 57% data latih "P" berupa artefak
-satu tangan seperti ini, sehingga kelas P runtuh seluruhnya ke Q pada signer
-baru.
-
-Rasio sampel yang jumlah tangannya cocok dengan hurufnya: Talkee 99,1%,
-Kaggle 68,7%, Mendeley 61,7%.
-
-Tiga cacat lain ikut diperbaiki:
-
-- **Aspect ratio tidak dikoreksi.** MediaPipe membagi `x` dengan lebar dan `y`
-  dengan tinggi, sehingga frame 4:3 meregangkan tangan dibanding webcam 16:9.
-  Rasio anatomi lebar telapak terhadap panjang telunjuk terbaca 0,807 pada
-  gambar persegi, 0,723 pada 4:3, dan 0,662 pada Talkee — bukti langsung
-  distorsinya.
-- **Model yang dikirim di-refit pada train+val+test**, sehingga angka yang
-  dipublikasikan menggambarkan model yang tidak pernah di-deploy.
-- **Threshold rejection dikalibrasi pada model yang berbeda** dan membuang 55%
-  frame.
-
-Hipotesis yang diuji dan **terbantahkan**, agar tidak dicoba ulang: mirror
-augmentation tidak menabrakkan kelas mana pun; normalisasi rotasi justru
-menurunkan skor; augmentasi rotasi/anisotropi/noise tidak memperbaiki transfer
-lintas domain; deteksi dua tahap hanya menaikkan kecocokan jumlah tangan dari
-63,1% ke 66,9%.
+Penyebab kegagalan model sebelumnya dan perbaikannya dijelaskan di
+[docs/FITUR_AI.md](../docs/FITUR_AI.md).
 
 ## Preprocessing
 

@@ -1,27 +1,7 @@
-  -- ============================================================
-  -- SignLearn — Migrasi non-destruktif
-  --
-  --   ✅ AMAN dijalankan pada database yang sudah berisi data.
-  --   ✅ Idempoten — boleh dijalankan berulang kali.
-  --   ✅ Transaksional — gagal di tengah = tidak ada perubahan sama sekali.
-  --   ❌ TIDAK menghapus tabel, kolom, atau baris apa pun.
-  --
-  -- Pakai skrip ini bila `courses` (atau tabel lain) sudah berisi data yang
-  -- masih dibutuhkan. Bila database masih kosong, `schema.sql` lebih bersih.
-  --
-  -- ── Kenapa urutannya CREATE TABLE → ADD COLUMN → CREATE INDEX ──
-  --
-  -- Inilah yang memperbaiki ERROR 42703 sebelumnya. `CREATE TABLE IF NOT EXISTS`
-  -- melewati tabel yang sudah ada tanpa memeriksa bentuknya, sehingga kolom baru
-  -- tidak pernah ditambahkan — lalu CREATE INDEX gagal karena kolomnya tiada.
-  --
-  -- Tahap ADD COLUMN di tengah menutup celah itu: apapun kondisi awal tabel,
-  -- setelah tahap 2 seluruh kolom dijamin ada sebelum index dibuat.
-  -- ============================================================
+-- Idempotent migration: safe to run repeatedly on new or existing databases.
 
   BEGIN;
 
-  -- ═══ TAHAP 0 — fungsi trigger ═══════════════════════════════════
   CREATE OR REPLACE FUNCTION set_updated_at()
   RETURNS TRIGGER AS $$
   BEGIN
@@ -29,10 +9,6 @@
     RETURN NEW;
   END;
   $$ LANGUAGE plpgsql;
-
-
-  -- ═══ TAHAP 1 — buat tabel yang belum ada ════════════════════════
-  -- Tabel yang SUDAH ada dilewati; bentuknya diperbaiki di Tahap 2.
 
   CREATE TABLE IF NOT EXISTS roles (
     id          INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -136,12 +112,6 @@
   ALTER TABLE translations ADD COLUMN IF NOT EXISTS created_at      TIMESTAMPTZ DEFAULT NOW();
   ALTER TABLE translations ADD COLUMN IF NOT EXISTS updated_at      TIMESTAMPTZ DEFAULT NOW();
 
-
-  -- ═══ TAHAP 2 — lengkapi kolom yang hilang ═══════════════════════
-  -- `ADD COLUMN IF NOT EXISTS` melewati kolom yang sudah ada, sehingga
-  -- data existing tidak tersentuh sama sekali.
-
-  -- ── users ──────────────────────────────────────────────────────
   ALTER TABLE users ADD COLUMN IF NOT EXISTS role_id               INT;
   ALTER TABLE users ADD COLUMN IF NOT EXISTS phone                 VARCHAR(30);
   ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar                VARCHAR(500);
@@ -149,8 +119,6 @@
   ALTER TABLE users ALTER COLUMN avatar SET DEFAULT 'luna';
   UPDATE users SET avatar = 'luna' WHERE avatar IS NULL OR BTRIM(avatar) = '';
   ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_public_id      VARCHAR(500);
-  -- Default hanya dipakai saat kolom pertama kali ditambahkan agar akun lama
-  -- tetap dapat login. Setelah itu akun baru harus diverifikasi eksplisit.
   ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMPTZ DEFAULT NOW();
   ALTER TABLE users ALTER COLUMN email_verified_at DROP DEFAULT;
   ALTER TABLE users ADD COLUMN IF NOT EXISTS profile               VARCHAR(50) DEFAULT 'general';
@@ -168,17 +136,14 @@
    WHERE created_at IS NOT NULL
      AND join_date IS DISTINCT FROM (created_at AT TIME ZONE 'Asia/Jakarta')::date;
 
-  -- ── refresh_tokens ─────────────────────────────────────────────
   ALTER TABLE refresh_tokens ADD COLUMN IF NOT EXISTS rotated_at TIMESTAMPTZ;
   ALTER TABLE refresh_tokens ADD COLUMN IF NOT EXISTS revoked_at TIMESTAMPTZ;
   ALTER TABLE refresh_tokens ADD COLUMN IF NOT EXISTS remember_me BOOLEAN NOT NULL DEFAULT FALSE;
   ALTER TABLE refresh_tokens ADD COLUMN IF NOT EXISTS user_agent VARCHAR(255);
   ALTER TABLE refresh_tokens ADD COLUMN IF NOT EXISTS ip_address INET;
 
-  -- ── password_reset_tokens ──────────────────────────────────────
   ALTER TABLE password_reset_tokens ADD COLUMN IF NOT EXISTS used_at TIMESTAMPTZ;
 
-  -- ── courses ── (inilah yang menyebabkan ERROR 42703) ───────────
   ALTER TABLE courses ADD COLUMN IF NOT EXISTS title_en        VARCHAR(190);
   ALTER TABLE courses ADD COLUMN IF NOT EXISTS category        VARCHAR(100);
   ALTER TABLE courses ADD COLUMN IF NOT EXISTS level           VARCHAR(20)  DEFAULT 'Pemula';
@@ -192,7 +157,6 @@
   ALTER TABLE courses ADD COLUMN IF NOT EXISTS created_at      TIMESTAMPTZ  DEFAULT NOW();
   ALTER TABLE courses ADD COLUMN IF NOT EXISTS updated_at      TIMESTAMPTZ  DEFAULT NOW();
 
-  -- ── lessons ────────────────────────────────────────────────────
   ALTER TABLE lessons ADD COLUMN IF NOT EXISTS description TEXT;
   ALTER TABLE lessons ADD COLUMN IF NOT EXISTS duration    VARCHAR(30);
   ALTER TABLE lessons ADD COLUMN IF NOT EXISTS video_url   VARCHAR(500);
@@ -201,7 +165,6 @@
   ALTER TABLE lessons ADD COLUMN IF NOT EXISTS created_at  TIMESTAMPTZ DEFAULT NOW();
   ALTER TABLE lessons ADD COLUMN IF NOT EXISTS updated_at  TIMESTAMPTZ DEFAULT NOW();
 
-  -- ── quizzes ────────────────────────────────────────────────────
   ALTER TABLE quizzes ADD COLUMN IF NOT EXISTS lesson_id         BIGINT;
   ALTER TABLE quizzes ADD COLUMN IF NOT EXISTS total_questions   INT         DEFAULT 0;
   ALTER TABLE quizzes ADD COLUMN IF NOT EXISTS min_passing_score INT         DEFAULT 70;
@@ -209,22 +172,14 @@
   ALTER TABLE quizzes ADD COLUMN IF NOT EXISTS created_at        TIMESTAMPTZ DEFAULT NOW();
   ALTER TABLE quizzes ADD COLUMN IF NOT EXISTS updated_at        TIMESTAMPTZ DEFAULT NOW();
 
-  -- ── password_reset_tokens ──────────────────────────────────────
-  -- Kode reset enam digit dibatasi jumlah tebakannya; tanpa kolom ini sejuta
-  -- kemungkinan dapat dihabiskan mesin dalam hitungan menit.
   ALTER TABLE password_reset_tokens ADD COLUMN IF NOT EXISTS attempts SMALLINT NOT NULL DEFAULT 0;
 
-  -- ── quiz_questions ─────────────────────────────────────────────
   ALTER TABLE quiz_questions ADD COLUMN IF NOT EXISTS question_type VARCHAR(30) DEFAULT 'multiple-choice';
   ALTER TABLE quiz_questions ADD COLUMN IF NOT EXISTS options       JSONB       DEFAULT '[]'::jsonb;
   ALTER TABLE quiz_questions ADD COLUMN IF NOT EXISTS correct_index INT         DEFAULT 0;
   ALTER TABLE quiz_questions ADD COLUMN IF NOT EXISTS sort_order    INT         DEFAULT 0;
-  -- Soal `camera-spell` menyimpan jawabannya di sini, bukan di correct_index.
   ALTER TABLE quiz_questions ADD COLUMN IF NOT EXISTS answer_text   VARCHAR(190);
 
-  -- Constraint bentuk jawaban dipasang ulang agar tipe baru ikut diizinkan.
-  -- Soal tanpa kunci jawaban akan selalu dinilai salah, dan peserta tidak
-  -- punya cara memperbaikinya sendiri.
   ALTER TABLE quiz_questions DROP CONSTRAINT IF EXISTS quiz_questions_question_type_check;
   ALTER TABLE quiz_questions DROP CONSTRAINT IF EXISTS chk_question_answer_shape;
   ALTER TABLE quiz_questions ADD  CONSTRAINT quiz_questions_question_type_check
@@ -233,55 +188,36 @@
     (question_type = 'multiple-choice' AND jsonb_array_length(options) >= 2)
     OR
     (question_type = 'camera-spell'
-     -- NULL ~ regex bernilai NULL, dan CHECK lolos saat ekspresinya NULL.
-     -- Tanpa uji IS NOT NULL, soal kamera tanpa kunci jawaban akan diterima
-     -- diam-diam dan tidak akan pernah bisa dijawab benar.
      AND answer_text IS NOT NULL
      AND answer_text ~ '^[A-Z]+( [A-Z]+)*$')
   );
 
-  -- ── lesson_progress ────────────────────────────────────────────
   ALTER TABLE lesson_progress ADD COLUMN IF NOT EXISTS status       VARCHAR(20) DEFAULT 'not_started';
   ALTER TABLE lesson_progress ADD COLUMN IF NOT EXISTS completed_at TIMESTAMPTZ;
   ALTER TABLE lesson_progress ADD COLUMN IF NOT EXISTS updated_at   TIMESTAMPTZ DEFAULT NOW();
 
-  -- ── quiz_results ───────────────────────────────────────────────
   ALTER TABLE quiz_results ADD COLUMN IF NOT EXISTS passed   BOOLEAN     DEFAULT FALSE;
   ALTER TABLE quiz_results ADD COLUMN IF NOT EXISTS answers  JSONB;
   ALTER TABLE quiz_results ADD COLUMN IF NOT EXISTS taken_at TIMESTAMPTZ DEFAULT NOW();
 
-
-  -- ═══ TAHAP 3 — perbaiki tipe kolom ══════════════════════════════
-  -- estimated_hours perlu desimal agar "2,5 jam" dapat disimpan.
-  -- INTEGER → NUMERIC selalu aman; tidak ada data yang hilang.
   ALTER TABLE courses
     ALTER COLUMN estimated_hours TYPE NUMERIC(4,1)
     USING COALESCE(estimated_hours, 0)::NUMERIC(4,1);
 
-
-  -- ═══ TAHAP 4 — isi data wajib sebelum constraint dipasang ═══════
   INSERT INTO roles (name) VALUES ('admin'), ('user')
   ON CONFLICT (name) DO NOTHING;
 
-  -- Baris users lama mungkin belum punya role_id. Diisi 'user' agar
-  -- constraint NOT NULL di bawah tidak gagal.
   UPDATE users
     SET role_id = (SELECT id FROM roles WHERE name = 'user')
   WHERE role_id IS NULL;
 
-  -- Isi nilai default pada baris lama yang kolomnya baru ditambahkan.
   UPDATE courses SET level      = 'Pemula' WHERE level IS NULL;
   UPDATE courses SET sort_order = 0        WHERE sort_order IS NULL;
   UPDATE users   SET status     = 'active' WHERE status IS NULL;
   UPDATE users   SET profile    = 'general' WHERE profile IS NULL;
 
-
-  -- ═══ TAHAP 5 — constraint & foreign key ═════════════════════════
-  -- Dibungkus DO block karena Postgres tidak punya
-  -- "ADD CONSTRAINT IF NOT EXISTS"; menjalankan ulang akan error tanpa ini.
   DO $$
   BEGIN
-    -- Foreign key
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_users_role') THEN
       ALTER TABLE users ADD CONSTRAINT fk_users_role
         FOREIGN KEY (role_id) REFERENCES roles(id);
@@ -337,7 +273,6 @@
         FOREIGN KEY (quiz_id) REFERENCES quizzes(id) ON DELETE CASCADE;
     END IF;
 
-    -- CHECK constraint
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'chk_users_profile') THEN
       ALTER TABLE users ADD CONSTRAINT chk_users_profile
         CHECK (profile IN ('parent', 'deaf', 'general'));
@@ -364,17 +299,12 @@
     END IF;
   END $$;
 
-  -- NOT NULL dipasang setelah Tahap 4 mengisi nilainya.
   ALTER TABLE users   ALTER COLUMN role_id    SET NOT NULL;
   ALTER TABLE users   ALTER COLUMN status     SET NOT NULL;
   ALTER TABLE users   ALTER COLUMN profile    SET NOT NULL;
   ALTER TABLE courses ALTER COLUMN level      SET NOT NULL;
   ALTER TABLE courses ALTER COLUMN sort_order SET NOT NULL;
 
-
-  -- ═══ TAHAP 6 — index ════════════════════════════════════════════
-  -- Terakhir, setelah seluruh kolom dijamin ada. Inilah yang gagal
-  -- pada percobaan sebelumnya.
   CREATE UNIQUE INDEX IF NOT EXISTS uq_users_email_lower  ON users (LOWER(email));
   CREATE INDEX IF NOT EXISTS idx_users_role         ON users (role_id);
   CREATE INDEX IF NOT EXISTS idx_users_status       ON users (status);
@@ -393,8 +323,6 @@
   CREATE INDEX IF NOT EXISTS idx_translations_category ON translations (category);
   CREATE INDEX IF NOT EXISTS idx_translations_aliases ON translations USING GIN (aliases);
 
-
-  -- ═══ TAHAP 7 — trigger updated_at ═══════════════════════════════
   DROP TRIGGER IF EXISTS trg_users_updated_at   ON users;
   DROP TRIGGER IF EXISTS trg_courses_updated_at ON courses;
   DROP TRIGGER IF EXISTS trg_lessons_updated_at ON lessons;
@@ -412,7 +340,6 @@
   CREATE TRIGGER trg_translations_updated_at BEFORE UPDATE ON translations
     FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
-  -- ═══ Premium & pembayaran Midtrans (additive) ════════════════
   CREATE TABLE IF NOT EXISTS subscription_plans (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     name VARCHAR(100) NOT NULL, price NUMERIC(12,2) NOT NULL CHECK(price>=0),
@@ -477,7 +404,6 @@
 
   COMMIT;
 
-  -- ── Verifikasi ─────────────────────────────────────────────────
   SELECT column_name, data_type, is_nullable
     FROM information_schema.columns
   WHERE table_schema = 'public' AND table_name = 'courses'

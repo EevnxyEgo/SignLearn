@@ -1,37 +1,7 @@
--- ============================================================
--- SignLearn — PostgreSQL schema (Supabase)
---
---   ⚠  SKRIP INI MENGHAPUS DAN MEMBUAT ULANG SELURUH TABEL.
---      Jalankan `inspect.sql` lebih dulu untuk memastikan tidak ada
---      data yang masih dibutuhkan.
---
--- Jalankan di Supabase SQL Editor, atau:
---   psql "$DATABASE_URL" -f src/database/schema.sql
---
--- Konvensi:
---   · Kolom snake_case; repository memetakan ke camelCase (API Contract §2.5)
---   · id BIGINT identity; dikirim ke API sebagai STRING (API Contract §2.6)
---   · Seluruh timestamp TIMESTAMPTZ, disimpan UTC
---
--- ── Kenapa DROP, bukan "CREATE TABLE IF NOT EXISTS" ────────────
---
--- Klausa IF NOT EXISTS membuat skrip TERLIHAT idempoten, padahal ia diam-diam
--- melewati tabel yang sudah ada meski bentuknya berbeda. Akibatnya:
---
---     CREATE TABLE IF NOT EXISTS courses (... sort_order ...);   <- DILEWATI
---     CREATE INDEX idx_courses_sort ON courses (sort_order);     <- ERROR 42703
---
--- Errornya muncul jauh dari penyebabnya dan menyesatkan. Selama skema masih
--- berubah-ubah dan belum ada data produksi, membuat ulang dari nol jauh lebih
--- jujur daripada menambal tabel yang bentuknya tidak diketahui.
--- ============================================================
+-- Destructive: drops and recreates every table. Prefer migrate.sql on existing data.
 
 BEGIN;
 
--- ─── Bersihkan ─────────────────────────────────────────────────
--- CASCADE ikut membuang index, constraint, dan trigger milik tabel.
--- Urutan tidak penting karena CASCADE, tetapi ditulis dari yang paling
--- bergantung ke yang paling dasar agar mudah dibaca.
 DROP TABLE IF EXISTS quiz_results          CASCADE;
 DROP TABLE IF EXISTS lesson_quiz_sessions  CASCADE;
 DROP TABLE IF EXISTS payments              CASCADE;
@@ -47,9 +17,6 @@ DROP TABLE IF EXISTS refresh_tokens        CASCADE;
 DROP TABLE IF EXISTS users                 CASCADE;
 DROP TABLE IF EXISTS roles                 CASCADE;
 
--- ─── Trigger updated_at ────────────────────────────────────────
--- Postgres tidak punya padanan ON UPDATE CURRENT_TIMESTAMP milik MySQL,
--- jadi disediakan lewat trigger yang dipakai ulang semua tabel.
 CREATE OR REPLACE FUNCTION set_updated_at()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -58,7 +25,6 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- ─── Users & Roles ─────────────────────────────────────────────
 CREATE TABLE roles (
   id          INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   name        VARCHAR(50) NOT NULL UNIQUE,           -- 'admin' | 'user'
@@ -81,8 +47,6 @@ CREATE TABLE users (
                  CHECK (status IN ('active', 'inactive', 'suspended')),
   auth_version   INTEGER NOT NULL DEFAULT 0,
 
-  -- Perlindungan brute-force. Dikunci per akun, bukan hanya per IP,
-  -- karena serangan terdistribusi memakai ribuan IP untuk satu email.
   failed_login_attempts SMALLINT NOT NULL DEFAULT 0,
   locked_until          TIMESTAMPTZ,
 
@@ -91,9 +55,6 @@ CREATE TABLE users (
   updated_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Email unik case-insensitive. Tanpa ini "Rina@x.com" dan "rina@x.com"
--- menjadi dua akun berbeda, dan pengguna tidak akan pernah paham kenapa
--- login-nya gagal.
 CREATE UNIQUE INDEX uq_users_email_lower ON users (LOWER(email));
 CREATE INDEX idx_users_role   ON users (role_id);
 CREATE INDEX idx_users_status ON users (status);
@@ -102,26 +63,12 @@ CREATE TRIGGER trg_users_updated_at
   BEFORE UPDATE ON users
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- ─── Refresh tokens (stateful) ─────────────────────────────────
---
--- Access token stateless (JWT, 15 menit). Refresh token STATEFUL dan
--- disimpan di sini. Tiga alasan:
---
---   1. Dapat dicabut seketika. JWT stateless tidak bisa — ia sah sampai
---      kedaluwarsa, meskipun akun sudah di-suspend.
---   2. Rotasi + deteksi pemakaian ulang (lihat kolom rotated_at).
---   3. Disimpan sebagai HASH. Bocornya database tidak memberi penyerang
---      satu pun sesi yang dapat dipakai.
 CREATE TABLE refresh_tokens (
   id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   user_id     BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
 
-  -- SHA-256 dari token acak. Token mentah hanya ada di cookie klien.
   token_hash  CHAR(64) NOT NULL UNIQUE,
 
-  -- Semua token turunan dari satu login berbagi family_id yang sama.
-  -- Ketika token yang sudah dirotasi dipakai lagi (indikasi pencurian),
-  -- SELURUH family dicabut sekaligus.
   family_id   UUID NOT NULL,
 
   expires_at  TIMESTAMPTZ NOT NULL,
@@ -137,11 +84,6 @@ CREATE INDEX idx_refresh_user    ON refresh_tokens (user_id);
 CREATE INDEX idx_refresh_family  ON refresh_tokens (family_id);
 CREATE INDEX idx_refresh_expires ON refresh_tokens (expires_at);
 
--- ─── Password reset tokens ─────────────────────────────────────
--- `token_hash` memuat SHA-256 dari `userId:kode`, bukan kode mentah. Kode enam
--- digit hanya punya sejuta kemungkinan; tanpa mengikatnya ke pemilik, satu
--- tebakan yang cocok akan membuka reset milik pengguna mana saja yang sedang
--- aktif. `attempts` membakar kode setelah beberapa tebakan salah.
 CREATE TABLE password_reset_tokens (
   id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   user_id     BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -154,7 +96,6 @@ CREATE TABLE password_reset_tokens (
 
 CREATE INDEX idx_reset_user ON password_reset_tokens (user_id);
 
--- ─── Registration email verification ──────────────────────────
 CREATE TABLE email_verification_tokens (
   id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   user_id     BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -168,7 +109,6 @@ CREATE TABLE email_verification_tokens (
 CREATE INDEX idx_email_verification_user
   ON email_verification_tokens (user_id, created_at DESC);
 
--- ─── Courses, Lessons, Quizzes ─────────────────────────────────
 CREATE TABLE courses (
   id               BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   title            VARCHAR(190) NOT NULL,
@@ -230,11 +170,6 @@ CREATE TRIGGER trg_quizzes_updated_at
   BEFORE UPDATE ON quizzes
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- `camera-spell` menilai peragaan abjad BISINDO lewat webcam: jawabannya ada di
--- `answer_text`, bukan `correct_index`, dan `options` tetap kosong. Constraint
--- di bawah menolak baris yang tipenya tidak cocok dengan kolom jawabannya,
--- karena soal tanpa kunci akan selalu dinilai salah dan peserta tidak punya
--- cara memperbaikinya sendiri.
 CREATE TABLE quiz_questions (
   id            BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   quiz_id       BIGINT NOT NULL REFERENCES quizzes(id) ON DELETE CASCADE,
@@ -248,12 +183,7 @@ CREATE TABLE quiz_questions (
   CONSTRAINT chk_question_answer_shape CHECK (
     (question_type = 'multiple-choice' AND jsonb_array_length(options) >= 2)
     OR
-    -- Hanya A-Z dan spasi tunggal: model hanya mengenali 26 huruf statis, jadi
-    -- angka atau tanda baca akan membuat soal yang mustahil diselesaikan.
     (question_type = 'camera-spell'
-     -- NULL ~ regex bernilai NULL, dan CHECK lolos saat ekspresinya NULL.
-     -- Tanpa uji IS NOT NULL, soal kamera tanpa kunci jawaban akan diterima
-     -- diam-diam dan tidak akan pernah bisa dijawab benar.
      AND answer_text IS NOT NULL
      AND answer_text ~ '^[A-Z]+( [A-Z]+)*$')
   )
@@ -261,7 +191,6 @@ CREATE TABLE quiz_questions (
 
 CREATE INDEX idx_questions_quiz ON quiz_questions (quiz_id, sort_order);
 
--- ─── Progress & Results ────────────────────────────────────────
 CREATE TABLE lesson_progress (
   id           BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   user_id      BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -297,7 +226,6 @@ CREATE TABLE lesson_quiz_sessions (
 );
 CREATE INDEX idx_lesson_quiz_sessions_user ON lesson_quiz_sessions(user_id,created_at DESC);
 
--- ─── Premium & Midtrans ───────────────────────────────────────
 CREATE TABLE subscription_plans (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
@@ -333,7 +261,6 @@ CREATE TRIGGER trg_subscriptions_updated_at BEFORE UPDATE ON subscriptions FOR E
 CREATE TRIGGER trg_payments_updated_at BEFORE UPDATE ON payments FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 INSERT INTO subscription_plans(name,price,duration_days,status) VALUES('Premium',29000,30,'active');
 
--- ─── BISINDO Translation Bank ──────────────────────────────────
 CREATE TABLE translations (
   id              BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   word            VARCHAR(120) NOT NULL,
@@ -359,7 +286,6 @@ CREATE TRIGGER trg_translations_updated_at
   BEFORE UPDATE ON translations
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- ─── Seed peran ────────────────────────────────────────────────
 INSERT INTO roles (name) VALUES ('admin'), ('user')
 ON CONFLICT (name) DO NOTHING;
 
