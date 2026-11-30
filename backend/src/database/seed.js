@@ -107,7 +107,7 @@ async function seedTranslations() {
   for (const item of SAMPLE_TRANSLATIONS) {
     await query(
       `INSERT INTO translations (word, normalized_word, translation, category, aliases)
-       VALUES ($1, LOWER($1), $2, $3, $4)
+       VALUES ($1::text, LOWER($1::text), $2, $3, $4)
        ON CONFLICT (normalized_word) DO NOTHING`,
       [item.word, item.translation, item.category, item.aliases],
     );
