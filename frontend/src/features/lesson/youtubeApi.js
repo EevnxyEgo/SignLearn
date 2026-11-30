@@ -49,4 +49,3 @@ export function loadYouTubeApi({ timeoutMs = LOAD_TIMEOUT_MS } = {}) {
 }
 
 export const EMBED_BLOCKED_CODES = new Set([101, 150]);
-export const NOT_FOUND_CODES = new Set([2, 5, 100]);

@@ -21,12 +21,7 @@ import {
   PlayIcon,
   StarIcon,
 } from "../../components/ui/Icons";
-
-const PROFILE_LABEL = {
-  parent: "Orang Tua",
-  deaf: "Pelajar Tunarungu",
-  general: "Pelajar Umum",
-};
+import { PROFILE_LABELS } from "../../constants/app";
 
 const MASCOT_GREETINGS = [
   "Siap belajar BISINDO hari ini?",
@@ -165,7 +160,7 @@ export default function UserDashboard() {
 
             <div className="dashboard-hero-chips">
               <span className="user-chip">
-                {PROFILE_LABEL[currentUser?.profileType] || "Pelajar"}
+                {PROFILE_LABELS[currentUser?.profileType] || "Pelajar"}
               </span>
               {stats?.streakDays > 0 && (
                 <span className="user-chip user-chip-fire">🔥 {stats.streakDays} hari streak</span>

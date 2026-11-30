@@ -49,8 +49,6 @@ export function thumbnailUrl(videoId, quality = "maxresdefault") {
 
 export const THUMBNAIL_QUALITY_CHAIN = ["maxresdefault", "sddefault", "hqdefault"];
 
-export const FALLBACK_THUMBNAIL_QUALITY = "hqdefault";
-
 export function watchUrl(videoId) {
   return `https://www.youtube.com/watch?v=${videoId}`;
 }

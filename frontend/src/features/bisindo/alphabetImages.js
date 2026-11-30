@@ -20,7 +20,3 @@ export function letterImage(char) {
   if (typeof char !== "string" || char.length !== 1) return null;
   return byLetter[char.toUpperCase()] ?? null;
 }
-
-export function isAlphabetComplete() {
-  return LETTERS.every((letter) => Boolean(byLetter[letter]));
-}

@@ -4,10 +4,6 @@ export async function getLessons(courseId, params = {}) {
   return request({ url: `/courses/${courseId}/lessons`, params });
 }
 
-export async function getLessonById(courseId, lessonId) {
-  return request({ url: `/courses/${courseId}/lessons/${lessonId}` });
-}
-
 export async function createLesson(courseId, data) {
   const payload = await request({ method: "post", url: `/courses/${courseId}/lessons`, data });
   return payload.lesson;

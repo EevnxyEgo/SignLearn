@@ -1,11 +1,6 @@
 import { request } from "./api";
 import { uploadImage } from "./mediaService";
 
-export async function getProfile() {
-  const payload = await request({ url: "/users/profile" });
-  return payload.user;
-}
-
 export async function updateProfile(data) {
   const payload = await request({ method: "put", url: "/users/profile", data });
   return payload.user;
@@ -18,10 +13,6 @@ export async function uploadProfileAvatar(file) {
 
 export async function getUsers(params = {}) {
   return request({ url: "/users", params });
-}
-
-export async function getUserById(userId) {
-  return request({ url: `/users/${userId}` });
 }
 
 export async function updateUser(userId, data) {

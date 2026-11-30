@@ -39,18 +39,10 @@ export function resendEmailVerification(email) {
   });
 }
 
+/** Logs out locally even when the server cannot be reached. */
 export async function logout() {
-  try {
-    await request({ method: "post", url: "/auth/logout" });
-  } catch {
-  } finally {
-    clearAccessToken();
-  }
-}
-
-export async function getCurrentUser() {
-  const payload = await request({ url: "/auth/me" });
-  return payload.user;
+  await request({ method: "post", url: "/auth/logout" }).catch(() => null);
+  clearAccessToken();
 }
 
 export async function requestPasswordReset(email) {
@@ -71,9 +63,4 @@ export async function changePassword(currentPassword, newPassword) {
     url: "/auth/change-password",
     data: { currentPassword, newPassword },
   });
-}
-
-export async function listSessions() {
-  const payload = await request({ url: "/auth/sessions" });
-  return payload.items;
 }

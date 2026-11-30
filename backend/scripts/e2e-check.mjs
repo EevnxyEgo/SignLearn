@@ -41,10 +41,7 @@ async function call(method, path, { token, body } = {}) {
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 
-  let json = null;
-  try {
-    json = await res.json();
-  } catch {}
+  const json = await res.json().catch(() => null);
   return { status: res.status, body: json, data: json?.data ?? null };
 }
 

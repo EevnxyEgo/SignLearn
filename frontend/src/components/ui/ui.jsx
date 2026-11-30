@@ -204,19 +204,6 @@ export function StatCard({ label, value, icon, color = "var(--primary)", trend, 
   );
 }
 
-export function EmptyState({ icon, title, description, action }) {
-  return (
-    <div className="flex flex-col items-center justify-center py-16 text-center">
-      <div className="w-16 h-16 bg-[var(--surface-3)] rounded-2xl flex items-center justify-center text-[var(--text-subtle)] mb-4">
-        {icon}
-      </div>
-      <h3 className="text-base font-semibold text-[var(--text)] mb-1">{title}</h3>
-      {description && <p className="text-sm text-[var(--text-muted)] max-w-xs">{description}</p>}
-      {action && <div className="mt-4">{action}</div>}
-    </div>
-  );
-}
-
 export function Alert({ type, message, onClose }) {
   const styles = {
     success: {
@@ -356,45 +343,6 @@ export function Modal({ open, onClose, title, children, size = "md" }) {
   );
 }
 
-export function Table({ columns, rows, onRowClick }) {
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full">
-        <thead>
-          <tr className="border-b border-[var(--border)]">
-            {columns.map((col) => (
-              <th
-                key={col.key}
-                className="px-4 py-3 text-left text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wide"
-                style={col.width ? { width: col.width } : {}}
-              >
-                {col.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, i) => (
-            <tr
-              key={i}
-              className={`border-b border-[var(--border-light)] last:border-0 ${
-                onRowClick ? "cursor-pointer hover:bg-[var(--surface-2)]" : ""
-              } transition-colors`}
-              onClick={() => onRowClick?.(i)}
-            >
-              {columns.map((col) => (
-                <td key={col.key} className="px-4 py-3.5 text-sm text-[var(--text)]">
-                  {row[col.key]}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 export function Toggle({ checked, onChange, label, ariaLabel }) {
   return (
     <label className="portal-toggle-wrap">
@@ -410,49 +358,6 @@ export function Toggle({ checked, onChange, label, ariaLabel }) {
       </button>
       {label && <span className="portal-toggle-label">{label}</span>}
     </label>
-  );
-}
-
-export function SectionHeader({ title, subtitle, action }) {
-  return (
-    <div className="flex items-start justify-between mb-6">
-      <div>
-        <h2 className="text-xl font-bold text-[var(--text)]">{title}</h2>
-        {subtitle && <p className="text-sm text-[var(--text-muted)] mt-0.5">{subtitle}</p>}
-      </div>
-      {action && <div>{action}</div>}
-    </div>
-  );
-}
-
-export function Tabs({ tabs, active, onChange }) {
-  return (
-    <div className="flex gap-1 p-1 bg-[var(--surface-3)] rounded-xl">
-      {tabs.map((tab) => (
-        <button
-          key={tab.id}
-          onClick={() => onChange(tab.id)}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-150 ${
-            active === tab.id
-              ? "bg-[var(--surface)] text-[var(--primary)] shadow-sm"
-              : "text-[var(--text-muted)] hover:text-[var(--text)]"
-          }`}
-        >
-          {tab.label}
-          {tab.count !== undefined && (
-            <span
-              className={`text-xs px-1.5 py-0.5 rounded-full ${
-                active === tab.id
-                  ? "bg-[var(--primary-light)] text-[var(--primary)]"
-                  : "bg-[var(--border)] text-[var(--text-muted)]"
-              }`}
-            >
-              {tab.count}
-            </span>
-          )}
-        </button>
-      ))}
-    </div>
   );
 }
 
@@ -525,8 +430,4 @@ export function FloatingShapes({ count = 6, className = "" }) {
       ))}
     </div>
   );
-}
-
-export function SectionLabel({ children, className = "" }) {
-  return <p className={`section-label ${className}`}>{children}</p>;
 }

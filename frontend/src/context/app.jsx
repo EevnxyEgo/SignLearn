@@ -7,59 +7,13 @@ import * as quizService from "../services/quizService";
 import * as userService from "../services/userService";
 import * as subscriptionService from "../services/subscriptionService";
 import { bootstrapSession, onAuthFailure, normalizeError } from "../services/api";
-import { getCourseThumbnail } from "../utils/courseThumbnail";
+import { mergeCourseAccess, toUiCourse, toUiUser } from "./appMappers";
 
 const AppContext = createContext(null);
 
-function toUiUser(user) {
-  if (!user) return null;
-  return {
-    ...user,
-    profileType: user.profile ?? "general",
-  };
-}
-
-function toUiCourse(course) {
-  return {
-    ...course,
-    thumbnail: getCourseThumbnail(course),
-    completedLessons: course.progress?.completedLessons ?? 0,
-    startedLessons: course.progress?.startedLessons ?? 0,
-    percent: course.progress?.percent ?? 0,
-    learningStatus: course.progress?.status ?? "not_started",
-    lastAccessedAt: course.progress?.lastAccessedAt ?? null,
-  };
-}
-
-function mergeCourseAccess(detail, access) {
-  if (!detail) return null;
-
-  const byId = new Map((access ?? []).map((a) => [a.id, a]));
-  let currentAssigned = false;
-
-  const lessons = (detail.lessons ?? []).map((lesson) => {
-    const a = byId.get(lesson.id);
-    const status = a?.status ?? lesson.status ?? "not_started";
-
-    let uiStatus = status;
-    if (!currentAssigned && status !== "completed") {
-      uiStatus = "current";
-      currentAssigned = true;
-    } else if (status !== "completed") {
-      uiStatus = "available";
-    }
-
-    return {
-      ...lesson,
-      status: uiStatus,
-      rawStatus: status,
-      isAccessible: true,
-      lockReason: a?.lockReason ?? null,
-      lockMessage: a?.lockMessage ?? null,
-    };
-  });
-
-  return { ...toUiCourse(detail.course), lessons, quizzes: detail.quizzes ?? [] };
+function toFailure(error) {
+  const { message, code, errors } = normalizeError(error);
+  return { success: false, message, code, errors };
 }
 
 export function AppProvider({ children }) {
@@ -113,14 +67,24 @@ export function AppProvider({ children }) {
     }
   }, []);
 
-  const loadFor = useCallback(
+  const beginSession = useCallback(
     async (user) => {
-      if (!user) return;
+      setCurrentUser(toUiUser(user));
       if (user.role === "admin") await loadAdminData();
       else await Promise.all([loadLearnerData(), refreshSubscription()]);
     },
     [loadAdminData, loadLearnerData, refreshSubscription],
   );
+
+  const clearSession = useCallback(() => {
+    setCurrentUser(null);
+    setCourses([]);
+    setUsers([]);
+    setDashboard(null);
+    setProgress(null);
+    setSubscriptionState(null);
+    navigate("/login");
+  }, [navigate]);
 
   useEffect(() => {
     let cancelled = false;
@@ -129,42 +93,31 @@ export function AppProvider({ children }) {
       const user = await bootstrapSession();
       if (cancelled) return;
 
-      if (user) {
-        setCurrentUser(toUiUser(user));
-        await loadFor(user);
-      }
+      if (user) await beginSession(user);
       if (!cancelled) setBooting(false);
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [loadFor]);
+  }, [beginSession]);
 
   useEffect(() => {
-    onAuthFailure(() => {
-      setCurrentUser(null);
-      setCourses([]);
-      setDashboard(null);
-      setProgress(null);
-      navigate("/login");
-    });
-  }, [navigate]);
+    onAuthFailure(clearSession);
+  }, [clearSession]);
 
   const login = useCallback(
     async (email, password, remember = false) => {
       try {
         const user = await authService.login(email, password, remember);
-        setCurrentUser(toUiUser(user));
-        await loadFor(user);
+        await beginSession(user);
         navigate(user.role === "admin" ? "/admin/dashboard" : "/dashboard");
         return { success: true, message: "" };
       } catch (error) {
-        const e = normalizeError(error);
-        return { success: false, message: e.message, code: e.code, errors: e.errors };
+        return toFailure(error);
       }
     },
-    [loadFor, navigate],
+    [beginSession, navigate],
   );
 
   const register = useCallback(
@@ -174,52 +127,33 @@ export function AppProvider({ children }) {
         if (result.verificationRequired) {
           return { success: true, ...result };
         }
-        const user = result.user;
-        setCurrentUser(toUiUser(user));
-        await loadFor(user);
+        await beginSession(result.user);
         return { success: true, verificationRequired: false, message: "" };
       } catch (error) {
-        const e = normalizeError(error);
-        return { success: false, message: e.message, code: e.code, errors: e.errors };
+        return toFailure(error);
       }
     },
-    [loadFor],
+    [beginSession],
   );
 
   const verifyEmail = useCallback(
     async (email, code) => {
       try {
         const user = await authService.verifyEmail(email, code);
-        setCurrentUser(toUiUser(user));
-        await loadFor(user);
+        await beginSession(user);
         navigate("/dashboard");
         return { success: true, user };
       } catch (error) {
-        const failure = normalizeError(error);
-        return {
-          success: false,
-          message: failure.message,
-          code: failure.code,
-          errors: failure.errors,
-        };
+        return toFailure(error);
       }
     },
-    [loadFor, navigate],
+    [beginSession, navigate],
   );
 
   const logout = useCallback(async () => {
-    try {
-      await authService.logout();
-    } catch {}
-
-    setCurrentUser(null);
-    setCourses([]);
-    setUsers([]);
-    setDashboard(null);
-    setProgress(null);
-    setSubscriptionState(null);
-    navigate("/login");
-  }, [navigate]);
+    await authService.logout();
+    clearSession();
+  }, [clearSession]);
 
   const updateProfile = useCallback(async (data) => {
     try {
@@ -242,8 +176,7 @@ export function AppProvider({ children }) {
       );
       return { success: true, message: "" };
     } catch (error) {
-      const e = normalizeError(error);
-      return { success: false, message: e.message, errors: e.errors };
+      return toFailure(error);
     }
   }, []);
 
@@ -253,12 +186,7 @@ export function AppProvider({ children }) {
       setCurrentUser((previous) => toUiUser({ ...previous, ...user }));
       return { success: true, user };
     } catch (error) {
-      const failure = normalizeError(error);
-      return {
-        success: false,
-        message: failure.message,
-        errors: failure.errors,
-      };
+      return toFailure(error);
     }
   }, []);
 
@@ -292,10 +220,12 @@ export function AppProvider({ children }) {
 
   const startLesson = useCallback(
     async (lessonId) => {
-      try {
-        await progressService.updateLessonProgress(lessonId, "in_progress");
-        await loadLearnerData();
-      } catch {}
+      // Marking a lesson as started is best-effort; the lesson stays usable if it fails.
+      const started = await progressService
+        .updateLessonProgress(lessonId, "in_progress")
+        .then(() => true)
+        .catch(() => false);
+      if (started) await loadLearnerData();
     },
     [loadLearnerData],
   );
@@ -308,8 +238,7 @@ export function AppProvider({ children }) {
         if (selectedCourseId) await selectCourse(selectedCourseId);
         return { success: true };
       } catch (error) {
-        const e = normalizeError(error);
-        return { success: false, message: e.message, code: e.code };
+        return toFailure(error);
       }
     },
     [loadLearnerData, selectCourse, selectedCourseId],
@@ -330,8 +259,7 @@ export function AppProvider({ children }) {
         await loadLearnerData();
         return { success: true, result };
       } catch (error) {
-        const e = normalizeError(error);
-        return { success: false, message: e.message, code: e.code, errors: e.errors };
+        return toFailure(error);
       }
     },
     [loadLearnerData],

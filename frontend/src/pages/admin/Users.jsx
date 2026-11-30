@@ -5,6 +5,7 @@ import { adminService, userService } from "../../services";
 import { useAdminResource, useFlash, runMutation, fieldErrors } from "../../hooks/useAdminResource";
 import { useApp } from "../../context/app";
 import { SignLearnAvatar } from "../../components/common/SignLearnAvatar";
+import { PROFILE_LABELS } from "../../constants/app";
 
 const STATUS_FILTERS = [
   { id: "all", label: "Semua" },
@@ -12,12 +13,6 @@ const STATUS_FILTERS = [
   { id: "inactive", label: "Nonaktif" },
   { id: "suspended", label: "Ditangguhkan" },
 ];
-
-const PROFILE_LABEL = {
-  general: "Pelajar Umum",
-  parent: "Orang Tua",
-  deaf: "Tunarungu",
-};
 
 const STATUS_LABEL = {
   active: "Aktif",
@@ -293,7 +288,7 @@ export default function AdminUsers() {
                   </td>
                   <td className="px-4 py-4">
                     <span className="text-xs text-[var(--text-muted)]">
-                      {PROFILE_LABEL[user.profile] ?? user.profile}
+                      {PROFILE_LABELS[user.profile] ?? user.profile}
                     </span>
                   </td>
                   <td className="px-4 py-4">

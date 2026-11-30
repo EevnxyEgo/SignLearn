@@ -78,10 +78,7 @@ export async function call(path, { method = "GET", body, token, jar } = {}) {
 
   jar?.absorb(res);
 
-  let json = null;
-  try {
-    json = await res.json();
-  } catch {}
+  const json = await res.json().catch(() => null);
 
   return { status: res.status, body: json, data: json?.data ?? null };
 }

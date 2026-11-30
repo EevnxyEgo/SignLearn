@@ -11,5 +11,3 @@ export const confirmPayment = (orderId, action) =>
     url: `/subscription/payments/${encodeURIComponent(orderId)}/confirm`,
     data: { action },
   });
-export const adminGetSubscriptions = () => request({ url: "/admin/subscriptions" });
-export const adminGetPayments = () => request({ url: "/admin/payments" });
