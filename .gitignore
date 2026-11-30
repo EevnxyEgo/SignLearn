@@ -29,6 +29,7 @@ logs/
 .claude-replay.*
 .impeccable/
 .tmp-*
+.playwright-mcp/
 
 # Python
 __pycache__/
