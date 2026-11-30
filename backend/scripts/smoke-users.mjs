@@ -1,11 +1,4 @@
 #!/usr/bin/env node
-/**
- * Smoke test modul Users & Profile — API Contract §7.1-7.6.
- *
- *   npm run smoke:users
- *
- * Membutuhkan SEED_ADMIN_PASSWORD karena separuh endpoint di sini khusus admin.
- */
 
 import {
   call, check, section, summary, requireServer,
@@ -21,7 +14,6 @@ async function main() {
   const admin = await loginAdmin();
   await grantPremiumFixture(victim.id);
 
-  // ── GET /users/profile ─────────────────────────────────────────────────
   section("GET /users/profile");
 
   const anonProfile = await call("/users/profile");
@@ -43,7 +35,6 @@ async function main() {
     profile.data?.user?.joinDate,
   );
 
-  // ── PUT /users/profile ─────────────────────────────────────────────────
   section("PUT /users/profile");
 
   const anonUpdate = await call("/users/profile", { method: "PUT", body: { name: "Anon" } });
@@ -62,8 +53,6 @@ async function main() {
   const persisted = await call("/users/profile", { token: learner.token });
   check("perubahan benar-benar persisten", persisted.data?.user?.name === "Rina Wijaya");
 
-  // Kontrak §7.2: field terlarang DIABAIKAN diam-diam, bukan ditolak — supaya
-  // klien lama tidak rusak ketika field baru ditambahkan.
   const escalate = await call("/users/profile", {
     token: learner.token,
     method: "PUT",
@@ -84,15 +73,11 @@ async function main() {
   });
   check("nama terlalu pendek ditolak", shortName.status === 422, `${shortName.status}`);
 
-  // Regresi: `body.name.trim()` pada nilai non-string melempar TypeError dan
-  // menghasilkan 500, bukan 422 yang seharusnya.
   const numericName = await call("/users/profile", {
     token: learner.token, method: "PUT", body: { name: 12345 },
   });
   check("nama non-string ditolak 422 (bukan 500)", numericName.status === 422, `${numericName.status}`);
 
-  // Regresi: kolom `avatar` adalah VARCHAR(20); tanpa validasi panjang,
-  // PostgreSQL melempar 22001 dan pengguna menerima 500.
   const longAvatar = await call("/users/profile", {
     token: learner.token, method: "PUT", body: { avatar: "X".repeat(50) },
   });
@@ -108,7 +93,6 @@ async function main() {
   });
   check("body tanpa field yang dapat diubah ditolak", emptyUpdate.status === 422, `${emptyUpdate.status}`);
 
-  // ── GET /users — admin ─────────────────────────────────────────────────
   section("GET /users — admin");
 
   const anonList = await call("/users");
@@ -161,7 +145,6 @@ async function main() {
   const sorted = await call("/users?sortBy=name&sortDir=asc", { token: admin.token });
   check("sortBy yang diizinkan diterima", sorted.status === 200, `${sorted.status}`);
 
-  // ── GET /users/:id — admin ─────────────────────────────────────────────
   section("GET /users/:id — admin");
 
   const userDetailAsUser = await call(`/users/${victim.id}`, { token: learner.token });
@@ -181,7 +164,6 @@ async function main() {
   check("id bukan angka ditolak rapi (bukan 500)", badId.status === 404 || badId.status === 422,
     `${badId.status}`);
 
-  // ── PUT /users/:id — admin ─────────────────────────────────────────────
   section("PUT /users/:id — admin");
 
   const editAsUser = await call(`/users/${victim.id}`, {
@@ -202,7 +184,6 @@ async function main() {
       activeTokenAfterSuspend.body?.code === "ACCOUNT_SUSPENDED",
     `${activeTokenAfterSuspend.status} ${activeTokenAfterSuspend.body?.code ?? ""}`);
 
-  // Akun yang ditangguhkan harus benar-benar tidak dapat masuk.
   const suspendedLogin = await call("/auth/login", {
     method: "POST", body: { email: victim.email, password: TEST_PASSWORD },
   });
@@ -225,7 +206,6 @@ async function main() {
   });
   check("peran dapat diturunkan kembali", demoteBack.data?.user?.role === "user");
 
-  // Kontrak §7.5 — tanpa penjaga ini, admin terakhir dapat mengunci dirinya keluar.
   const selfDemote = await call(`/users/${admin.id}`, {
     token: admin.token, method: "PUT", body: { role: "user" },
   });
@@ -269,7 +249,6 @@ async function main() {
   });
   check("mengubah id tidak ada = 404", editMissing.status === 404, `${editMissing.status}`);
 
-  // ── DELETE /users/:id — admin ──────────────────────────────────────────
   section("DELETE /users/:id — admin");
 
   const deleteAsUser = await call(`/users/${victim.id}`, {
@@ -285,8 +264,6 @@ async function main() {
   check("admin dapat menghapus pengguna", removed.status === 200, `${removed.status}`);
   check("data null sesuai §7.6", removed.data === null);
 
-  // Soft delete: baris HARUS masih ada. Hard delete akan meng-cascade
-  // lesson_progress dan quiz_results — riwayat belajar hilang permanen.
   const afterDelete = await call(`/users/${victim.id}`, { token: admin.token });
   check("baris TIDAK dihapus (soft delete)", afterDelete.status === 200, `${afterDelete.status}`);
   check("status menjadi inactive", afterDelete.data?.user?.status === "inactive",

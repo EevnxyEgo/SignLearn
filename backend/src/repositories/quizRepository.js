@@ -1,12 +1,5 @@
 import { query, withTransaction } from "../config/database.js";
 
-/**
- * Repository kuis dan pertanyaan.
- *
- * Satu-satunya lapisan yang mengetahui nama kolom SQL; service bekerja
- * dengan objek camelCase (API Contract §2.5).
- */
-
 const QUIZ_COLUMNS = `
   id, course_id, lesson_id, title, total_questions,
   min_passing_score, duration_seconds, created_at, updated_at
@@ -27,14 +20,6 @@ export function toQuizDto(row) {
   };
 }
 
-/**
- * Memetakan pertanyaan ke DTO.
- *
- * ⚠ `includeAnswer` menentukan apakah `correctIndex` ikut. Ia HANYA boleh
- * true untuk peran admin. Kunci jawaban di respons berarti kuis dapat
- * diselesaikan dari DevTools tanpa menonton satu pelajaran pun — dan itu
- * membuat seluruh mekanisme KKM tidak bermakna (API Contract §5.5).
- */
 export function toQuestionDto(row, includeAnswer = false) {
   if (!row) return null;
   const dto = {
@@ -47,18 +32,9 @@ export function toQuestionDto(row, includeAnswer = false) {
   };
   if (includeAnswer) dto.correctIndex = Number(row.correct_index);
 
-  // `answerText` ikut untuk semua peran, dan itu disengaja: pada soal
-  // camera-spell kata targetnya ADALAH soalnya — peserta harus melihat kata
-  // apa yang diminta untuk dieja. Tantangannya memeragakan, bukan menebak,
-  // sehingga menyembunyikannya justru membuat soal mustahil dikerjakan.
-  //
-  // Konsekuensinya jujur: skor soal kamera tidak antimanipulasi lewat
-  // DevTools. Menutup celah itu menuntut verifikasi frame di sisi server.
   if (row.question_type === "camera-spell") dto.answerText = row.answer_text ?? null;
   return dto;
 }
-
-// ─── Kuis: baca ──────────────────────────────────────────────────────────
 
 export async function findByCourse(courseId, { limit = 20, offset = 0 } = {}) {
   const { rows } = await query(
@@ -77,11 +53,6 @@ export async function countByCourse(courseId) {
   return rows[0].total;
 }
 
-/**
- * Daftar kuis beserta ringkasan percobaan satu pengguna.
- *
- * Agregasi dilakukan dalam satu query, bukan N+1 per kuis.
- */
 export async function findByCourseWithAttempts(courseId, userId, { limit = 20, offset = 0 } = {}) {
   const { rows } = await query(
     `SELECT ${QUIZ_COLUMNS.split(",").map((c) => `q.${c.trim()}`).join(", ")},
@@ -122,8 +93,6 @@ export async function findById(id) {
   return toQuizDto(rows[0]);
 }
 
-// ─── Pertanyaan: baca ────────────────────────────────────────────────────
-
 export async function findQuestions(quizId, includeAnswer = false) {
   const { rows } = await query(
     `SELECT id, quiz_id, question, question_type, options, correct_index, answer_text, sort_order
@@ -157,12 +126,6 @@ export async function findQuizSession(id,userId,quizId){const{rows}=await query(
 
 export async function findAnswerKeyByIds(quizId,questionIds){const{rows}=await query(`SELECT id,question_type,correct_index,answer_text,jsonb_array_length(options) option_count FROM quiz_questions WHERE quiz_id=$1 AND id=ANY($2::bigint[]) ORDER BY array_position($2::bigint[],id)`,[quizId,questionIds]);return rows.map(r=>({id:String(r.id),questionType:r.question_type,correctIndex:Number(r.correct_index),answerText:r.answer_text??null,optionCount:Number(r.option_count)}));}
 
-/**
- * Kunci jawaban saja — untuk penilaian di server.
- *
- * Dipisahkan dari `findQuestions` agar jalur penilaian tidak pernah
- * bergantung pada flag boolean yang bisa salah dilewatkan.
- */
 export async function findAnswerKey(quizId) {
   const { rows } = await query(
     `SELECT id, question_type, correct_index, answer_text,
@@ -187,8 +150,6 @@ export async function findQuestionById(id) {
   );
   return rows[0] ? toQuestionDto(rows[0], true) : null;
 }
-
-// ─── Kuis: tulis ─────────────────────────────────────────────────────────
 
 export async function create(courseId, data) {
   const { rows } = await query(
@@ -246,9 +207,6 @@ export async function hasResults(quizId) {
   return rows.length > 0;
 }
 
-// ─── Pertanyaan: tulis ───────────────────────────────────────────────────
-
-/** Membuat pertanyaan dan menyelaraskan `quizzes.total_questions`. */
 export async function createQuestion(quizId, data) {
   return withTransaction(async (client) => {
     let sortOrder = data.sortOrder;
@@ -260,10 +218,6 @@ export async function createQuestion(quizId, data) {
       sortOrder = rows[0].next;
     }
 
-    // Kedua tipe soal memakai tabel yang sama tetapi kolom jawaban yang
-    // berbeda. Kolom milik tipe yang tidak dipakai diisi nilai netral, bukan
-    // dibiarkan menerima input, supaya tidak ada baris yang punya dua kunci
-    // jawaban yang bisa saling bertentangan.
     const questionType = data.questionType ?? "multiple-choice";
     const isSpell = questionType === "camera-spell";
 
@@ -315,9 +269,6 @@ export async function updateQuestion(id, data) {
     sets.push(`options = $${values.length}::jsonb`);
   }
 
-  // Berpindah tipe harus ikut membersihkan kolom milik tipe lama, kalau tidak
-  // constraint bentuk jawaban akan menolak baris itu — atau lebih buruk, soal
-  // menyimpan dua kunci jawaban sekaligus.
   if (data.questionType === "camera-spell") {
     sets.push(`options = '[]'::jsonb`, `correct_index = 0`);
   } else if (data.questionType === "multiple-choice") {
@@ -382,8 +333,6 @@ export async function reorderQuestions(quizId, orderedIds) {
   });
 }
 
-// ─── Hasil ───────────────────────────────────────────────────────────────
-
 export async function saveResult({ userId, quizId, score, passed, answers }) {
   const { rows } = await query(
     `INSERT INTO quiz_results (user_id, quiz_id, score, passed, answers)
@@ -418,14 +367,6 @@ export async function findBestAttempt(quizId, userId) {
   };
 }
 
-// ─── Riwayat pengerjaan pembelajar ───────────────────────────────────────
-
-/**
- * Seluruh percobaan milik satu pengguna, beserta kuis dan kursusnya.
- *
- * `answers` ikut diambil karena agregat huruf-yang-sering-salah dihitung di
- * server; ia TIDAK diteruskan apa adanya ke daftar riwayat.
- */
 export async function findResultsForUser(userId) {
   const { rows } = await query(
     `SELECT qr.id, qr.quiz_id, qr.score, qr.passed, qr.taken_at, qr.answers,
@@ -452,12 +393,6 @@ export async function findResultsForUser(userId) {
   }));
 }
 
-/**
- * Satu percobaan lengkap dengan soalnya.
- *
- * Dibatasi ke pemiliknya lewat `user_id` di WHERE, bukan diperiksa setelah
- * diambil: percobaan orang lain tidak boleh pernah termuat ke memori proses.
- */
 export async function findResultDetail(resultId, userId) {
   const { rows } = await query(
     `SELECT qr.id, qr.quiz_id, qr.score, qr.passed, qr.taken_at, qr.answers,
@@ -500,8 +435,6 @@ export async function findResultDetail(resultId, userId) {
         id: String(q.id),
         question: q.question,
         questionType: q.question_type,
-        // Kunci jawaban ikut DI SINI dengan sengaja: percobaan sudah selesai
-        // dan peserta memang perlu tahu yang benar apa untuk belajar darinya.
         correctAnswer: isSpell
           ? q.answer_text
           : (Array.isArray(q.options) ? q.options[q.correct_index] : null) ?? null,

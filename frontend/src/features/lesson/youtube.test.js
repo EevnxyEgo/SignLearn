@@ -15,10 +15,8 @@ test("reads the id from every YouTube link shape an admin might paste", () => {
     `https://www.youtube-nocookie.com/embed/${id}`,
     `https://www.youtube.com/shorts/${id}`,
     `https://www.youtube.com/live/${id}`,
-    // Ditempel tanpa skema, kebiasaan yang sangat umum.
     `youtu.be/${id}`,
     `www.youtube.com/watch?v=${id}`,
-    // Sudah berupa id.
     id,
     `  ${id}  `,
   ];
@@ -47,12 +45,9 @@ test("refuses links that are not a playable YouTube video", () => {
     42,
     "not a url",
     "https://vimeo.com/12345678",
-    // Domain yang menyerupai, sering dipakai penyalahgunaan.
     "https://youtube.com.evil.test/watch?v=Hx8IU6CfMIM",
-    // Id dengan panjang salah.
     "https://youtu.be/tooShort",
     "https://www.youtube.com/watch?v=waytoolongforanid",
-    // Halaman YouTube yang bukan video.
     "https://www.youtube.com/results?search_query=bisindo",
     "https://www.youtube.com/@okkehidayahkahfi",
   ];
@@ -78,7 +73,6 @@ test("formats the duration the player reports", () => {
   assert.equal(formatDuration(9), "0:09");
   assert.equal(formatDuration(600), "10:00");
   assert.equal(formatDuration(3725), "1:02:05");
-  // Pecahan detik dari getDuration() dibulatkan, bukan dipotong.
   assert.equal(formatDuration(59.6), "1:00");
 });
 

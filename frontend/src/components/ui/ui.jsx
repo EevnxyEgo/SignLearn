@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { normalizeAlertType } from "./alertType";
 
-// ─── Button ─────────────────────────────────────────────────────────────────
 export function Button({
   variant = "primary",
   size = "md",
@@ -41,7 +40,6 @@ export function Button({
   );
 }
 
-// ─── Card ────────────────────────────────────────────────────────────────────
 export function Card({
   children,
   className = "",
@@ -64,7 +62,6 @@ export function Card({
   );
 }
 
-// ─── Input ───────────────────────────────────────────────────────────────────
 export function Input({
   label,
   error,
@@ -113,7 +110,6 @@ export function Input({
   );
 }
 
-// ─── Select ──────────────────────────────────────────────────────────────────
 export function Select({
   label,
   error,
@@ -148,7 +144,6 @@ export function Select({
   );
 }
 
-// ─── Badge ───────────────────────────────────────────────────────────────────
 export function Badge({
   children,
   variant = "primary",
@@ -174,7 +169,6 @@ export function Badge({
   );
 }
 
-// ─── Avatar ──────────────────────────────────────────────────────────────────
 export function Avatar({ initials, size = "md", color = "var(--primary)", src }) {
   const sizes = {
     sm: "w-7 h-7 text-xs",
@@ -201,7 +195,6 @@ export function Avatar({ initials, size = "md", color = "var(--primary)", src })
   );
 }
 
-// ─── Progress Bar ────────────────────────────────────────────────────────────
 export function ProgressBar({
   value,
   max = 100,
@@ -227,7 +220,6 @@ export function ProgressBar({
   );
 }
 
-// ─── Stat Card ───────────────────────────────────────────────────────────────
 export function StatCard({
   label,
   value,
@@ -262,7 +254,6 @@ export function StatCard({
   );
 }
 
-// ─── Empty State ─────────────────────────────────────────────────────────────
 export function EmptyState({ icon, title, description, action }) {
   return (
     <div className="flex flex-col items-center justify-center py-16 text-center">
@@ -282,7 +273,6 @@ export function EmptyState({ icon, title, description, action }) {
   );
 }
 
-// ─── Toast / Alert ───────────────────────────────────────────────────────────
 export function Alert({ type, message, onClose }) {
   const styles = {
     success: {
@@ -310,7 +300,6 @@ export function Alert({ type, message, onClose }) {
       icon: "ℹ",
     },
   };
-  // Normalisasi menjaga tipe tak dikenal agar tidak merobohkan seluruh halaman.
   const s = styles[normalizeAlertType(type)];
   return (
     <div
@@ -332,7 +321,6 @@ export function Alert({ type, message, onClose }) {
   );
 }
 
-// ─── Modal ───────────────────────────────────────────────────────────────────
 export function Modal({ open, onClose, title, children, size = "md" }) {
   const titleId = useId();
   const dialogRef = useRef(null);
@@ -421,7 +409,6 @@ export function Modal({ open, onClose, title, children, size = "md" }) {
   );
 }
 
-// ─── Table ───────────────────────────────────────────────────────────────────
 export function Table({ columns, rows, onRowClick }) {
   return (
     <div className="overflow-x-auto">
@@ -464,7 +451,6 @@ export function Table({ columns, rows, onRowClick }) {
   );
 }
 
-// ─── Toggle ──────────────────────────────────────────────────────────────────
 export function Toggle({ checked, onChange, label, ariaLabel }) {
   return (
     <label className="portal-toggle-wrap">
@@ -483,7 +469,6 @@ export function Toggle({ checked, onChange, label, ariaLabel }) {
   );
 }
 
-// ─── Section Header ──────────────────────────────────────────────────────────
 export function SectionHeader({ title, subtitle, action }) {
   return (
     <div className="flex items-start justify-between mb-6">
@@ -498,7 +483,6 @@ export function SectionHeader({ title, subtitle, action }) {
   );
 }
 
-// ─── Tabs ────────────────────────────────────────────────────────────────────
 export function Tabs({ tabs, active, onChange }) {
   return (
     <div className="flex gap-1 p-1 bg-[var(--surface-3)] rounded-xl">
@@ -530,7 +514,6 @@ export function Tabs({ tabs, active, onChange }) {
   );
 }
 
-// ─── Mascot Bubble ────────────────────────────────────────────────────────
 export function MascotBubble({ message, className = "" }) {
   if (!message) return null;
   return (
@@ -540,7 +523,6 @@ export function MascotBubble({ message, className = "" }) {
   );
 }
 
-// ─── Animated Number Counter ──────────────────────────────────────────────
 export function AnimatedCounter({ value, duration = 1200, suffix = "" }) {
   const [display, setDisplay] = useState(0);
   const ref = useRef(null);
@@ -563,7 +545,6 @@ export function AnimatedCounter({ value, duration = 1200, suffix = "" }) {
   return <span>{display}{suffix}</span>;
 }
 
-// ─── Floating Background Shapes ───────────────────────────────────────────
 export function FloatingShapes({ count = 6, className = "" }) {
   const shapes = Array.from({ length: count }, (_, i) => ({
     id: i,
@@ -593,7 +574,6 @@ export function FloatingShapes({ count = 6, className = "" }) {
   );
 }
 
-// ─── Section Label ────────────────────────────────────────────────────────
 export function SectionLabel({ children, className = "" }) {
   return (
     <p className={`section-label ${className}`}>{children}</p>

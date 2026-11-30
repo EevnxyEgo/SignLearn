@@ -1,29 +1,4 @@
 #!/usr/bin/env node
-/**
- * Menjalankan SELURUH smoke suite berurutan.
- *
- *   npm run smoke:all
- *
- * Dipakai sebelum menandai pekerjaan selesai, sebelum demo, dan setelah ganti
- * DATABASE_URL. Menjawab satu pertanyaan: "apakah backend ini benar-benar
- * bekerja di lingkungan ini?"
- *
- * ── Prasyarat ─────────────────────────────────────────────────────────
- *
- *   1. Server berjalan          (npm run dev)
- *   2. Database sudah di-seed   (npm run seed)
- *
- * Bila kredensial admin seed tidak tersedia, runner membuat admin sementara
- * yang hanya hidup selama suite. Secret pengujian tidak ditanam di repo.
- *
- * ── Kenapa NODE_ENV=test disarankan untuk server ──────────────────────
- *
- * Rate limiter register dibatasi 3 pendaftaran per JAM per IP. Suite ini
- * membuat lebih dari itu, jadi dijalankan pada server biasa ia akan berhenti
- * di tengah dengan 429 — kegagalan yang terlihat seperti bug padahal justru
- * bukti limiternya bekerja. `NODE_ENV=test` mematikan seluruh limiter
- * (lihat `rateLimit.middleware.js`).
- */
 
 import { spawn } from "node:child_process";
 import crypto from "node:crypto";
@@ -85,8 +60,6 @@ try {
     console.log(c.dim("\n  Admin sementara dibuat untuk smoke suite."));
   }
 
-  // Berurutan, bukan paralel: seluruh suite berbagi satu database, dan yang
-  // berjalan bersamaan akan saling mengubah angka yang sedang diperiksa.
   for (const [label, file] of SUITES) {
     results.push([label, await run(file)]);
   }

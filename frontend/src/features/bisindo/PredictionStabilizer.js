@@ -66,9 +66,6 @@ export class PredictionStabilizer {
     }
 
     if (rawPrediction.accepted === false) {
-      // Rejected frames are uncertainty, not proof that the user released the
-      // sign. Keep the duplicate lock; an actual no-hand frame or a different
-      // stable letter still releases it.
       this.#addHistory({ label: null, timestamp: now, probabilities: {} });
       this.state = rawPrediction.rejectionReason === "low_margin"
         ? DetectionState.UNKNOWN

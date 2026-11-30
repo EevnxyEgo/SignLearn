@@ -6,40 +6,21 @@ import { paginate, meta } from "../utils/pagination.js";
 import { normalizeSpellTarget } from "../validators/quizValidator.js";
 import crypto from "node:crypto";
 
-/**
- * Quiz service — aturan bisnis kuis, pertanyaan, dan penilaian.
- *
- * ── KKM (Kriteria Ketuntasan Minimal) ────────────────────────────────
- *
- * Ambang kelulusan dibaca dari `quizzes.min_passing_score`, BUKAN konstanta
- * global. Skema memberi default 70 sesuai tracker tim, tetapi tiap kuis boleh
- * punya ambangnya sendiri — kuis diagnostik awal wajar lebih rendah daripada
- * ujian akhir modul.
- *
- * Versi sebelumnya menetapkan `MIN_PASSING_SCORE = 55` di kode sementara
- * komentarnya menyebut 70 dan skema memakai 70. Tiga sumber kebenaran yang
- * saling bertentangan; sekarang hanya ada satu, yaitu kolom database.
- */
-
 async function requireCourse(courseId) {
   const course = await courseRepo.findById(courseId);
   if (!course) throw ApiError.notFound("Kursus tidak ditemukan.");
   return course;
 }
 
-/** Kuis harus ada DAN benar-benar milik kursus pada path. */
 async function requireQuizInCourse(courseId, quizId) {
   const quiz = await quizRepo.findById(quizId);
   if (!quiz) throw ApiError.notFound("Kuis tidak ditemukan.");
 
   if (quiz.courseId !== String(courseId)) {
-    // 404, bukan 403 — dari sudut pandang kursus ini kuis itu memang tidak ada.
     throw ApiError.notFound("Kuis tidak ditemukan pada kursus ini.");
   }
   return quiz;
 }
-
-// ─── Kuis ────────────────────────────────────────────────────────────────
 
 export async function listByCourse(courseId, options = {}, viewer = null) {
   await requireCourse(courseId);
@@ -54,12 +35,6 @@ export async function listByCourse(courseId, options = {}, viewer = null) {
   return { items, pagination: meta(page, limit, total) };
 }
 
-/**
- * Detail kuis beserta pertanyaannya.
- *
- * Bentuk `questions` BERGANTUNG PERAN — ini satu-satunya hal yang membuat
- * kuis bermakna. Peserta tidak pernah menerima `correctIndex`.
- */
 export async function getById(courseId, quizId, viewer = null) {
   const quiz = await requireQuizInCourse(courseId, quizId);
 
@@ -81,8 +56,6 @@ export async function start(courseId,quizId,userId){const quiz=await requireQuiz
 export async function create(courseId, data) {
   await requireCourse(courseId);
 
-  // Kuis boleh terikat pelajaran; bila ya, pelajaran itu harus ada DAN
-  // berada di kursus yang sama.
   if (data.lessonId) {
     const lesson = await lessonRepo.findById(data.lessonId);
     if (!lesson) throw ApiError.notFound("Pelajaran tidak ditemukan.");
@@ -112,13 +85,6 @@ export async function update(courseId, quizId, data) {
   return quizRepo.update(quizId, data);
 }
 
-/**
- * Menghapus kuis.
- *
- * Ditolak bila sudah ada hasil pengerjaan: `quiz_results` memakai
- * ON DELETE CASCADE, sehingga menghapus kuis menghapus seluruh nilai
- * pengguna secara permanen.
- */
 export async function remove(courseId, quizId) {
   await requireQuizInCourse(courseId, quizId);
 
@@ -132,22 +98,11 @@ export async function remove(courseId, quizId) {
   if (!deleted) throw ApiError.notFound("Kuis tidak ditemukan.");
 }
 
-// ─── Pertanyaan ──────────────────────────────────────────────────────────
-
 export async function listQuestions(courseId, quizId) {
   await requireQuizInCourse(courseId, quizId);
-  // Endpoint ini khusus admin (dijaga di router), jadi kunci jawaban ikut.
   return quizRepo.findQuestions(quizId, true);
 }
 
-/**
- * Target ejaan dibakukan sekali, di sini, sebelum menyentuh database.
- *
- * Kalau normalisasi diserahkan ke pembanding saat penilaian, "Pagi " yang
- * tersimpan dan "PAGI" yang dikenali kamera akan bergantung pada kedua sisi
- * memakai aturan yang sama selamanya. Menyimpan bentuk baku membuat satu
- * sisi saja yang perlu benar.
- */
 function withNormalizedAnswer(data) {
   if (data.answerText === undefined) return data;
   return { ...data, answerText: normalizeSpellTarget(data.answerText) };
@@ -196,28 +151,6 @@ export async function reorderQuestions(courseId, quizId, orderedIds) {
   }
 }
 
-// ─── Penilaian ───────────────────────────────────────────────────────────
-
-/**
- * Mengerjakan kuis.
- *
- * PENILAIAN SEPENUHNYA DI SERVER. Jawaban dari klien hanya berisi
- * `selectedIndex` (pilihan ganda) atau `answerText` (huruf yang berhasil
- * dikenali kamera); benar atau salahnya ditentukan dengan membandingkannya
- * ke kunci jawaban yang diambil langsung dari database. Klien tidak pernah
- * mengirim skor, dan tidak pernah menerima kunci jawaban sebelum mengerjakan.
- *
- * Catatan jujur untuk soal `camera-spell`: kata targetnya memang terlihat oleh
- * klien karena ia bagian dari soal, sehingga `answerText` dapat dipalsukan
- * lewat DevTools. Skor kuis kamera layak untuk latihan, bukan untuk penilaian
- * resmi. Menutup celah ini menuntut verifikasi frame di sisi server.
- *
- * Rumus (API Contract §8.12), ditetapkan di satu tempat agar BE dan FE
- * tidak pernah berbeda hitungan:
- *
- *     score  = round(correctCount / totalQuestions * 100)   // half-up
- *     passed = score >= quiz.minPassingScore
- */
 export async function submit(courseId, quizId, userId, { sessionId, answers, durationSeconds }) {
   const quiz = await requireQuizInCourse(courseId, quizId);
   const session=await quizRepo.findQuizSession(sessionId,userId,quizId);
@@ -230,8 +163,6 @@ export async function submit(courseId, quizId, userId, { sessionId, answers, dur
 
   const submitted = new Map(answers.map((a) => [String(a.questionId), a]));
 
-  // Seluruh pertanyaan wajib dijawab. Membiarkan jawaban parsial berarti
-  // peserta dapat menaikkan skor dengan hanya mengirim soal yang ia yakini.
   const missing = answerKey.filter((k) => !submitted.has(k.id));
   if (missing.length > 0) {
     throw ApiError.validation(
@@ -240,8 +171,6 @@ export async function submit(courseId, quizId, userId, { sessionId, answers, dur
     );
   }
 
-  // Jawaban untuk pertanyaan di luar kuis ini ditolak — indikasi klien rusak
-  // atau percobaan manipulasi.
   const validIds = new Set(answerKey.map((k) => k.id));
   const stray = [...submitted.keys()].filter((id) => !validIds.has(id));
   if (stray.length > 0) {
@@ -254,23 +183,17 @@ export async function submit(courseId, quizId, userId, { sessionId, answers, dur
     const answer = submitted.get(k.id);
 
     if (k.questionType === "camera-spell") {
-      // Peserta yang melewati soal karena kamera bermasalah mengirim teks
-      // kosong: dinilai salah, tetapi kuisnya tetap dapat diselesaikan.
       const answerText = normalizeSpellTarget(answer?.answerText ?? "");
       return {
         questionId: k.id,
         questionType: k.questionType,
         answerText,
-        // Huruf yang sempat keliru diperagakan; dipakai dashboard untuk
-        // menunjukkan apa yang masih perlu dilatih, bukan untuk menskor.
         mistakes: answer?.mistakes ?? null,
         isCorrect: answerText.length > 0 && answerText === normalizeSpellTarget(k.answerText ?? ""),
       };
     }
 
     const selectedIndex = Number(answer?.selectedIndex);
-    // Indeks di luar jangkauan pilihan dihitung salah, bukan error —
-    // klien rusak tidak boleh menggagalkan seluruh pengerjaan.
     const inRange = selectedIndex >= 0 && selectedIndex < k.optionCount;
     return {
       questionId: k.id,
@@ -288,8 +211,6 @@ export async function submit(courseId, quizId, userId, { sessionId, answers, dur
   let saved;
   try{saved=await quizRepo.saveSessionResult({
     sessionId,userId,quizId,score,passed,
-    // Tiap tipe menyimpan bentuk jawabannya sendiri; `answers` bertipe JSONB
-    // sehingga riwayat soal kamera tetap terbaca tanpa kolom tambahan.
     answers: review.map(({ questionId, questionType, selectedIndex, answerText, mistakes, isCorrect }) =>
       questionType === "camera-spell"
         ? { questionId, questionType, answerText, mistakes, isCorrect }
@@ -308,8 +229,6 @@ export async function submit(courseId, quizId, userId, { sessionId, answers, dur
     minPassingScore: quiz.minPassingScore,
     durationSeconds: durationSeconds ?? null,
     takenAt: saved.takenAt,
-    // `review` dikembalikan HANYA pada respons submit, agar peserta dapat
-    // mempelajari kesalahannya. Ia tidak muncul di listing riwayat.
     review,
   };
 }

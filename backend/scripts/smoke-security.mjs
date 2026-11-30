@@ -1,31 +1,10 @@
 #!/usr/bin/env node
-/**
- * Smoke test keamanan — pengujian ADVERSARIAL.
- *
- *   npm run smoke:security
- *
- * ── Bedanya dengan suite lain ─────────────────────────────────────────
- *
- * Suite lain membuktikan fitur BEKERJA. Suite ini membuktikan fitur
- * MENOLAK — dan hanya berisi permintaan yang seharusnya gagal. Setiap
- * pemeriksaan di bawah adalah satu cara nyata seseorang mencoba menyalahgunakan
- * API: naik peran, membaca data orang lain, memalsukan pembayaran, menyuntik
- * SQL, memakai token curian.
- *
- * Sengaja TIDAK membutuhkan kredensial admin. Arah yang penting justru
- * sebaliknya: membuktikan bahwa akun biasa TIDAK BISA menembus batas admin.
- * Suite yang butuh admin akan berhenti tanpa kredensial, dan pengujian
- * keamanan yang tidak pernah dijalankan tidak melindungi apa pun.
- *
- * Seluruh pemeriksaan menembak server yang benar-benar berjalan.
- */
 
 import {
   call, check, section, summary, requireServer,
   registerUser, closeHarnessDatabase, TEST_PASSWORD, Jar, c,
 } from "./lib/harness.mjs";
 
-/** Endpoint khusus admin. Akun `user` harus ditolak di SETIAP baris. */
 const ADMIN_ENDPOINTS = [
   ["GET", "/admin/users"],
   ["GET", "/admin/stats"],
@@ -37,7 +16,6 @@ const ADMIN_ENDPOINTS = [
   ["POST", "/translations", { word: "Sisipan", translation: "S-I-S-I-P-A-N" }],
 ];
 
-/** Muatan yang biasa dipakai menembus lapisan query. */
 const SQL_PAYLOADS = [
   "' OR '1'='1",
   "'; DROP TABLE users; --",
@@ -55,7 +33,6 @@ const XSS_PAYLOADS = [
   "\"><script>alert(document.cookie)</script>",
 ];
 
-/** Membuat JWT palsu yang mengklaim peran admin. */
 function forgeAdminToken(realToken) {
   const [, payloadPart] = realToken.split(".");
   const claims = JSON.parse(Buffer.from(payloadPart, "base64url").toString());
@@ -65,7 +42,6 @@ function forgeAdminToken(realToken) {
   return `${header}.${payload}.${"A".repeat(43)}`;
 }
 
-/** JWT dengan alg=none — serangan klasik terhadap verifier yang lalai. */
 function algNoneToken(realToken) {
   const [, payloadPart] = realToken.split(".");
   const claims = JSON.parse(Buffer.from(payloadPart, "base64url").toString());
@@ -81,7 +57,6 @@ async function main() {
   const alice = await registerUser("alice");
   const bob = await registerUser("bob");
 
-  // ── 1. Eskalasi peran ──────────────────────────────────────────────────
   section("1. Eskalasi peran — akun user menembus batas admin");
 
   for (const [method, path, body] of ADMIN_ENDPOINTS) {
@@ -108,7 +83,6 @@ async function main() {
   const emptyBearer = await call("/admin/users", { token: "" });
   check("Bearer kosong ditolak", emptyBearer.status === 401, `HTTP ${emptyBearer.status}`);
 
-  // ── 2. Mass assignment ─────────────────────────────────────────────────
   section("2. Mass assignment — menyuntik peran lewat body");
 
   const escalateStamp = Date.now();
@@ -124,16 +98,11 @@ async function main() {
       isAdmin: true,
     },
   });
-  // Balasan registrasi berbeda bentuk tergantung verifikasi email menyala atau
-  // tidak — kadang membawa `user`, kadang hanya `verificationRequired`. Yang
-  // diperiksa karena itu seluruh muatan: peran admin tidak boleh muncul di
-  // mana pun, apa pun bentuk balasannya.
   const escalateBody = JSON.stringify(escalateRegister.body ?? {});
   check("registrasi mengabaikan field role yang dikirim klien",
     escalateRegister.status >= 400 || !/"role"\s*:\s*"admin"/.test(escalateBody),
     `HTTP ${escalateRegister.status}`);
 
-  // Pemeriksaan sesungguhnya: akun itu masuk, lalu dicoba menembus admin.
   const escalateLogin = await call("/auth/login", {
     method: "POST",
     body: { email: `escalate${escalateStamp}@signlearn.test`, password: TEST_PASSWORD },
@@ -157,7 +126,6 @@ async function main() {
     afterProfile.data?.user?.role === "user",
     `role=${afterProfile.data?.user?.role} (PUT ${profileEscalate.status})`);
 
-  // ── 3. IDOR / BOLA ─────────────────────────────────────────────────────
   section("3. IDOR — membaca dan mengubah data akun lain");
 
   const readOther = await call(`/users/${bob.id}`, { token: alice.token });
@@ -174,7 +142,6 @@ async function main() {
   check("user tidak dapat menghapus akun user lain",
     [403, 404].includes(deleteOther.status), `HTTP ${deleteOther.status}`);
 
-  // ── 4. Pembayaran ──────────────────────────────────────────────────────
   section("4. Pembayaran — memalsukan status premium");
 
   const mine = await call("/subscription/me", { token: alice.token });
@@ -192,9 +159,6 @@ async function main() {
   check("checkout berhasil dibuat", Boolean(aliceOrder), `HTTP ${cheapCheckout.status}`);
 
   if (aliceOrder) {
-    // Nominal yang TERSIMPAN, bukan yang digemakan balasan checkout. Klien
-    // mengirim amount=1 di atas; kalau server mempercayainya, Premium bisa
-    // dibeli seharga satu rupiah.
     const stored = await call(`/subscription/payments/${aliceOrder}`, { token: alice.token });
     check("nominal tersimpan berasal dari paket di server, bukan dari klien",
       Number(stored.data?.payment?.amount) === Number(listedPrice),
@@ -210,7 +174,6 @@ async function main() {
     check("user lain tidak dapat membaca order milik orang lain",
       bobReads.status === 404, `HTTP ${bobReads.status}`);
 
-    // Idempotensi: dua konfirmasi berurutan tidak boleh memberi dua periode.
     const first = await call(`/subscription/payments/${aliceOrder}/confirm`, {
       method: "POST", token: alice.token, body: { action: "complete" },
     });
@@ -222,8 +185,6 @@ async function main() {
         && first.data?.subscription?.endDate === second.data?.subscription?.endDate,
       `${first.data?.subscription?.endDate} vs ${second.data?.subscription?.endDate}`);
 
-    // Serangan yang paling menggoda: kirim konfirmasi berbarengan dari
-    // beberapa tab agar satu pembayaran menghasilkan dua periode langganan.
     const racer = await registerUser("balapan");
     const racerCheckout = await call("/subscription/checkout", {
       method: "POST", token: racer.token, body: { planId },
@@ -262,7 +223,6 @@ async function main() {
   check("webhook tanpa tanda tangan ditolak",
     [401, 404].includes(unsignedHook.status), `HTTP ${unsignedHook.status}`);
 
-  // ── 5. Injeksi SQL ─────────────────────────────────────────────────────
   section("5. Injeksi SQL — parameter pencarian dan id");
 
   for (const payload of SQL_PAYLOADS) {
@@ -287,16 +247,12 @@ async function main() {
       [400, 404, 422].includes(res.status), `HTTP ${res.status}`);
   }
 
-  // ── 6. XSS tersimpan ───────────────────────────────────────────────────
   section("6. XSS — muatan disimpan lalu dibaca kembali");
 
   for (const payload of XSS_PAYLOADS) {
     const res = await call("/users/profile", {
       method: "PUT", token: alice.token, body: { name: payload },
     });
-    // Ditolak validator ATAU disimpan apa adanya. Keduanya aman selama
-    // frontend tidak pernah memakai innerHTML — React meng-escape secara
-    // bawaan, dan audit ini sudah memastikan tidak ada innerHTML di src.
     const back = await call("/auth/me", { token: alice.token });
     const stored = back.data?.user?.name ?? "";
     check(`muatan ${JSON.stringify(payload).slice(0, 30)} tidak dieksekusi sebagai HTML`,
@@ -304,7 +260,6 @@ async function main() {
       `HTTP ${res.status}`);
   }
 
-  // ── 7. Kebersihan galat ────────────────────────────────────────────────
   section("7. Galat tidak membocorkan detail internal");
 
   const malformed = await fetch(`${process.env.API_URL || "http://localhost:4788"}${process.env.API_PREFIX || "/api/v1"}/auth/login`, {
@@ -336,7 +291,6 @@ async function main() {
     badLogin.body?.message === knownLogin.body?.message,
     `${JSON.stringify(badLogin.body?.message)} vs ${JSON.stringify(knownLogin.body?.message)}`);
 
-  // ── 8. Sesi ────────────────────────────────────────────────────────────
   section("8. Sesi — token setelah keluar");
 
   const victim = await registerUser("sesi");
@@ -353,7 +307,6 @@ async function main() {
   check("refresh tanpa cookie ditolak",
     noCookieRefresh.status === 401, `HTTP ${noCookieRefresh.status}`);
 
-  // ── 8b. Entitlement Premium ────────────────────────────────────────────
   section("8b. Premium — menembus paywall tanpa membayar");
 
   const freeloader = await registerUser("gratisan");
@@ -371,9 +324,6 @@ async function main() {
       res.status === 403, `HTTP ${res.status}`);
   }
 
-  // Entitlement dibaca dari basis data, bukan dari klaim token. Token yang
-  // isinya diubah karena itu tidak menaikkan status apa pun — tanda tangannya
-  // rusak dan ditolak sebelum sampai ke pemeriksaan langganan.
   const [, freePayload] = freeloader.token.split(".");
   const freeClaims = JSON.parse(Buffer.from(freePayload, "base64url").toString());
   const premiumClaim = `${Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url")}.${
@@ -384,7 +334,6 @@ async function main() {
   check("klaim isPremium yang disisipkan ke token tidak memberi akses",
     claimAttempt.status === 401, `HTTP ${claimAttempt.status}`);
 
-  // ── 9. Akun tidak aktif ────────────────────────────────────────────────
   section("9. Akun non-aktif tidak dapat masuk");
 
   const suspended = await call("/auth/login", {

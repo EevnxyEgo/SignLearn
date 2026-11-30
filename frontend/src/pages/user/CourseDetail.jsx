@@ -14,7 +14,6 @@ import { formatEstimatedHours } from "../../features/lesson/courseMeta";
 import { getCourseThumbnail } from "../../utils/courseThumbnail";
 import PremiumModal from "../../components/premium/PremiumModal";
 
-/** Thumbnail dengan fallback untuk halaman detail kursus. */
 function CourseThumbnail({ src, alt, className }) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
@@ -94,7 +93,6 @@ export default function CourseDetail() {
         Kembali ke Katalog Kursus
       </button>
 
-      {/* ── Hero ─────────────────────────────────────────────────────── */}
       <div className="course-hero bg-gradient-to-br from-[#1A2332] to-[#2D3748] rounded-2xl overflow-hidden">
         <div className="flex flex-col lg:flex-row">
           <div className="lg:w-2/5 relative">
@@ -159,7 +157,6 @@ export default function CourseDetail() {
         </div>
       </div>
 
-      {/* ── Locked course notice ──────────────────────────────────────── */}
       {course.isLocked && (
         <Card>
           <div className="text-center py-8">
@@ -177,12 +174,9 @@ export default function CourseDetail() {
         </Card>
       )}
 
-      {/* ── Main grid ────────────────────────────────────────────────── */}
       {!course.isLocked && (
       <div className="grid lg:grid-cols-3 gap-6">
-        {/* ── Left column: Lessons + Quiz ────────────────────────────── */}
         <div className="lg:col-span-2 space-y-6">
-          {/* Daftar Pelajaran */}
           <Card>
             <h2 className="text-lg font-bold text-[var(--text)] mb-5">
               Daftar Pelajaran
@@ -211,7 +205,6 @@ export default function CourseDetail() {
             )}
           </Card>
 
-          {/* Evaluasi — quiz is a separate section */}
           {courseQuiz && (
             <Card>
               <h2 className="text-lg font-bold text-[var(--text)] mb-2">
@@ -229,9 +222,7 @@ export default function CourseDetail() {
           )}
         </div>
 
-        {/* ── Right column: Sidebar ──────────────────────────────────── */}
         <div className="space-y-4">
-          {/* Informasi Kursus */}
           <Card>
             <h3 className="font-bold text-[var(--text)] mb-4">
               Informasi Kursus
@@ -252,7 +243,6 @@ export default function CourseDetail() {
             </div>
           </Card>
 
-          {/* Cara Belajar */}
           <Card className="bg-[var(--primary-light)] border-[#4F8EF7]/20">
             <div className="flex items-start gap-3">
               <span className="text-xl">📌</span>
@@ -278,7 +268,6 @@ export default function CourseDetail() {
             </div>
           </Card>
 
-          {/* Context-aware CTA */}
           {ctaLabel && (
             <Button fullWidth size="lg" onClick={handleCta}>
               <PlayIcon size={16} />
@@ -296,8 +285,6 @@ export default function CourseDetail() {
     </div>
   );
 }
-
-/* ── Lesson row ──────────────────────────────────────────────────────── */
 
 function LessonRow({ lesson, index, onClick }) {
   const isCompleted = lesson.status === "completed";
@@ -323,7 +310,6 @@ function LessonRow({ lesson, index, onClick }) {
       }}
       aria-label={`Pelajaran ${index + 1}: ${lesson.title}`}
     >
-      {/* Number / status indicator */}
       <div
         className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm flex-shrink-0 ${
           isCompleted
@@ -340,7 +326,6 @@ function LessonRow({ lesson, index, onClick }) {
         )}
       </div>
 
-      {/* Content */}
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-0.5">
           <span className="text-xs font-medium text-[var(--text-subtle)]">
@@ -361,7 +346,6 @@ function LessonRow({ lesson, index, onClick }) {
         </p>
       </div>
 
-      {/* Action button */}
       <div className="flex-shrink-0">
         {isCompleted ? (
           <Button
@@ -399,8 +383,6 @@ function LessonRow({ lesson, index, onClick }) {
     </div>
   );
 }
-
-/* ── Quiz card (Evaluasi section) ────────────────────────────────────── */
 
 function QuizCard({ quiz, isPremium, onAction }) {
   return (
@@ -452,8 +434,6 @@ function QuizCard({ quiz, isPremium, onAction }) {
     </div>
   );
 }
-
-/* ── Info row helper ─────────────────────────────────────────────────── */
 
 function InfoRow({ label, value }) {
   return (

@@ -136,7 +136,6 @@ export default function QuizResult() {
       <FloatingShapes count={passed ? 8 : 4} />
       <div className="w-full max-w-lg animate-scale-in relative z-10">
         {passed ? (
-          /* PASSED */
           <div className="bg-[var(--surface)] rounded-3xl shadow-lg border border-[var(--border)] overflow-hidden">
             <div className="quiz-result-hero-passed p-8 text-center text-white relative overflow-hidden">
               <div className="absolute inset-0 opacity-10 quiz-result-dots" />
@@ -197,7 +196,6 @@ export default function QuizResult() {
             </div>
           </div>
         ) : (
-          /* FAILED */
           <div className="bg-[var(--surface)] rounded-3xl shadow-lg border border-[var(--border)] overflow-hidden">
             <div className="quiz-result-hero-failed p-8 text-center text-white relative overflow-hidden">
               <div className="absolute inset-0 opacity-10 quiz-result-dots" />

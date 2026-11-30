@@ -145,7 +145,6 @@ export default function Dictionary() {
 
   return (
     <div className="dictionary-page space-y-5">
-      {/* Header */}
       <header className="dictionary-header">
         <div>
           <h1 className="text-2xl font-extrabold text-[var(--text)]">Kamus BISINDO</h1>
@@ -159,7 +158,6 @@ export default function Dictionary() {
         </div>
       </header>
 
-      {/* Search */}
       <div className="dictionary-search-wrap" role="search" aria-label="Cari di Kamus BISINDO">
         <div className="dictionary-search-inner">
           <SearchIcon size={17} className="dictionary-search-icon" aria-hidden="true" />
@@ -187,7 +185,6 @@ export default function Dictionary() {
         <p className="dictionary-search-hint">Contoh: A, makan, teman</p>
       </div>
 
-      {/* Type filter */}
       <div className="dictionary-type-filter" role="tablist" aria-label="Tipe konten">
         {TYPE_FILTERS.map((f) => (
           <button
@@ -203,7 +200,6 @@ export default function Dictionary() {
         ))}
       </div>
 
-      {/* Search info */}
       {showSearchInfo && (
         <p className="dictionary-search-info" aria-live="polite" aria-atomic="true">
           Hasil untuk &ldquo;{search}&rdquo;
@@ -213,7 +209,6 @@ export default function Dictionary() {
         </p>
       )}
 
-      {/* Search empty result */}
       {showSearchEmpty && (
         <Card>
           <div className="dictionary-empty">
@@ -230,7 +225,6 @@ export default function Dictionary() {
         </Card>
       )}
 
-      {/* Alphabet section */}
       {showAlphabet && letters.length > 0 && (
         <section aria-labelledby="dict-alphabet">
           <h2 id="dict-alphabet" className="mb-3 text-lg font-extrabold text-[var(--text)]">
@@ -256,10 +250,8 @@ export default function Dictionary() {
         </section>
       )}
 
-      {/* Vocabulary error */}
       {wordsError && <Alert type="warning" message={`${wordsError} Abjad di atas tetap bisa dipelajari.`} />}
 
-      {/* Vocabulary section */}
       {showVocabulary && (
         <section ref={vocabRef} aria-labelledby="dict-vocabulary" className="dictionary-vocab-section">
           <div className="dictionary-vocab-header">
@@ -268,7 +260,6 @@ export default function Dictionary() {
             </h2>
           </div>
 
-          {/* Category chips */}
           {categories.length > 2 && (
             <div className="dictionary-category-chips" role="tablist" aria-label="Filter kategori">
               {categories.map((cat) => (
@@ -286,7 +277,6 @@ export default function Dictionary() {
             </div>
           )}
 
-          {/* Vocabulary grid */}
           {loading ? (
             <div className="bisindo-word-grid">
               {Array.from({ length: 8 }).map((_, i) => (
@@ -335,7 +325,6 @@ export default function Dictionary() {
             </Card>
           ) : null}
 
-          {/* Pagination */}
           {!loading && filteredWords.length > PAGE_SIZE && (
             <nav className="dictionary-pagination" aria-label="Navigasi halaman kosakata">
               <p className="dictionary-pagination-info">

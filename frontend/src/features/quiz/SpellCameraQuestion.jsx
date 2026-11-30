@@ -11,17 +11,6 @@ import {
   spellMistakes,
 } from "./spellTracker";
 
-/**
- * Soal kuis yang dijawab dengan memperagakan abjad BISINDO di depan kamera.
- *
- * Model pengenal hanya menguasai 26 huruf statis, sehingga soal ini menguji
- * MENGEJA — bukan isyarat kata yang diajarkan video pelajaran. Perintahnya
- * dibuat eksplisit supaya aplikasi tidak menjanjikan penilaian yang tidak
- * mampu dilakukannya.
- *
- * Kemajuan dilacak per huruf dan huruf yang keliru tidak pernah memundurkan
- * progres; aturannya ada di `spellTracker.js` beserta pengujiannya.
- */
 export default function SpellCameraQuestion({ target, onAnswerChange }) {
   const camera = useCameraStream();
   const active = camera.state === "active";
@@ -30,18 +19,12 @@ export default function SpellCameraQuestion({ target, onAnswerChange }) {
   const [spell, setSpell] = useState(() => createSpellState(target));
   const consumedRef = useRef(0);
 
-  // Target berganti berarti soal berganti; buang progres soal sebelumnya.
   useEffect(() => {
     setSpell(createSpellState(target));
     consumedRef.current = recognition.characters.length;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target]);
 
-  /**
-   * Huruf baru dikonsumsi berdasarkan indeks, bukan dengan mengosongkan buffer
-   * pengenalan. Menyentuh buffer itu akan mereset stabilizer di tengah
-   * peragaan dan membuang bukti yang sedang ia kumpulkan.
-   */
   useEffect(() => {
     const characters = recognition.characters;
     if (characters.length <= consumedRef.current) {
@@ -58,7 +41,6 @@ export default function SpellCameraQuestion({ target, onAnswerChange }) {
     onAnswerChange?.(done ? spell.target : "", spellMistakes(spell));
   }, [done, spell, onAnswerChange]);
 
-  // Kamera tidak lagi diperlukan setelah kata selesai dieja.
   useEffect(() => {
     if (done) camera.stop();
   }, [done, camera]);
@@ -179,8 +161,6 @@ function CameraGate({ state, done, onStart }) {
     );
   }
 
-  // Izin ditolak tidak boleh mengunci peserta dari kursus; pesan menjelaskan
-  // cara memulihkannya, dan soal tetap bisa dilewati dari tombol di bawah.
   if (state === "denied" || state === "error" || state === "unsupported") {
     const message =
       state === "denied"

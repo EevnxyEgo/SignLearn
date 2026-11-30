@@ -190,7 +190,6 @@ export default function Quiz() {
 
   return (
     <div className="fixed inset-0 bg-[var(--surface-2)] z-50 flex flex-col overflow-hidden">
-      {/* Exit Confirmation */}
       {showExit && (
         <div className="fixed inset-0 z-60 flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
@@ -215,7 +214,6 @@ export default function Quiz() {
         </div>
       )}
 
-      {/* Header */}
       <header className="bg-[var(--surface)] border-b border-[var(--border)] px-6 py-3 flex items-center justify-between flex-shrink-0">
         <div className="flex items-center gap-3">
           <BrandLogo className="quiz-brand" to="/dashboard" ariaLabel="SignLearn Kids, buka dashboard" />
@@ -246,7 +244,6 @@ export default function Quiz() {
         </div>
       </header>
 
-      {/* Progress Bar */}
       <div className="h-1.5 bg-[#E2E8F0] flex-shrink-0">
         <div
           className="h-full transition-all duration-500 rounded-full"
@@ -257,10 +254,8 @@ export default function Quiz() {
         />
       </div>
 
-      {/* Question Content */}
       <div className="flex-1 overflow-y-auto flex items-center justify-center p-6">
         <div className="w-full max-w-2xl animate-fade-in">
-          {/* Question Counter */}
           <div className="text-center mb-6">
             <div className="quiz-question-dots flex justify-center gap-1.5 mb-3">
               {questions.map((_, i) => (
@@ -284,14 +279,12 @@ export default function Quiz() {
             </span>
           </div>
 
-          {/* Question Card */}
           <div className="bg-[var(--surface)] rounded-2xl p-8 shadow-sm border border-[var(--border)] mb-6 quiz-question-card">
             <p className="text-xl font-bold text-[var(--text)] text-center leading-relaxed">
               {question.question}
             </p>
           </div>
 
-          {/* Answer Options */}
           {question.questionType === "camera-spell" ? (
             <div className="mb-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm">
               <SpellCameraQuestion
@@ -339,14 +332,12 @@ export default function Quiz() {
             </div>
           )}
 
-          {/* Submit Error */}
           {submitError && (
             <div className="mb-6 p-4 rounded-xl bg-[var(--danger-light)] border border-[#E74C3C]/30 text-sm text-[#E74C3C]">
               {submitError}
             </div>
           )}
 
-          {/* Navigation */}
           <div className="flex items-center justify-between">
             <Button
               variant="outline"

@@ -6,19 +6,15 @@ import PortalHeader from "./PortalHeader";
 import PortalSidebar from "./PortalSidebar";
 import AccessibilityMenu from "../landing/AccessibilityMenu";
 import { MenuIcon } from "../ui/Icons";
+import { readItem, writeItem } from "../../utils/storage";
 
 const DESKTOP_QUERY = "(min-width: 1024px)";
 const USER_SIDEBAR_VISIBILITY_KEY = "signlearn-user-sidebar-visible";
 const ADMIN_SIDEBAR_VISIBILITY_KEY = "signlearn-admin-sidebar-visible";
 
 function readStoredSidebarVisibility(key) {
-  if (typeof window === "undefined") return true;
-  try {
-    const stored = window.localStorage.getItem(key);
-    return stored === null ? true : stored === "1";
-  } catch {
-    return true;
-  }
+  const stored = readItem(key);
+  return stored === null || stored === "1";
 }
 
 export default function PortalLayout({ variant }) {
@@ -60,13 +56,7 @@ export default function PortalLayout({ variant }) {
   const toggleSidebar = useCallback(() => {
     setSidebarOpen((current) => {
       const next = !current;
-      if (isDesktop && typeof window !== "undefined") {
-        try {
-          window.localStorage.setItem(sidebarVisibilityKey, next ? "1" : "0");
-        } catch {
-          // ignore storage errors
-        }
-      }
+      if (isDesktop) writeItem(sidebarVisibilityKey, next ? "1" : "0");
       return next;
     });
   }, [isDesktop, sidebarVisibilityKey]);

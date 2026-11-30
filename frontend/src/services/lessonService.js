@@ -1,7 +1,5 @@
 import { request } from "./api";
 
-/** Lessons — API Contract §8.6-8.9. */
-
 export async function getLessons(courseId, params = {}) {
   return request({ url: `/courses/${courseId}/lessons`, params });
 }
@@ -26,7 +24,6 @@ export async function deleteLesson(courseId, lessonId) {
   return request({ method: "delete", url: `/courses/${courseId}/lessons/${lessonId}` });
 }
 
-/** Daftar `order` WAJIB memuat seluruh id pelajaran kursus itu (§8.9). */
 export async function reorderLessons(courseId, order) {
   const payload = await request({
     method: "patch", url: `/courses/${courseId}/lessons/reorder`, data: { order },

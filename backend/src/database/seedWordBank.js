@@ -1,20 +1,4 @@
-/**
- * Mengisi Bank Kata BISINDO.
- *
- *     npm run seed:wordbank
- *
- * Aman dijalankan berulang kali, dan TIDAK menghapus apa pun. Setiap entri
- * di-upsert berdasarkan `normalized_word`, sehingga menjalankannya dua kali
- * menghasilkan keadaan yang sama persis.
- *
- * Sifat upsert itu sekaligus memperbaiki baris rusak yang sudah ada: satu-
- * satunya baris di basis data adalah "halo" dengan tautan halaman YouTube di
- * kolom gambar dan tautan yang sama tertempel dua kali di kolom video. Ia
- * ditimpa oleh entri "Halo" yang benar, bukan dihapus lalu dibuat ulang —
- * id-nya bertahan, dan tidak ada rujukan yang terputus.
- */
-
-import "../config/env.js"; // memuat .env sebelum pool dibuat
+import "../config/env.js";
 import { query, closePool } from "../config/database.js";
 import { normalizeWord } from "../utils/normalizeWord.js";
 import { WORD_BANK } from "./wordBank.js";
@@ -27,8 +11,6 @@ async function seed() {
   for (const entry of WORD_BANK) {
     const normalized = normalizeWord(entry.word);
 
-    // Dicatat sebelum ditimpa, supaya laporan akhirnya menyebutkan persis
-    // baris mana yang isinya diperbaiki dan bukan sekadar "n baris diperbarui".
     const { rows: before } = await query(
       `SELECT translation, sign_image, sign_video FROM translations
         WHERE normalized_word = $1`,

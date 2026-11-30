@@ -5,28 +5,7 @@ import * as quizRepo from "../repositories/quizRepository.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ERROR_CODES } from "../constants/errorCodes.js";
 
-/**
- * Progress service — pelacakan belajar, buka-kunci pelajaran, dan badge.
- */
-
-/**
- * Aturan buka-kunci pelajaran (tracker fitur #12).
- *
- * Sebuah pelajaran dapat diakses bila SALAH SATU terpenuhi:
- *
- *   1. `isLocked = false`            — admin tidak menguncinya
- *   2. tidak ada pelajaran sebelumnya — ini pelajaran pertama kursus
- *   3. pelajaran sebelumnya `completed`, DAN bila pelajaran itu punya kuis,
- *      kuisnya sudah LULUS
- *
- * Syarat ketiga yang menjadikan KKM bermakna: tanpa itu, kuis hanya hiasan
- * yang bisa dilewati. Dengan itu, "lulus KKM 70" benar-benar membuka jalan.
- *
- * Fungsi ini PURE — dapat diuji tanpa database.
- */
 export function computeAccess(info) {
-  // Model freemium: seluruh course, lesson, dan video selalu terbuka.
-  // Quiz Premium tidak boleh menjadi syarat akses materi berikutnya.
   void info;
   return { accessible: true, reason: null };
 }
@@ -36,13 +15,6 @@ const LOCK_MESSAGES = {
   PREVIOUS_QUIZ_NOT_PASSED: "Lulus kuis pada pelajaran sebelumnya terlebih dahulu.",
 };
 
-/**
- * Badge diturunkan dari progres, bukan disimpan di tabel.
- *
- * Tanpa tabel berarti tidak ada yang bisa menyimpang: badge selalu
- * mencerminkan keadaan sebenarnya, dan mengubah kriterianya tidak menuntut
- * migrasi maupun perhitungan ulang massal.
- */
 const BADGES = [
   { code: "FIRST_LESSON", title: "Langkah Pertama", description: "Menyelesaikan pelajaran pertama.", earned: (s) => s.lessonsCompleted >= 1 },
   { code: "TEN_LESSONS", title: "Rajin Belajar", description: "Menyelesaikan 10 pelajaran.", earned: (s) => s.lessonsCompleted >= 10 },
@@ -56,8 +28,6 @@ function buildBadges(stats) {
     code, title, description, earned: earned(stats),
   }));
 }
-
-// ─── Baca ────────────────────────────────────────────────────────────────
 
 export async function getUserProgress(userId) {
   const [summary, courses, streak, badgeStats] = await Promise.all([
@@ -83,7 +53,6 @@ export async function getUserProgress(userId) {
   };
 }
 
-/** Status + kelayakan akses seluruh pelajaran satu kursus. */
 export async function getCourseAccess(courseId, userId) {
   const course = await courseRepo.findById(courseId);
   if (!course) throw ApiError.notFound("Kursus tidak ditemukan.");
@@ -105,10 +74,6 @@ export async function getCourseAccess(courseId, userId) {
   });
 }
 
-/**
- * Memeriksa apakah pengguna boleh membuka satu pelajaran.
- * Melempar 403 LESSON_LOCKED bila tidak.
- */
 export async function assertLessonAccessible(lessonId, viewer) {
   if (!viewer?.id || viewer.role === "admin") return;
 
@@ -121,22 +86,10 @@ export async function assertLessonAccessible(lessonId, viewer) {
   }
 }
 
-// ─── Tulis ───────────────────────────────────────────────────────────────
-
-/**
- * Menandai progres sebuah pelajaran.
- *
- * Idempoten (lihat `progressRepository.upsert`). Mengembalikan `courseProgress`
- * agar UI dapat memperbarui cincin progres tanpa request kedua — halaman
- * pelajaran selalu membutuhkan keduanya sekaligus.
- */
 export async function updateLessonProgress(userId, lessonId, status) {
   const lesson = await lessonRepo.findById(lessonId);
   if (!lesson) throw ApiError.notFound("Pelajaran tidak ditemukan.");
 
-  // Pelajaran terkunci tidak boleh ditandai selesai. Tanpa pemeriksaan ini,
-  // seluruh mekanisme buka-kunci dapat dilewati hanya dengan memanggil
-  // endpoint ini langsung untuk setiap pelajaran.
   await assertLessonAccessible(lessonId, { id: userId, role: "user" });
 
   const progress = await progressRepo.upsert(userId, lessonId, status);
@@ -159,20 +112,6 @@ export async function updateLessonProgress(userId, lessonId, status) {
   };
 }
 
-// ─── Riwayat kuis pembelajar ─────────────────────────────────────────────
-
-/**
- * Riwayat pengerjaan, dikelompokkan per kuis.
- *
- * Mengerjakan kuis yang sama tiga kali dulu menghasilkan tiga baris terpisah
- * yang terlihat seperti tiga kuis berbeda. Di sini percobaan dikumpulkan ke
- * satu entri: nilai TERTINGGI yang mewakilinya, dengan seluruh percobaan tetap
- * tersimpan di dalamnya.
- *
- * Percobaan lama sengaja TIDAK dihapus. Ia satu-satunya bukti bahwa seorang
- * anak membaik dari 40 ke 90, dan grafik peningkatan tidak dapat digambar dari
- * data yang sudah dibuang.
- */
 export async function quizHistory(userId) {
   const results = await quizRepo.findResultsForUser(userId);
 
@@ -180,9 +119,6 @@ export async function quizHistory(userId) {
   const letterMistakes = new Map();
 
   for (const result of results) {
-    // Agregat huruf dihitung di server dan `answers` tidak pernah ikut ke
-    // daftar riwayat, supaya jawaban per soal tidak terbawa ke setiap
-    // pemuatan halaman.
     for (const answer of result.answers) {
       for (const [letter, count] of Object.entries(answer?.mistakes ?? {})) {
         letterMistakes.set(letter, (letterMistakes.get(letter) ?? 0) + Number(count || 0));
@@ -211,12 +147,10 @@ export async function quizHistory(userId) {
     const best = Math.max(...scores);
     return {
       ...entry,
-      // Percobaan terbaru lebih dulu; yang paling relevan bagi pemelajar.
       attempts: [...entry.attempts].reverse(),
       attemptCount: entry.attempts.length,
       bestScore: best,
       latestScore: scores.at(-1),
-      // Peningkatan sejak percobaan pertama — inti dari "apakah anak membaik".
       improvement: scores.length > 1 ? scores.at(-1) - scores[0] : 0,
       passed: entry.attempts.some((a) => a.passed),
       lastTakenAt: entry.attempts.at(-1).takenAt,
@@ -228,7 +162,6 @@ export async function quizHistory(userId) {
 
   return {
     quizzes,
-    // Deret waktu seluruh percobaan, untuk grafik peningkatan.
     trend: results.map((r) => ({
       resultId: r.id,
       quizId: r.quizId,
@@ -245,9 +178,6 @@ export async function quizHistory(userId) {
       totalAttempts: results.length,
       quizzesAttempted: quizzes.length,
       quizzesPassed: quizzes.filter((q) => q.passed).length,
-      // Dirata-ratakan dari nilai TERBAIK tiap kuis, bukan dari seluruh
-      // percobaan: mengulang untuk belajar tidak seharusnya menurunkan
-      // gambaran kemampuan seseorang.
       averageBestScore: bestScores.length
         ? Math.round(bestScores.reduce((a, b) => a + b, 0) / bestScores.length)
         : 0,
@@ -255,7 +185,6 @@ export async function quizHistory(userId) {
   };
 }
 
-/** Detail satu percobaan: benar/salah per soal, beserta kursusnya. */
 export async function quizResultDetail(userId, resultId) {
   const detail = await quizRepo.findResultDetail(resultId, userId);
   if (!detail) throw ApiError.notFound("Hasil kuis tidak ditemukan.");

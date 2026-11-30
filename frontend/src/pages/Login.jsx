@@ -20,6 +20,9 @@ import {
   authEntrance,
 } from "../components/auth/AuthUI";
 import { useReducedMotion } from "../hooks/useLandingMotion";
+import { readItem, removeItem, writeItem } from "../utils/storage";
+
+const REMEMBERED_EMAIL_KEY = "signlearn.rememberedEmail";
 
 const BENEFITS = [
   { label: "Belajar Sambil Bermain", icon: PlayIcon },
@@ -33,10 +36,10 @@ export default function Login() {
   const reducedMotion = useReducedMotion();
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
-  const [email, setEmail] = useState(() => localStorage.getItem("signlearn.rememberedEmail") || "");
+  const [email, setEmail] = useState(() => readItem(REMEMBERED_EMAIL_KEY) || "");
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
-  const [remember, setRemember] = useState(() => Boolean(localStorage.getItem("signlearn.rememberedEmail")));
+  const [remember, setRemember] = useState(() => Boolean(readItem(REMEMBERED_EMAIL_KEY)));
   const [fieldErrors, setFieldErrors] = useState({});
   const [authError, setAuthError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -79,8 +82,8 @@ export default function Login() {
         setLoading(false);
         return;
       }
-      if (remember) localStorage.setItem("signlearn.rememberedEmail", email.trim());
-      else localStorage.removeItem("signlearn.rememberedEmail");
+      if (remember) writeItem(REMEMBERED_EMAIL_KEY, email.trim());
+      else removeItem(REMEMBERED_EMAIL_KEY);
     } catch {
       setAuthError("Kami belum bisa menghubungkan akunmu. Coba lagi sebentar, ya.");
       setLoading(false);

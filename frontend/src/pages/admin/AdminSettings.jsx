@@ -43,7 +43,6 @@ export default function AdminSettings() {
       </div>
 
 
-      {/* General */}
         <Card>
           <div className="flex items-center gap-3 mb-5">
             <div className="w-9 h-9 bg-[var(--primary-light)] rounded-xl flex items-center justify-center text-[var(--primary)]">
@@ -74,7 +73,6 @@ export default function AdminSettings() {
           </div>
         </Card>
 
-      {/* Appearance */}
       <Card>
         <div className="flex items-center gap-3 mb-5">
           <div className="w-9 h-9 bg-[var(--primary-light)] rounded-xl flex items-center justify-center text-[var(--primary)]">

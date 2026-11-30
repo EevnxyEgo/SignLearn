@@ -1,40 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useApp } from "../../context/app";
+import { readItem, writeItem } from "../../utils/storage";
 
 const SEEN_KEY = "signlearn.notifications.lastSeenAt";
 
-/**
- * Notifikasi yang diturunkan dari kejadian belajar yang benar-benar terjadi.
- *
- * Sebelumnya isinya array yang ditulis langsung di header — "Anda lulus kuis
- * Huruf A-F dengan skor 90" muncul untuk setiap pengguna, termasuk yang belum
- * pernah mengerjakan satu kuis pun, lengkap dengan titik "belum dibaca" yang
- * tidak pernah bisa hilang.
- *
- * ── Kenapa diturunkan, bukan disimpan ────────────────────────────────
- *
- * Tabel notifikasi menuntut penulisan pada setiap kejadian, penghapusan
- * berkala, dan penanganan kegagalan tersendiri. Seluruh kejadian yang ingin
- * ditampilkan sudah tercatat di progres dan hasil kuis, jadi menurunkannya
- * saat dibaca memberi isi yang benar tanpa subsistem baru yang bisa melenceng
- * dari kenyataan.
- *
- * Batasnya jujur: tanpa tabel, "sudah dibaca" hanya dapat disimpan di
- * perangkat ini. Berganti browser akan menampilkan kembali penanda belum
- * dibaca. Itu ketidaknyamanan kecil, bukan data yang salah.
- */
 export function useNotifications() {
   const { courses, dashboard } = useApp();
 
-  const [lastSeenAt, setLastSeenAt] = useState(() => {
-    try {
-      return window.localStorage.getItem(SEEN_KEY) ?? "";
-    } catch {
-      // Mode privat sebagian browser melarang localStorage; notifikasi tetap
-      // tampil, hanya penanda belum dibaca yang tidak diingat.
-      return "";
-    }
-  });
+  const [lastSeenAt, setLastSeenAt] = useState(() => readItem(SEEN_KEY) ?? "");
 
   const items = useMemo(() => {
     const events = [];
@@ -84,19 +57,13 @@ export function useNotifications() {
 
   const unreadCount = items.filter((item) => item.unread).length;
 
-  /** Dipanggil saat panel dibuka; menandai seluruh yang tampil sudah dilihat. */
   const markAllSeen = useCallback(() => {
     const newest = items[0]?.at;
     if (!newest) return;
     setLastSeenAt(newest);
-    try {
-      window.localStorage.setItem(SEEN_KEY, newest);
-    } catch {
-      /* diabaikan: penanda gagal disimpan tidak boleh menutup panelnya */
-    }
+    writeItem(SEEN_KEY, newest);
   }, [items]);
 
-  // Keluar dari akun tidak boleh menyisakan penanda milik orang sebelumnya.
   useEffect(() => {
     if (courses === null) setLastSeenAt("");
   }, [courses]);
@@ -104,7 +71,6 @@ export function useNotifications() {
   return { items, unreadCount, markAllSeen };
 }
 
-/** Jarak waktu yang terbaca manusia, tanpa pustaka tambahan. */
 export function timeAgo(iso) {
   const then = new Date(iso).getTime();
   if (Number.isNaN(then)) return "";

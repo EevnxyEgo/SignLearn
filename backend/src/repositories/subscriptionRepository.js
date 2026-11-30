@@ -48,8 +48,6 @@ export async function subscriptionMe(userId) {
 
 export async function createPendingPayment(userId, planId, orderId, provider) {
   return withTransaction(async (client) => {
-    // Seluruh checkout pengguna diserialisasi agar dua tab tidak dapat
-    // melewati batas masa aktif secara bersamaan.
     const owner = await client.query(
       "SELECT id FROM users WHERE id=$1 FOR UPDATE",
       [userId],
@@ -62,8 +60,6 @@ export async function createPendingPayment(userId, planId, orderId, provider) {
     );
     if (!plan.rowCount) return null;
 
-    // Checkout lama tidak boleh memblokir akun selamanya. Order internal yang
-    // tidak diselesaikan dalam 30 menit ditutup sebelum membuat order baru.
     const stale = await client.query(
       `UPDATE payments
           SET transaction_status='expired', processed_at=NOW()
@@ -170,9 +166,6 @@ export async function processNotification(notification) {
     );
     if (!found.rowCount) return null;
     const payment=found.rows[0];
-    // Order mock hanya boleh berpindah dari pending ke satu status terminal.
-    // Tanpa guard di dalam lock ini, dua request complete/cancel yang datang
-    // bersamaan dapat saling menimpa walaupun pengecekan awal service benar.
     if (payment.provider === "mock" && payment.transaction_status !== "pending") {
       return {
         duplicate: true,

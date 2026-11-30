@@ -1,21 +1,3 @@
-/**
- * Isi awal Bank Kata BISINDO.
- *
- * Tidak satu pun entri di sini membawa URL gambar atau video, dan itu
- * disengaja. Isyarat kata utuh dalam BISINDO belum kita punya rekamannya, dan
- * menaruh tautan asal-asalan persis itulah yang merusak satu-satunya baris yang
- * sebelumnya ada. Sebagai gantinya setiap kata menyimpan bentuk ejaannya —
- * "Halo" menjadi "H-A-L-O" — sehingga sisi tampilan dapat merangkainya dari 26
- * gambar abjad yang sudah kita punya. Tidak ada berkas yang hilang, tidak ada
- * gambar rusak, dan kamusnya berguna sejak hari pertama.
- *
- * Abjadnya sendiri TIDAK ada di sini. Abjad adalah bagian tetap dari bahasa,
- * bukan konten yang dikelola: kalau ia jadi 26 baris basis data, satu klik
- * hapus yang salah sasaran membuat huruf "K" lenyap dan penerjemah berhenti
- * bisa mengeja. Abjad hidup sebagai aset yang ikut dikompilasi.
- */
-
-/** Menyusun bentuk ejaan yang ditampilkan, "Selamat pagi" -> "S-E-L-A-M-A-T P-A-G-I". */
 export function spellOut(word) {
   return String(word)
     .toUpperCase()
@@ -72,12 +54,6 @@ const GROUPS = {
   ],
 };
 
-/**
- * Entri siap simpan.
- *
- * @returns {{word: string, translation: string, description: string,
- *            category: string, aliases: string[]}[]}
- */
 export const WORD_BANK = Object.entries(GROUPS).flatMap(([category, entries]) =>
   entries.map(([word, description, aliases]) => ({
     word,

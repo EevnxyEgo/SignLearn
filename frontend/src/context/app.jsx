@@ -16,26 +16,8 @@ import * as subscriptionService from "../services/subscriptionService";
 import { bootstrapSession, onAuthFailure, normalizeError } from "../services/api";
 import { getCourseThumbnail } from "../utils/courseThumbnail";
 
-/**
- * State aplikasi — satu-satunya jembatan antara halaman dan backend.
- *
- * Versi sebelumnya menyimpan SELURUH state di localStorage: daftar pengguna,
- * kata sandi, progres belajar, hasil kuis. Aplikasinya berjalan sepenuhnya di
- * perangkat, jadi progres hilang saat ganti browser, dan "kelulusan kuis"
- * hanyalah angka di localStorage yang dapat disunting siapa pun lewat DevTools.
- *
- * Sekarang seluruhnya berasal dari API. Bentuk yang diekspor sengaja
- * dipertahankan persis supaya halaman-halaman tidak perlu ditulis ulang.
- */
-
 const AppContext = createContext(null);
 
-/**
- * `profileType` adalah alias untuk `profile` — KUNCI enumnya, bukan labelnya.
- *
- * Halaman memetakan sendiri kunci itu ke teks tampilan lewat tabelnya
- * masing-masing, jadi menaruh label di sini justru memecahkan keduanya.
- */
 function toUiUser(user) {
   if (!user) return null;
   return {
@@ -44,13 +26,6 @@ function toUiUser(user) {
   };
 }
 
-/**
- * Meratakan blok `progress` ke badan kursus.
- *
- * API mengembalikan `course.progress.completedLessons` (§8.1), sedangkan
- * seluruh halaman membaca `course.completedLessons`. Perataan dilakukan di
- * satu tempat ini, bukan di enam halaman.
- */
 function toUiCourse(course) {
   return {
     ...course,
@@ -58,19 +33,11 @@ function toUiCourse(course) {
     completedLessons: course.progress?.completedLessons ?? 0,
     startedLessons: course.progress?.startedLessons ?? 0,
     percent: course.progress?.percent ?? 0,
-    // Server yang menentukan status belajar. Menurunkannya ulang di halaman
-    // sempat menghasilkan "0 belajar" permanen pada kursus satu pelajaran.
     learningStatus: course.progress?.status ?? "not_started",
     lastAccessedAt: course.progress?.lastAccessedAt ?? null,
   };
 }
 
-/**
- * Menggabungkan detail kursus dengan status akses tiap pelajaran.
- *
- * Halaman Lesson.jsx mencari pelajaran berstatus "current", jadi tepat satu
- * pelajaran harus menyandangnya: yang pertama belum selesai DAN sudah terbuka.
- */
 function mergeCourseAccess(detail, access) {
   if (!detail) return null;
 
@@ -119,10 +86,7 @@ export function AppProvider({ children }) {
   const [subscriptionState,setSubscriptionState]=useState(null);
   const [subscriptionLoading,setSubscriptionLoading]=useState(false);
 
-  // ─── Pemuatan data ─────────────────────────────────────────────────────
-
   const loadLearnerData = useCallback(async () => {
-    // Paralel: ketiganya tidak saling bergantung.
     const [courseList, dash, prog] = await Promise.all([
       courseService.getCourses({ limit: 100 }).catch(() => ({ items: [] })),
       progressService.getDashboard().catch(() => null),
@@ -153,13 +117,6 @@ export function AppProvider({ children }) {
     [loadAdminData, loadLearnerData, refreshSubscription],
   );
 
-  /**
-   * Memulihkan sesi saat aplikasi dimuat.
-   *
-   * Access token hidup di memori dan hilang setiap reload; cookie refresh
-   * tidak. Tanpa langkah ini pengguna terlempar ke halaman masuk hanya karena
-   * menekan F5 — satu-satunya harga dari tidak menyimpan token di localStorage.
-   */
   useEffect(() => {
     let cancelled = false;
 
@@ -179,7 +136,6 @@ export function AppProvider({ children }) {
     };
   }, [loadFor]);
 
-  /** Sesi benar-benar habis (refresh gagal) — bersihkan dan minta masuk lagi. */
   useEffect(() => {
     onAuthFailure(() => {
       setCurrentUser(null);
@@ -189,8 +145,6 @@ export function AppProvider({ children }) {
       navigate("/login");
     });
   }, [navigate]);
-
-  // ─── Autentikasi ───────────────────────────────────────────────────────
 
   const login = useCallback(
     async (email, password, remember = false) => {
@@ -248,27 +202,10 @@ export function AppProvider({ children }) {
     [loadFor, navigate],
   );
 
-  /**
-   * Keluar.
-   *
-   * Pembersihan sesi di klien BERJALAN APA PUN hasil panggilan jaringannya.
-   *
-   * Versi sebelumnya menulis `await authService.logout()` tanpa penjagaan, jadi
-   * kegagalan apa pun — server mati, jaringan putus, atau 400 dari body request
-   * yang cacat — melempar galat sebelum baris-baris di bawahnya sempat jalan.
-   * Akibatnya pengguna menekan "Keluar" dan TIDAK TERJADI APA-APA: ia tetap
-   * masuk, tetap di halaman yang sama, tanpa satu pun pesan.
-   *
-   * Menekan keluar adalah pernyataan kehendak pengguna, bukan permintaan izin
-   * ke server. Pencabutan token di server penting, tetapi statusnya
-   * best-effort; yang tidak boleh gagal adalah keluarnya itu sendiri.
-   */
   const logout = useCallback(async () => {
     try {
       await authService.logout();
     } catch {
-      // Token di memori sudah dibersihkan `authService.logout` lewat `finally`.
-      // Sesi di server akan tetap kedaluwarsa sendiri sesuai TTL-nya.
     }
 
     setCurrentUser(null);
@@ -284,7 +221,6 @@ export function AppProvider({ children }) {
     try {
       const avatar = data.avatar ?? data.profile?.avatar;
       const phone = data.phone ?? data.profile?.phone;
-      // Halaman Profile mengirim `profileType`; API menamainya `profile`.
       const user = await userService.updateProfile({
         ...(data.name !== undefined ? { name: data.name } : {}),
         ...(phone !== undefined ? { phone } : {}),
@@ -292,8 +228,6 @@ export function AppProvider({ children }) {
         ...(data.profileType !== undefined ? { profile: data.profileType } : {}),
       });
 
-      // DTO profil memakai field datar (`phone`, `avatar`, `profile`). Gabungkan
-      // dengan state lama agar sidebar langsung konsisten bila respons parsial.
       setCurrentUser((previous) =>
         toUiUser({
           ...previous,
@@ -324,18 +258,9 @@ export function AppProvider({ children }) {
     }
   }, []);
 
-  /**
-   * Preferensi tampilan (tema, ukuran huruf) tetap di perangkat.
-   *
-   * Skema tidak punya kolom untuk itu, dan memang tidak perlu: preferensi
-   * tampilan wajar berbeda antar-perangkat. `ThemeContext` yang mengelolanya
-   * dan membaca `currentUser.settings` dari sini.
-   */
   const updateUserSettings = useCallback((settings) => {
     setCurrentUser((prev) => (prev ? { ...prev, settings } : prev));
   }, []);
-
-  // ─── Kursus & pelajaran ────────────────────────────────────────────────
 
   const selectCourse = useCallback(
     async (courseId) => {
@@ -347,7 +272,6 @@ export function AppProvider({ children }) {
 
       const detail = await courseService.getCourseById(courseId).catch(() => null);
 
-      // Status akses hanya bermakna untuk pembelajar; admin melihat semuanya.
       const access =
         currentUser?.role === "user"
           ? await progressService.getCourseAccess(courseId).catch(() => [])
@@ -362,29 +286,11 @@ export function AppProvider({ children }) {
     setSelectedLessonId(lessonId);
   }, []);
 
-  /**
-   * Menandai pelajaran selesai.
-   *
-   * Server yang menentukan boleh atau tidaknya — pelajaran terkunci ditolak
-   * 403 LESSON_LOCKED. Frontend tidak menduplikasi aturannya.
-   */
-  /**
-   * Menandai pelajaran mulai dipelajari.
-   *
-   * Dipanggil saat video benar-benar diputar, bukan saat halaman dibuka:
-   * membuka halaman lalu langsung pergi bukan belajar. Tanpa ini tidak ada
-   * satu pun kode yang pernah menulis status `in_progress`, sehingga kursus
-   * yang sedang ditonton tidak terhitung di mana pun.
-   *
-   * Kegagalannya sengaja diam: ini telemetri progres, dan gagal menyimpannya
-   * tidak boleh menghalangi orang menonton videonya.
-   */
   const startLesson = useCallback(async (lessonId) => {
     try {
       await progressService.updateLessonProgress(lessonId, "in_progress");
       await loadLearnerData();
     } catch {
-      /* diabaikan dengan sengaja */
     }
   }, [loadLearnerData]);
 
@@ -403,14 +309,6 @@ export function AppProvider({ children }) {
     [loadLearnerData, selectCourse, selectedCourseId],
   );
 
-  // ─── Kuis ──────────────────────────────────────────────────────────────
-
-  /**
-   * Mengerjakan kuis — skor DIHITUNG SERVER.
-   *
-   * Klien hanya mengirim indeks pilihan; ia tidak pernah menerima kunci
-   * jawaban dan tidak pernah menentukan lulus atau tidak.
-   */
   const submitQuiz = useCallback(
     async (courseId, quizId, sessionId, answers, durationSeconds) => {
       try {
@@ -433,8 +331,6 @@ export function AppProvider({ children }) {
     setQuizScore(score);
     setQuizPassed(passed);
   }, []);
-
-  // ─── Turunan ───────────────────────────────────────────────────────────
 
   const stats = useMemo(
     () => dashboard?.summary ?? progress?.summary ?? null,

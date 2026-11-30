@@ -1,20 +1,10 @@
 #!/usr/bin/env node
-/**
- * Smoke test modul Dashboard & Admin — API Contract §10.3-10.6.
- *
- *   npm run smoke:dashboard
- *
- * Membangun sedikit riwayat belajar sungguhan lebih dulu (menyelesaikan
- * pelajaran, mengerjakan kuis) supaya angka yang diuji berasal dari data
- * nyata, bukan dari database kosong yang membuat setiap nol terlihat benar.
- */
 
 import {
   call, check, section, summary, requireServer,
   registerUser, loginAdmin, grantPremiumFixture, closeHarnessDatabase, c,
 } from "./lib/harness.mjs";
 
-/** Menyiapkan data: satu kursus + pelajaran + kuis, lalu dikerjakan learner. */
 async function seedActivity(admin, learner) {
   const course = await call("/courses", {
     token: admin.token,
@@ -62,7 +52,6 @@ async function seedActivity(admin, learner) {
     questionIds.push(question.data.question?.id ?? question.data.id);
   }
 
-  // Learner menyelesaikan pelajaran pertama dan lulus kuisnya.
   await call(`/progress/lessons/${lessonIds[0]}`, {
     token: learner.token, method: "PUT", body: { status: "completed" },
   });
@@ -93,11 +82,9 @@ async function main() {
   await grantPremiumFixture(learner.id);
   const fixture = await seedActivity(admin, learner);
 
-  // §8.12 menetapkan 201: satu baris `quiz_results` benar-benar dibuat.
   check("persiapan: kuis berhasil dikerjakan", fixture.submitted.status === 201,
     `${fixture.submitted.status}`);
 
-  // ── GET /dashboard/me — §10.3 ──────────────────────────────────────────
   section("GET /dashboard/me — §10.3");
 
   const anon = await call("/dashboard/me");
@@ -136,8 +123,6 @@ async function main() {
 
   check("memuat blok practice", "practice" in (me.data ?? {}));
 
-  // Pengguna baru: kontrak menyebut continueLearning bernilai null supaya
-  // frontend menampilkan CTA ke /courses, bukan kartu kosong.
   const fresh = await call("/dashboard/me", { token: freshUser.token });
   check("pengguna baru: berhasil", fresh.status === 200, `${fresh.status}`);
   check("pengguna baru: continueLearning null", fresh.data?.continueLearning === null,
@@ -146,11 +131,9 @@ async function main() {
   check("pengguna baru: angka nol, bukan null",
     fresh.data?.summary?.lessonsCompleted === 0 && fresh.data?.summary?.overallPercent === 0);
 
-  // Admin memakai dashboard-nya sendiri; /dashboard/me bukan untuknya.
   const adminMe = await call("/dashboard/me", { token: admin.token });
   check("admin tetap dilayani tanpa error", adminMe.status === 200, `${adminMe.status}`);
 
-  // ── GET /dashboard/admin — §10.4 ───────────────────────────────────────
   section("GET /dashboard/admin — §10.4");
 
   const adminAnon = await call("/dashboard/admin");
@@ -182,7 +165,6 @@ async function main() {
   check("seluruh angka berupa number",
     Object.values(dash.data?.totals ?? {}).every((v) => typeof v === "number"));
 
-  // ── GET /dashboard/admin/reports — §10.5 ───────────────────────────────
   section("GET /dashboard/admin/reports — §10.5");
 
   const today = new Date().toISOString().slice(0, 10);
@@ -229,8 +211,6 @@ async function main() {
     ["date", "newUsers", "lessonsCompleted", "quizzesTaken"]
       .every((k) => k in (report.data?.series?.[0] ?? {})));
 
-  // Rentang 7 hari harus menghasilkan 7 titik, termasuk hari tanpa aktivitas.
-  // Melewatkan hari kosong membuat grafik frontend melompat dan berbohong.
   check("series memuat hari tanpa aktivitas (7 titik)", report.data?.series?.length === 7,
     `${report.data?.series?.length} titik`);
   check("hari ini mencatat pendaftaran",
@@ -259,7 +239,6 @@ async function main() {
   );
   check("groupBy=week diterima", weekly.status === 200, `${weekly.status}`);
 
-  // ── GET /admin/stats — §10.6 ───────────────────────────────────────────
   section("GET /admin/stats — §10.6");
 
   const statsAsUser = await call("/admin/stats", { token: learner.token });
@@ -274,7 +253,6 @@ async function main() {
     stats.data?.totals?.courses === dash.data?.totals?.courses,
     `${stats.data?.totals?.courses} vs ${dash.data?.totals?.courses}`);
 
-  // ── GET /admin/activities — §10.6 ──────────────────────────────────────
   section("GET /admin/activities — §10.6");
 
   const actAsUser = await call("/admin/activities", { token: learner.token });
@@ -292,15 +270,11 @@ async function main() {
   check("setiap item punya kunci actor",
     activities.data.items.every((i) => "actor" in i));
 
-  // Peristiwa yang berasal dari tindakan seseorang WAJIB menyebut siapa.
   check("aktivitas pengguna menyebut aktornya",
     activities.data.items
       .filter((i) => i.type !== "course_created")
       .every((i) => typeof i.actor?.id === "string" && typeof i.actor?.name === "string"));
 
-  // `course_created` adalah pengecualian yang disengaja: skema tidak punya
-  // kolom `created_by`, jadi aktornya memang tidak diketahui. Mengarangnya
-  // menjadi "Administrator" akan membuat log audit berbohong.
   check("course_created jujur menyatakan aktor tidak diketahui",
     activities.data.items
       .filter((i) => i.type === "course_created")
@@ -334,7 +308,6 @@ async function main() {
   check("halaman kedua tidak mengulang halaman pertama",
     page2.data?.items?.every((i) => !pagedAct.data.items.some((p) => p.id === i.id)) !== false);
 
-  // ── POST /admin/ai/** — §10.8 (placeholder berbendera fitur) ───────────
   section("Admin AI — placeholder (§10.8)");
 
   const aiAsUser = await call(`/admin/ai/subtitles/${fixture.lessonIds[0]}`, {
@@ -342,14 +315,6 @@ async function main() {
   });
   check("peran user ditolak", aiAsUser.status === 403, aiAsUser.body?.code);
 
-  /**
-   * Fitur yang belum ada harus MENGATAKANNYA, bukan membalas 200.
-   *
-   * Placeholder yang membalas `200 {"data": null}` memberi tahu frontend bahwa
-   * pekerjaan berhasil. UI lalu menampilkan "subtitle sedang dibuat" untuk
-   * proses yang tidak pernah berjalan, dan tidak seorang pun tahu fitur itu
-   * belum ada sampai ada yang mencarinya di produksi.
-   */
   const subtitles = await call(`/admin/ai/subtitles/${fixture.lessonIds[0]}`, {
     token: admin.token, method: "POST", body: {},
   });

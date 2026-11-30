@@ -1,23 +1,10 @@
 import { query, withTransaction } from "../config/database.js";
 
-/**
- * Repository lesson — satu-satunya lapisan yang mengetahui nama kolom SQL.
- *
- * Service bekerja dengan objek camelCase; pemetaan terjadi di sini
- * (API Contract §2.5). Seluruh query berparameter.
- */
-
 const COLUMNS = `
   id, course_id, title, description, duration, video_url,
   sort_order, is_locked, created_at, updated_at
 `;
 
-/**
- * Memetakan baris DB ke DTO API.
- *
- * `id` dan `courseId` dikembalikan sebagai STRING: BIGINT Postgres melebihi
- * `Number.MAX_SAFE_INTEGER`, dan mengubahnya ke number membulatkan diam-diam.
- */
 export function toLessonDto(row) {
   if (!row) return null;
   return {
@@ -33,8 +20,6 @@ export function toLessonDto(row) {
     updatedAt: row.updated_at?.toISOString() ?? null,
   };
 }
-
-// ─── Baca ────────────────────────────────────────────────────────────────
 
 export async function findByCourse(courseId, { limit = 20, offset = 0 } = {}) {
   const { rows } = await query(
@@ -63,13 +48,6 @@ export async function findById(id) {
   return toLessonDto(rows[0]);
 }
 
-/**
- * Tetangga sebelum & sesudah dalam urutan kursus.
- *
- * Dihitung di server agar frontend tidak perlu memuat seluruh daftar
- * pelajaran hanya untuk membuat tombol "sebelumnya / berikutnya"
- * (API Contract §8.7).
- */
 export async function findNeighbours(courseId, sortOrder, id) {
   const { rows } = await query(
     `(SELECT id, title, 'prev' AS side FROM lessons
@@ -89,7 +67,6 @@ export async function findNeighbours(courseId, sortOrder, id) {
   return { prev: pick("prev"), next: pick("next") };
 }
 
-/** Status penyelesaian pelajaran untuk satu pengguna, dipakai halaman Learn. */
 export async function findByCourseWithProgress(courseId, userId, { limit = 20, offset = 0 } = {}) {
   const { rows } = await query(
     `SELECT ${COLUMNS.split(",").map((c) => `l.${c.trim()}`).join(", ")},
@@ -111,18 +88,6 @@ export async function findByCourseWithProgress(courseId, userId, { limit = 20, o
   }));
 }
 
-// ─── Tulis ───────────────────────────────────────────────────────────────
-
-/**
- * Membuat pelajaran dan menyelaraskan `courses.total_lessons`.
- *
- * Keduanya dalam SATU transaksi. Bila hanya baris pelajaran yang tersimpan,
- * `total_lessons` langsung berbohong — dan angka itu tampil di kartu kursus,
- * progress bar, serta laporan admin.
- *
- * `sort_order` dihitung server bila tidak dikirim: MAX + 1 dalam kursus,
- * sehingga pelajaran baru selalu berada di urutan terakhir.
- */
 export async function create(data) {
   return withTransaction(async (client) => {
     let sortOrder = data.sortOrder;
@@ -161,14 +126,6 @@ export async function create(data) {
   });
 }
 
-/**
- * Partial update — hanya field yang dikirim yang diubah.
- *
- * Versi sebelumnya menulis SELURUH kolom dari `req.body`. Mengirim `{title}`
- * saja membuat `description` dan `video_url` menjadi NULL secara diam-diam,
- * dan `course_id`/`sort_order` yang NOT NULL memicu error 500 yang
- * membingungkan. Membangun klausa SET secara dinamis menutup keduanya.
- */
 export async function update(id, data) {
   const columnMap = {
     courseId: "course_id",
@@ -192,8 +149,6 @@ export async function update(id, data) {
 
   if (sets.length === 0) return findById(id);
 
-  // Pemindahan antar-kursus mengubah hitungan DUA kursus sekaligus,
-  // jadi harus atomik.
   const movingCourse = data.courseId !== undefined;
 
   if (!movingCourse) {
@@ -247,13 +202,6 @@ export async function remove(id) {
   });
 }
 
-/**
- * Mengurutkan ulang seluruh pelajaran dalam satu kursus.
- *
- * Satu transaksi untuk seluruh daftar. Melakukannya lewat N request PUT
- * terpisah dapat gagal separuh jalan dan meninggalkan urutan yang rusak
- * (API Contract §8.9).
- */
 export async function reorder(courseId, orderedIds) {
   return withTransaction(async (client) => {
     const { rows } = await client.query(
@@ -263,8 +211,6 @@ export async function reorder(courseId, orderedIds) {
     const existing = rows.map((r) => String(r.id)).sort();
     const incoming = orderedIds.map(String).sort();
 
-    // Daftar harus LENGKAP. Urutan parsial akan menabrakkan sort_order
-    // pelajaran yang tidak disebut dengan yang disebut.
     if (existing.length !== incoming.length || existing.some((v, i) => v !== incoming[i])) {
       const error = new Error("INCOMPLETE_ORDER");
       error.code = "INCOMPLETE_ORDER";
@@ -286,7 +232,6 @@ export async function reorder(courseId, orderedIds) {
   });
 }
 
-/** Apakah ada pengguna yang sudah menyelesaikan pelajaran ini? */
 export async function hasCompletions(id) {
   const { rows } = await query(
     `SELECT 1 FROM lesson_progress

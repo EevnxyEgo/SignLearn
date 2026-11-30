@@ -10,34 +10,6 @@ import { adminService, courseService, userService } from "../../services";
 import { getCourseThumbnail } from "../../utils/courseThumbnail";
 import { useAdminResource } from "../../hooks/useAdminResource";
 
-/**
- * Dashboard admin — seluruh angka berasal dari API.
- *
- * ── Yang DIHAPUS dari versi mock, dan kenapa ──────────────────────────
- *
- * Halaman ini sebelumnya menampilkan lima hal yang tidak pernah diukur:
- *
- *   · grafik "Pertumbuhan Jan–Mei" yang titiknya dikarang dari jumlah
- *     pengguna (`base = total - 6`, lalu +1, +3, +5)
- *   · pil "▲ 12% bulan ini" — konstanta, tidak pernah dihitung
- *   · "Rata-rata Skor Kuis 78%" dan "Tingkat Penyelesaian 64%" — konstanta
- *   · progres per kategori 67/40/0/0 — konstanta
- *   · kolom "Pendaftar" pada tabel kursus: `48 + index * 17`
- *
- * Yang terakhir paling berbahaya. Angka itu naik rapi per baris sehingga
- * terlihat seperti data sungguhan, dan tidak ada cara membedakannya dari
- * pengukuran hanya dengan melihat layar. Sebuah dasbor yang meyakinkan tetapi
- * salah lebih buruk daripada dasbor yang berkata "belum ada data" — keputusan
- * diambil berdasarkan yang pertama.
- *
- * Sekarang setiap angka punya sumbernya:
- *   totals & engagement  → GET /dashboard/admin
- *   deret pertumbuhan    → GET /dashboard/admin/reports (generate_series)
- *   kursus teratas       → topCourses pada endpoint yang sama
- *   aktivitas            → GET /admin/activities
- *   pengguna terbaru     → GET /users?sortBy=createdAt&sortDir=desc
- */
-
 const STAT_CARDS = [
   {
     label: "Total Pengguna",
@@ -73,7 +45,6 @@ const STAT_CARDS = [
   },
 ];
 
-/** Rentang laporan: 30 hari terakhir, termasuk hari ini. */
 function last30Days() {
   const to = new Date();
   const from = new Date(to);
@@ -89,7 +60,6 @@ const ACTIVITY_LABEL = {
   course_created: { icon: "📚", tone: "is-blue", verb: "Kursus baru ditambahkan" },
 };
 
-/** "3 jam lalu" — relatif, karena stempel UTC penuh tidak terbaca sekilas. */
 function relativeTime(iso) {
   if (!iso) return "";
   const diff = Date.now() - new Date(iso).getTime();
@@ -107,28 +77,6 @@ function relativeTime(iso) {
   });
 }
 
-/**
- * Angka yang menghitung naik saat muncul.
- *
- * ── Kenapa ada jaring pengaman timeout ────────────────────────────────
- *
- * Animasi ini digerakkan `requestAnimationFrame`, dan rAF TIDAK BERJALAN pada
- * dokumen yang tersembunyi — tab latar, jendela terminimalkan, sebagian mode
- * hemat daya, dan panel browser headless. Versi sebelumnya memulai `display`
- * dari 0 dan hanya menaikkannya di dalam callback rAF, sehingga pada kondisi
- * itu angkanya BERTAHAN DI NOL selamanya.
- *
- * Akibatnya bukan sekadar animasi yang tidak jalan: dasbor melaporkan
- * "0 Total Pengguna" padahal ada 16. Angka nol yang percaya diri lebih
- * berbahaya daripada kotak kosong — ia terbaca sebagai hasil pengukuran.
- *
- * Karena itu nilai sebenarnya dijamin muncul lewat dua jalur:
- *   1. dokumen tersembunyi atau pengguna meminta gerak minimal → langsung set
- *   2. animasi berjalan tetapi tidak selesai tepat waktu → timeout memaksanya
- *
- * Animasi tetap ada, tetapi statusnya turun menjadi hiasan: kebenaran angka
- * tidak lagi bergantung padanya.
- */
 function useCountUp(target, duration = 900) {
   const numericTarget = typeof target === "number" ? target : parseInt(target, 10);
   const isNumeric = !Number.isNaN(numericTarget);
@@ -161,7 +109,6 @@ function useCountUp(target, duration = 900) {
     };
     frame = requestAnimationFrame(step);
 
-    // Jaring pengaman: apa pun yang terjadi pada rAF, nilai benar tampil.
     const settle = setTimeout(() => setDisplay(numericTarget), duration + 150);
 
     return () => {
@@ -241,13 +188,6 @@ function ProgressRow({ label, value, color }) {
   );
 }
 
-/**
- * Grafik pendaftaran harian dari deret laporan.
- *
- * Sumbu-Y dimulai dari NOL, bukan dari nilai terkecil. Memangkas dasar sumbu
- * membuat selisih 2 pendaftar terlihat seperti lonjakan dramatis — teknik yang
- * membuat grafik terasa hidup sekaligus membuatnya berbohong.
- */
 function GrowthChart({ series }) {
   const points = useMemo(() => (series ?? []).map((p) => p.newUsers), [series]);
 
@@ -335,13 +275,6 @@ export default function AdminDashboard() {
   const range = useMemo(last30Days, []);
   const [courseView, setCourseView] = useState("all");
 
-  /**
-   * Empat permintaan sekaligus, dan setiap kegagalan ditangkap SENDIRI-sendiri.
-   *
-   * `Promise.all` tanpa `.catch()` per cabang berarti satu endpoint yang
-   * bermasalah mengosongkan seluruh dasbor. Yang benar: bagian yang datanya
-   * gagal menampilkan keadaan kosong, sisanya tetap tampil.
-   */
   const load = useCallback(async () => {
     const [overview, report, activities, recentUsers, courses] = await Promise.all([
       adminService.getAdminDashboard(),
@@ -426,9 +359,6 @@ export default function AdminDashboard() {
     },
   ];
 
-  // Peta pendaftar per kursus dari laporan. Kursus yang tidak muncul di
-  // `topCourses` memang belum disentuh siapa pun pada rentang ini — kolomnya
-  // diisi "—", bukan angka tebakan.
   const enrollmentByCourse = new Map(
     topCourses.map((c) => [c.courseId, { enrollments: c.enrollments, rate: c.completionRate }]),
   );
@@ -529,7 +459,6 @@ export default function AdminDashboard() {
               <ProgressRow
                 key={course.courseId}
                 label={course.title}
-                // API mengirim pecahan (0.41); kontrak §10.5 memang begitu.
                 value={Math.round((course.completionRate ?? 0) * 100)}
                 color={progressPalette[index % progressPalette.length]}
               />
@@ -598,11 +527,6 @@ export default function AdminDashboard() {
                 <div key={activity.id} className="admin-activity-row">
                   <div className={`admin-activity-icon ${meta.tone}`}>{meta.icon}</div>
                   <div className="flex-1 min-w-0">
-                    {/*
-                      `actor` boleh null — skema tidak menyimpan siapa yang
-                      membuat kursus. Menuliskan "Administrator" di sana akan
-                      membuat log audit berbohong.
-                    */}
                     <p className="admin-list-title">{activity.actor?.name ?? "Sistem"}</p>
                     <p className="admin-list-subtitle leading-relaxed">
                       {meta.verb}

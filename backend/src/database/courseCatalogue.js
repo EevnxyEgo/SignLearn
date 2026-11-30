@@ -1,26 +1,3 @@
-/**
- * Katalog kursus BISINDO — satu sumber kebenaran untuk seed dan reset konten.
- *
- * Materi video berasal dari seri "Belajar bahasa Isyarat BISINDO #1-#10" oleh
- * Okke Hidayah Kahfi di YouTube. Video di-embed lewat player resmi YouTube,
- * bukan diunduh ulang, sehingga atribusi dan statistik tetap pada pembuatnya.
- *
- * ── Kenapa `duration` dan `estimatedHours` kosong ────────────────────
- *
- * Durasi asli video tidak dapat diambil tanpa API key YouTube. Mengisinya
- * dengan tebakan berarti berbohong kepada pemelajar yang memakainya untuk
- * merencanakan waktu belajar. Player melaporkan durasi sebenarnya saat video
- * dimuat, dan UI menampilkan angka itu; sampai saat itu ia tidak menampilkan
- * apa pun.
- *
- * ── Kenapa kuisnya "mengeja", bukan "memperagakan" ───────────────────
- *
- * Model pengenal hanya menguasai 26 huruf abjad statis. Ia tidak dapat menilai
- * isyarat kata yang diajarkan video #2-#10. Perintah soal karena itu berbunyi
- * "Eja kata ini dengan abjad BISINDO" — aplikasi tidak boleh menjanjikan
- * penilaian yang tidak mampu dilakukannya.
- */
-
 const CREDIT = "Materi video oleh Okke Hidayah Kahfi.";
 
 const youtube = (id) => ({
@@ -28,14 +5,6 @@ const youtube = (id) => ({
   thumbnail: `https://img.youtube.com/vi/${id}/maxresdefault.jpg`,
 });
 
-/**
- * Soal kamera selalu berbentuk sama; hanya kata targetnya yang berbeda.
- *
- * Kata dipilih dari topik kursusnya dengan panjang bercampur: sebagian pendek
- * agar cepat memberi rasa berhasil, satu-dua panjang sebagai tantangan. KKM 70
- * berarti tujuh dari sepuluh sudah lulus, jadi kata tersulit tidak menggagalkan
- * seluruh kuis.
- */
 const spellQuestion = (target, index) => ({
   question: `Eja kata "${target}" dengan abjad BISINDO di depan kamera.`,
   questionType: "camera-spell",
@@ -46,9 +15,6 @@ const spellQuestion = (target, index) => ({
 const quiz = (title, targets) => ({
   title,
   minPassingScore: 70,
-  // Memeragakan huruf jauh lebih lambat daripada mengklik pilihan. Sepuluh
-  // kata berkisar 40-60 huruf, yang realistis memakan 4-7 menit termasuk
-  // mengulang huruf yang keliru.
   durationSeconds: 1800,
   questions: targets.map(spellQuestion),
 });
@@ -322,13 +288,6 @@ export const COURSE_CATALOGUE = [
   },
 ];
 
-/**
- * Menulis seluruh katalog dalam satu transaksi.
- *
- * Kursus tanpa pelajarannya lebih buruk daripada tidak ada kursus sama sekali,
- * karena `total_lessons` akan berbohong dan UI menampilkan kursus kosong yang
- * tidak bisa dibuka.
- */
 export async function insertCatalogue(client) {
   for (const course of COURSE_CATALOGUE) {
     const { rows: courseRows } = await client.query(

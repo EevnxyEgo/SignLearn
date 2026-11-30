@@ -4,27 +4,9 @@ import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 
-/**
- * Menjalankan ketiga layanan sekaligus: backend, AI, dan frontend.
- *
- * ── Kenapa berkas ini peduli pada sistem operasi ──────────────────────
- *
- * Python menaruh executable virtualenv di tempat yang BERBEDA per platform:
- * `.venv/bin/` di macOS dan Linux, `.venv/Scripts/` di Windows. Versi
- * sebelumnya menuliskan `bin/` saja, sehingga di Windows pemeriksaan di bawah
- * gagal dan menampilkan "AI virtual environment is missing" — padahal venv-nya
- * ada dan lengkap. Pesan yang salah menuduh membuat orang membongkar ulang
- * lingkungan yang sebenarnya sehat.
- */
-
 const root = path.resolve(import.meta.dirname, "..");
 const isWindows = os.platform() === "win32";
 
-// ─── Port cleanup ─────────────────────────────────────────────────────
-// When a previous dev session is killed abruptly (terminal closed, SIGKILL),
-// child processes (Vite, Node) may become orphaned and keep holding their
-// ports. This causes "Port XXXX is already in use" on the next start.
-// We detect and terminate stale processes before spawning new ones.
 function killStaleProcessOnPort(port) {
   try {
     const pids = execSync(`lsof -ti:${port}`, { encoding: "utf-8" })
@@ -36,11 +18,9 @@ function killStaleProcessOnPort(port) {
         process.kill(Number(pid), "SIGTERM");
         console.log(`[cleanup] Killed stale process PID ${pid} on port ${port}`);
       } catch {
-        // Process may have exited between lsof and kill — ignore.
       }
     }
   } catch {
-    // lsof returns non-zero when no process uses the port — that's fine.
   }
 }
 
@@ -54,7 +34,6 @@ for (const { port } of services) {
   killStaleProcessOnPort(port);
 }
 
-// Give the OS a moment to fully release the ports after killing stale processes.
 await new Promise((r) => setTimeout(r, 500));
 
 const venvBin = path.join(root, "ai", ".venv", isWindows ? "Scripts" : "bin");
@@ -66,13 +45,6 @@ if (!existsSync(uvicorn)) {
   process.exit(1);
 }
 
-/**
- * `npm` di Windows adalah `npm.cmd`, bukan biner.
- *
- * `spawn("npm", …)` tanpa `shell: true` gagal dengan ENOENT di sana, dan
- * pesannya hanya menyebut "npm" — tidak menjelaskan bahwa masalahnya ekstensi
- * berkas, bukan npm yang belum terpasang.
- */
 const npmRun = (workspace) =>
   spawn("npm", ["--prefix", workspace, "run", "dev"], {
     cwd: root,
@@ -81,8 +53,6 @@ const npmRun = (workspace) =>
     shell: isWindows,
   });
 
-// Direktori cache Matplotlib & XDG. `/tmp` tidak ada di Windows; memakainya
-// membuat Matplotlib memuntahkan peringatan setiap start.
 const cacheDir = path.join(os.tmpdir(), "signlearn-cache");
 
 const childProcesses = [

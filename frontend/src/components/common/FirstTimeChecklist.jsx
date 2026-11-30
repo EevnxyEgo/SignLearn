@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
+import { readJson, writeJson } from "../../utils/storage";
 
 const STORAGE_PREFIX = "signlearn:guided-tour:v2:";
 
@@ -44,11 +45,6 @@ const OPENING_DESCRIPTION =
 function isNewLearner(summary, quizHistory) {
   if (!summary) return false;
 
-  // `coursesStarted` is intentionally NOT used here. The backend counts a
-  // course as started as soon as the user has lesson_progress for that
-  // course, while a newly registered user can already have courses available
-  // or assigned. The tour should disappear only after real learning activity
-  // begins (watching a lesson), a lesson is completed, or a quiz is attempted.
   return (
     Number(summary.lessonsCompleted ?? 0) === 0 &&
     Number(summary.quizzesPassed ?? 0) === 0 &&
@@ -58,22 +54,14 @@ function isNewLearner(summary, quizHistory) {
 }
 
 function getStoredState(key) {
-  if (typeof window === "undefined") return null;
+  const parsed = readJson(key);
+  if (!parsed || typeof parsed !== "object") return null;
 
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") return null;
-
-    const step = Number(parsed.step);
-    return {
-      status: parsed.status === "completed" || parsed.status === "skipped" ? parsed.status : "in-progress",
-      step: Number.isInteger(step) && step >= 0 && step < STEPS.length ? step : 0,
-    };
-  } catch {
-    return null;
-  }
+  const step = Number(parsed.step);
+  return {
+    status: parsed.status === "completed" || parsed.status === "skipped" ? parsed.status : "in-progress",
+    step: Number.isInteger(step) && step >= 0 && step < STEPS.length ? step : 0,
+  };
 }
 
 export default function FirstTimeChecklist({ userId, summary, quizHistory = [] }) {
@@ -102,11 +90,7 @@ export default function FirstTimeChecklist({ userId, summary, quizHistory = [] }
   }, [storageKey, shouldShow]);
 
   const persist = (status, step = stepIndex) => {
-    if (typeof window === "undefined") return;
-    window.localStorage.setItem(
-      storageKey,
-      JSON.stringify({ status, step }),
-    );
+    writeJson(storageKey, { status, step });
     setTourState({ status, step });
   };
 

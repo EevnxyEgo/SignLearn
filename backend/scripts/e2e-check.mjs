@@ -1,18 +1,3 @@
-/**
- * Pemeriksaan fungsional menyeluruh terhadap server yang sedang berjalan.
- *
- *   node scripts/e2e-check.mjs
- *
- * Membuat datanya sendiri lalu membersihkannya, jadi aman dijalankan berulang
- * terhadap database bersama. Yang diperiksa bukan hanya "status 2xx", tetapi
- * juga janji yang mudah diam-diam rusak:
- *
- *   · kunci jawaban tidak pernah sampai ke peran `user`
- *   · skor dihitung server, bukan diterima dari klien
- *   · permintaan tanpa body tidak ditolak 400 (regresi `data: null`)
- *   · penjaga peran menolak yang bukan admin
- */
-
 const BASE = (process.env.API_URL || "http://127.0.0.1:4788").replace(/\/$/, "");
 const API = `${BASE}/api/v1`;
 
@@ -60,7 +45,6 @@ async function call(method, path, { token, body } = {}) {
   try {
     json = await res.json();
   } catch {
-    /* respons tanpa body */
   }
   return { status: res.status, body: json, data: json?.data ?? null };
 }
@@ -70,7 +54,6 @@ const created = { courseId: null, lessonId: null, quizId: null, translationId: n
 async function main() {
   console.log(`Target: ${API}\n`);
 
-  // ─── Auth ──────────────────────────────────────────────────────────
   section("Autentikasi");
 
   const adminLogin = await call("POST", "/auth/login", {
@@ -102,7 +85,6 @@ async function main() {
     process.exit(1);
   }
 
-  // ─── Kursus ────────────────────────────────────────────────────────
   section("Kursus");
 
   const courseCreate = await call("POST", "/courses", {
@@ -122,7 +104,6 @@ async function main() {
   const courseList = await call("GET", "/courses?limit=100");
   check("Daftar kursus publik", courseList.status === 200);
 
-  // ─── Pelajaran ─────────────────────────────────────────────────────
   section("Pelajaran");
 
   const lessonCreate = await call("POST", `/courses/${created.courseId}/lessons`, {
@@ -148,7 +129,6 @@ async function main() {
   const courseAfter = await call("GET", `/courses/${created.courseId}`);
   check("totalLessons ikut terhitung jadi 2", courseAfter.data?.course?.totalLessons === 2, `nilai ${courseAfter.data?.course?.totalLessons}`);
 
-  // ─── Kuis & soal ───────────────────────────────────────────────────
   section("Kuis & soal");
 
   const quizCreate = await call("POST", `/courses/${created.courseId}/quizzes`, {
@@ -205,7 +185,6 @@ async function main() {
   });
   check("Urutkan ulang soal", reorderQ.status === 200, `status ${reorderQ.status}`);
 
-  // ─── Penilaian ─────────────────────────────────────────────────────
   section("Penilaian kuis");
 
   const allCorrect = questions.map((q) => ({ questionId: q.id, selectedIndex: q.correctIndex }));
@@ -229,7 +208,6 @@ async function main() {
   });
   check("Admin tidak boleh mengerjakan kuis (403)", adminSubmit.status === 403, `status ${adminSubmit.status}`);
 
-  // ─── Progres & dashboard ───────────────────────────────────────────
   section("Progres & dashboard");
 
   const markLesson = await call("PUT", `/progress/lessons/${created.lessonId}`, {
@@ -256,7 +234,6 @@ async function main() {
   check("Laporan admin", reports.status === 200, `status ${reports.status}`);
   check("Deret 30 titik termasuk hari kosong", reports.data?.series?.length === 30, `panjang ${reports.data?.series?.length}`);
 
-  // ─── Admin ─────────────────────────────────────────────────────────
   section("Admin");
 
   const stats = await call("GET", "/admin/stats", { token: adminToken });
@@ -274,7 +251,6 @@ async function main() {
   const users = await call("GET", "/users?limit=5", { token: adminToken });
   check("Daftar pengguna", users.status === 200, `status ${users.status}`);
 
-  // ─── Terjemahan ────────────────────────────────────────────────────
   section("Bank kata / terjemahan");
 
   const word = `e2e-${Date.now()}`;
@@ -303,7 +279,6 @@ async function main() {
   });
   check("Peran user tidak boleh menulis (403)", tUserWrite.status === 403, `status ${tUserWrite.status}`);
 
-  // ─── Permintaan tanpa body (regresi data:null) ─────────────────────
   section("Permintaan tanpa body");
 
   const delTranslation = await call("DELETE", `/translations/${created.translationId}`, { token: adminToken });
@@ -313,7 +288,6 @@ async function main() {
   const logout = await call("POST", "/auth/logout");
   check("POST /auth/logout tanpa body", logout.status === 200, `status ${logout.status}`);
 
-  // ─── Bersih-bersih ─────────────────────────────────────────────────
   section("Bersih-bersih");
 
   const delQuiz = await call("DELETE", `/courses/${created.courseId}/quizzes/${created.quizId}`, { token: adminToken });
@@ -331,7 +305,6 @@ async function main() {
     console.log(`    yang sudah dipelajari. courseId=${created.courseId}`);
   }
 
-  // ─── Layanan AI ────────────────────────────────────────────────────
   section("Layanan AI");
 
   try {
@@ -348,7 +321,6 @@ async function main() {
     check("Layanan AI terjangkau", false, error.message);
   }
 
-  // ─── Ringkasan ─────────────────────────────────────────────────────
   console.log(`\n${"═".repeat(62)}`);
   console.log(`  LULUS: ${pass}   GAGAL: ${fail}`);
   if (failures.length) {

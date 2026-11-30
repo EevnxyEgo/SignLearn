@@ -2,12 +2,6 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { success, created } from "../utils/apiResponse.js";
 import * as quizService from "../services/quizService.js";
 
-/**
- * Quiz controller — HTTP saja. Tanpa aturan bisnis, tanpa try/catch manual.
- */
-
-// ─── Kuis ────────────────────────────────────────────────────────────────
-
 export const getQuizzesByCourse = asyncHandler(async (req, res) => {
   const result = await quizService.listByCourse(
     req.params.courseId,
@@ -51,8 +45,6 @@ export const deleteQuiz = asyncHandler(async (req, res) => {
   success(res, null, "Kuis berhasil dihapus.");
 });
 
-// ─── Pertanyaan (admin) ──────────────────────────────────────────────────
-
 export const getQuestions = asyncHandler(async (req, res) => {
   const items = await quizService.listQuestions(req.params.courseId, req.params.quizId);
   success(res, { items }, "Daftar pertanyaan berhasil diambil.");
@@ -95,8 +87,6 @@ export const reorderQuestions = asyncHandler(async (req, res) => {
   );
   success(res, { items }, "Urutan pertanyaan berhasil diperbarui.");
 });
-
-// ─── Pengerjaan ──────────────────────────────────────────────────────────
 
 export const submitQuiz = asyncHandler(async (req, res) => {
   const result = await quizService.submit(

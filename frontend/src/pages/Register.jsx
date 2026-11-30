@@ -81,19 +81,6 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
-  /**
-   * Syarat kata sandi — CERMINAN `passwordPolicy.js` di backend.
-   *
-   * Sebelumnya di sini hanya `password.length >= 6`, sementara server menuntut
-   * 8 karakter beserta huruf besar, huruf kecil, angka, dan simbol. Akibatnya
-   * "abc123" lolos pemeriksaan di layar, dikirim, lalu ditolak 422 — dan
-   * pendaftar membaca daftar aturan yang tidak pernah ditampilkan sebelumnya.
-   *
-   * Server tetap pemutus terakhir (ia juga menolak deret seperti "1234",
-   * karakter berulang, kata sandi umum, dan yang memuat nama/email pendaftar).
-   * Daftar di bawah hanya memindahkan penolakan yang paling sering terjadi ke
-   * saat mengetik, bukan setelah menekan tombol.
-   */
   const passwordChecks = [
     { id: "length", label: "Minimal 8 karakter", ok: password.length >= 8 },
     { id: "upper", label: "Ada huruf kapital (A-Z)", ok: /[A-Z]/.test(password) },
@@ -155,11 +142,6 @@ export default function Register() {
         name: name.trim(), email: email.trim(), password, profile,
       });
 
-      // `register` mengembalikan objek hasil, bukan boolean. Pemeriksaan lama
-      // `if (!ok)` tidak pernah bernilai benar karena `{ success: false }`
-      // tetap truthy, sehingga pendaftaran yang DITOLAK server tetap
-      // menampilkan "Pendaftaran berhasil" dan pengguna baru menyadarinya saat
-      // gagal masuk.
       if (isAuthFailure(result)) {
         setFieldErrors((current) => ({ ...current, ...authFieldErrors(result) }));
         setAuthError(

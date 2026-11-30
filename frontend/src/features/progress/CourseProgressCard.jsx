@@ -15,7 +15,6 @@ export default function CourseProgressCard({ course, onSelectCourse, style }) {
       style={style}
     >
       <div className="flex items-start gap-4">
-        {/* Thumbnail */}
         <div className="relative flex-shrink-0">
           <img
             src={course.thumbnail}
@@ -30,7 +29,6 @@ export default function CourseProgressCard({ course, onSelectCourse, style }) {
           )}
         </div>
 
-        {/* Content */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-0.5">
             <h3 className="font-bold text-[var(--text)] truncate">{course.title}</h3>
@@ -49,7 +47,6 @@ export default function CourseProgressCard({ course, onSelectCourse, style }) {
             </span>
           </div>
 
-          {/* Progress bar */}
           <div className="mb-2">
             <div className="flex items-center gap-2">
               <div className="min-w-0 flex-1 h-2 bg-[var(--surface-3)] rounded-full overflow-hidden">
@@ -64,7 +61,6 @@ export default function CourseProgressCard({ course, onSelectCourse, style }) {
             </div>
           </div>
 
-          {/* Actions */}
           <div className="flex items-center justify-between">
             <button
               type="button"

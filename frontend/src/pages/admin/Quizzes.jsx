@@ -10,28 +10,6 @@ import {
 } from "../../hooks/useAdminResource";
 import QuestionEditor from "../../components/admin/QuestionEditor";
 
-/**
- * Manajemen kuis — API Contract §8.10-8.13.
- *
- * ── Yang berubah dari versi mock ──────────────────────────────────────
- *
- * · Toggle "Publikasikan" DIHAPUS. Tabel `quizzes` tidak punya kolom untuk itu,
- *   jadi tombolnya hanya mengubah state di memori dan hilang saat halaman
- *   dimuat ulang — sambil memberi kesan kuis draft tersembunyi dari pengguna,
- *   padahal tidak. Yang benar-benar menghalangi pengerjaan adalah kuis tanpa
- *   soal: server menolaknya 409.
- *
- * · "Terkait Pelajaran" dulu menyimpan JUDUL pelajaran sebagai teks. Skema
- *   memakai `lesson_id` (FK). Sekarang pemilihnya mengirim id, dan server
- *   memverifikasi pelajaran itu memang milik kursus yang sama.
- *
- * · `totalQuestions` tidak pernah dikirim — server menghitungnya dari baris
- *   `quiz_questions` dan validator menolaknya terang-terangan.
- *
- * · BARU: penyunting soal. Sebelumnya tidak ada satu pun cara menulis soal
- *   lewat panel admin.
- */
-
 const EMPTY_FORM = {
   title: "",
   lessonId: "",
@@ -39,7 +17,6 @@ const EMPTY_FORM = {
   durationSeconds: 300,
 };
 
-/** Detik → "5 mnt 30 dtk", untuk dibaca sekilas di daftar. */
 function formatDuration(seconds) {
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
@@ -59,7 +36,6 @@ export default function AdminQuizzes() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [managingQuiz, setManagingQuiz] = useState(null);
 
-  // ─── Kursus ────────────────────────────────────────────────────────────
   const loadCourses = useCallback(
     () => courseService.getCourses({ limit: 100, sortBy: "sortOrder", sortDir: "asc" }),
     [],
@@ -69,10 +45,6 @@ export default function AdminQuizzes() {
 
   const activeCourseId = selectedCourse || courses[0]?.id || "";
 
-  // ─── Kuis + pelajaran kursus terpilih ──────────────────────────────────
-  //
-  // Pelajaran ikut dimuat karena pemilih "Terkait Pelajaran" membutuhkannya,
-  // dan server menolak lessonId yang berasal dari kursus lain.
   const loadQuizzes = useCallback(async () => {
     const [quizzes, lessons] = await Promise.all([
       quizService.getQuizzes(activeCourseId, { limit: 100 }),
@@ -124,8 +96,6 @@ export default function AdminQuizzes() {
 
     const payload = {
       title: form.title.trim(),
-      // "" berarti "tidak terikat pelajaran". Validator menerima null eksplisit
-      // tetapi menolak string kosong sebagai id.
       lessonId: form.lessonId || null,
       minPassingScore: Number(form.minPassingScore),
       durationSeconds: Number(form.durationSeconds),
@@ -148,8 +118,6 @@ export default function AdminQuizzes() {
     closeModal();
     await reload();
 
-    // Kuis baru langsung dibuka penyuntingnya: kuis tanpa soal tidak dapat
-    // dikerjakan siapa pun, jadi langkah berikutnya selalu "isi soal".
     if (!editQuiz && outcome.result) {
       setManagingQuiz(outcome.result);
       show("success", "Kuis dibuat. Sekarang tambahkan soalnya.");
@@ -167,7 +135,6 @@ export default function AdminQuizzes() {
     setDeleteTarget(null);
 
     if (!outcome.ok) {
-      // 409 = sudah ada yang mengerjakan. Pesannya sudah menjelaskan alasannya.
       show("danger", outcome.message);
       return;
     }
@@ -325,8 +292,6 @@ export default function AdminQuizzes() {
                         courseId={activeCourseId}
                         quizId={quiz.id}
                         quizTitle={quiz.title}
-                        // Jumlah soal tampil di baris kuis di atas, jadi daftar
-                        // kuis harus ikut segar setiap soal ditambah/dihapus.
                         onChanged={reload}
                       />
                     </div>
@@ -338,7 +303,6 @@ export default function AdminQuizzes() {
         </Card>
       )}
 
-      {/* Add/Edit modal */}
       <Modal
         open={modalOpen}
         onClose={closeModal}
@@ -419,7 +383,6 @@ export default function AdminQuizzes() {
         </div>
       </Modal>
 
-      {/* Delete modal */}
       <Modal open={!!deleteTarget} onClose={() => setDeleteTarget(null)} size="sm">
         <div className="text-center">
           <div className="w-14 h-14 bg-[var(--danger-light)] rounded-full flex items-center justify-center mx-auto mb-4">

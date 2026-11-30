@@ -1,7 +1,6 @@
 import { useApp } from "../../context/app";
 import BisindoTranslator from "../../components/landing/BisindoTranslator";
 
-/** Translator dua arah yang dapat dibuka langsung dari portal pengguna. */
 export default function Translator() {
   const { isPremium } = useApp();
 

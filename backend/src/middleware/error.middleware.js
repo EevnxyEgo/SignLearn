@@ -2,7 +2,6 @@ import { ApiError } from "../utils/ApiError.js";
 import { env } from "../config/env.js";
 import { ERROR_CODES, STATUS_TO_CODE } from "../constants/errorCodes.js";
 
-/** 404 untuk rute yang tidak cocok. */
 export function notFoundHandler(req, _res, next) {
   next(
     new ApiError(404, `Rute tidak ditemukan: ${req.method} ${req.originalUrl}`, {
@@ -11,17 +10,9 @@ export function notFoundHandler(req, _res, next) {
   );
 }
 
-/**
- * Menerjemahkan error dari driver dan library menjadi ApiError.
- *
- * Dipisahkan agar handler utama tetap pendek dan agar penambahan penerjemahan
- * baru tidak menyentuh logika respons.
- */
 function normalize(err) {
   if (err instanceof ApiError) return err;
 
-  // Multer membatasi request multipart sebelum buffer mencapai service.
-  // Kode library tidak pernah diteruskan mentah ke klien.
   if (err.name === "MulterError") {
     if (err.code === "LIMIT_FILE_SIZE") {
       return new ApiError(413, "Ukuran gambar melebihi batas upload.", {
@@ -36,7 +27,6 @@ function normalize(err) {
     return ApiError.validation("Upload gambar tidak valid.");
   }
 
-  // ── jsonwebtoken ────────────────────────────────────────────────────
   if (err.name === "TokenExpiredError") {
     return ApiError.unauthorized("Token sudah kedaluwarsa.", ERROR_CODES.TOKEN_EXPIRED);
   }
@@ -44,25 +34,20 @@ function normalize(err) {
     return ApiError.unauthorized("Token tidak valid.", ERROR_CODES.TOKEN_INVALID);
   }
 
-  // ── PostgreSQL (kode SQLSTATE) ──────────────────────────────────────
   switch (err.code) {
-    case "23505": // unique_violation
+    case "23505":
       return ApiError.conflict("Data sudah ada — duplikat terdeteksi.");
-    case "23503": // foreign_key_violation
+    case "23503":
       return ApiError.validation("Referensi data tidak valid.", [
         { field: "id", message: "Data yang dirujuk tidak ditemukan." },
       ]);
-    case "23514": // check_violation
+    case "23514":
       return ApiError.validation("Nilai yang dikirim di luar rentang yang diizinkan.");
-    case "22P02": // invalid_text_representation
+    case "22P02":
       return ApiError.validation("Format parameter tidak valid.");
-    case "22001": // string_data_right_truncation
-      // Nilai lebih panjang daripada lebar kolom. Ini SELALU kesalahan input,
-      // jadi 500 adalah jawaban yang salah — tetapi juga tanda validator untuk
-      // field itu belum memeriksa panjangnya. Pesan di sini sengaja umum
-      // karena SQLSTATE tidak memberi tahu kolom mana yang meluap.
+    case "22001":
       return ApiError.validation("Salah satu nilai yang dikirim terlalu panjang.");
-    case "22003": // numeric_value_out_of_range
+    case "22003":
       return ApiError.validation("Salah satu nilai angka di luar jangkauan yang diizinkan.");
     case "ECONNREFUSED":
     case "ETIMEDOUT":
@@ -73,7 +58,6 @@ function normalize(err) {
       break;
   }
 
-  // ── body-parser ─────────────────────────────────────────────────────
   if (err.type === "entity.too.large") {
     return new ApiError(413, "Ukuran data melebihi batas.", {
       code: ERROR_CODES.PAYLOAD_TOO_LARGE,
@@ -89,13 +73,10 @@ function normalize(err) {
   });
 }
 
-/** Handler error terpusat. Seluruh error berakhir di sini. */
 export function errorHandler(err, req, res, _next) {
   const apiError = normalize(err);
   const { status, code, message, errors } = apiError;
 
-  // 5xx dicatat lengkap — ini kegagalan kita, bukan kesalahan klien.
-  // 4xx tidak dicatat agar log tidak dibanjiri percobaan login yang gagal.
   if (status >= 500) {
     console.error(
       `[error] ${req.method} ${req.originalUrl} → ${status} ${code}: ${message}`,
@@ -103,16 +84,6 @@ export function errorHandler(err, req, res, _next) {
     );
   }
 
-  // Pesan 5xx yang tidak kita tulis sendiri TIDAK diteruskan ke klien.
-  //
-  // `normalize()` memakai `err.message` sebagai cadangan, sehingga teks dari
-  // library apa pun yang belum diterjemahkan akan sampai ke pengguna —
-  // "Malformed part header", "connect ECONNREFUSED 10.0.0.5:5432", atau pesan
-  // PostgreSQL yang menyebut nama tabel dan kolom. Stack sudah ditahan di
-  // bawah; pesannya perlu ditahan dengan alasan yang sama.
-  //
-  // 4xx tetap apa adanya: pesannya memang ditujukan kepada pengguna dan
-  // menjelaskan apa yang harus mereka perbaiki.
   const safeMessage =
     status >= 500 && !(err instanceof ApiError)
       ? "Terjadi kesalahan pada server."
@@ -121,8 +92,6 @@ export function errorHandler(err, req, res, _next) {
   const body = { success: false, status, code, message: safeMessage };
   if (errors?.length) body.errors = errors;
 
-  // Stack trace TIDAK PERNAH keluar di produksi. Ia membocorkan struktur
-  // direktori, versi dependensi, dan sering kali potongan query.
   if (!env.isProduction && status >= 500) {
     body.stack = err.stack;
   }

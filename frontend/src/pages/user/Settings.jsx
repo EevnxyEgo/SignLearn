@@ -84,7 +84,6 @@ export default function Settings() {
       )}
 
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] lg:grid-cols-2 gap-6">
-        {/* Appearance */}
         <Card className="settings-card">
           <div className="flex items-center gap-3 mb-5">
             <div className="w-10 h-10 bg-[var(--primary-light)] rounded-xl flex items-center justify-center text-[var(--primary)]">
@@ -197,7 +196,6 @@ export default function Settings() {
           </div>
         </Card>
 
-        {/* Notifications */}
         <Card className="settings-card">
           <div className="flex items-center gap-3 mb-5">
             <div className="w-10 h-10 bg-[var(--warning-light)] rounded-xl flex items-center justify-center text-[#F4B400]">

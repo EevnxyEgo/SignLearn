@@ -4,19 +4,6 @@ import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 
-/**
- * Menjalankan executable dari virtualenv AI, apa pun sistem operasinya.
- *
- * Python menaruh executable venv di `.venv/bin/` pada macOS dan Linux, tetapi
- * di `.venv/Scripts/` pada Windows — dan di Windows namanya berakhiran `.exe`.
- * Skrip npm tidak dapat bercabang berdasarkan platform, jadi seluruh perintah
- * `ai:*` melewati berkas ini alih-alih menuliskan salah satu jalur secara
- * harfiah dan diam-diam hanya bekerja di separuh mesin tim.
- *
- *   node scripts/venv-run.mjs uvicorn app.main:app --port 8000
- *   node scripts/venv-run.mjs python -m ai.training.train …
- */
-
 const root = path.resolve(import.meta.dirname, "..");
 const isWindows = os.platform() === "win32";
 const venvBin = path.join(root, "ai", ".venv", isWindows ? "Scripts" : "bin");

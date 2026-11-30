@@ -9,28 +9,6 @@ import {
   fieldErrors,
 } from "../../hooks/useAdminResource";
 
-/**
- * Penyunting soal kuis — API Contract §8.13.
- *
- * Panel admin sebelumnya TIDAK punya satu pun cara menulis soal. Kuis dapat
- * dibuat, diberi KKM, dan "dipublikasikan", tetapi isinya mustahil diisi lewat
- * antarmuka; tujuh baris `quiz_questions` yang ada di basis data seluruhnya
- * berasal dari skrip uji. Berkas ini yang menutup lubang itu.
- *
- * ── Aturan server yang dicerminkan di sini ────────────────────────────
- *
- *   · 2-6 pilihan, masing-masing tidak kosong dan maksimal 200 karakter
- *   · tidak boleh ada dua pilihan yang sama (dibandingkan tanpa peduli
- *     huruf besar/kecil, setelah dipangkas spasi)
- *   · `correctIndex` wajib berada dalam jangkauan pilihan
- *   · pada PEMBARUAN, `options` dan `correctIndex` harus dikirim BERSAMAAN —
- *     mengirim salah satunya membuat indeks bisa jatuh di luar array tersimpan
- *
- * Validasi diulang di klien bukan karena server tidak dipercaya, melainkan
- * supaya admin tahu kesalahannya sebelum menekan Simpan. Server tetap
- * pemutus terakhir.
- */
-
 const MIN_OPTIONS = 2;
 const MAX_OPTIONS = 6;
 
@@ -42,47 +20,9 @@ const EMPTY_DRAFT = {
   answerText: "",
 };
 
-/**
- * Bentuk baku target ejaan; cerminan `normalizeSpellTarget` di backend.
- * Server tetap pemutus terakhir — ini hanya agar admin melihat bentuk yang
- * benar-benar akan tersimpan.
- */
 const normalizeSpellTarget = (value) =>
   String(value ?? "").trim().toUpperCase().replace(/\s+/g, " ");
 
-/**
- * ══ TITIK KEPUTUSAN ═══════════════════════════════════════════════════
- *
- * Apa yang terjadi ketika admin menghapus pilihan yang SEDANG ditandai
- * sebagai jawaban benar?
- *
- * Tiga perilaku yang sama-sama masuk akal:
- *
- *   (a) Tolak penghapusan — paksa admin memilih jawaban benar yang baru
- *       lebih dulu. Paling aman, paling mengganggu.
- *
- *   (b) Kosongkan penanda — hapus pilihannya, biarkan tidak ada jawaban
- *       benar, dan tolak penyimpanan sampai admin memilih ulang. Eksplisit,
- *       tetapi butuh keadaan "belum ada jawaban benar" di form.
- *
- *   (c) Geser penanda — yang dipakai di bawah. Menghapus pilihan SEBELUM
- *       jawaban benar menggeser indeksnya turun satu; menghapus jawaban
- *       benar itu sendiri memindahkan penanda ke pilihan pertama.
- *
- * Saya memilih (c) karena ia tidak pernah membuat form terjebak dalam
- * keadaan tidak sah. Harganya nyata: menghapus jawaban benar akan diam-diam
- * menandai pilihan A sebagai benar, dan admin yang tidak memperhatikan bisa
- * menyimpan kunci jawaban yang salah. Itu sebabnya baris penanda diberi
- * peringatan kuning ketika hal ini terjadi — lihat `warnCorrectMoved`.
- *
- * Bila Anda lebih suka (a) atau (b), fungsi inilah satu-satunya yang perlu
- * diubah; sisa komponen tidak peduli strategi mana yang dipakai.
- *
- * @param {string[]} options       daftar pilihan saat ini
- * @param {number}   correctIndex  indeks jawaban benar saat ini
- * @param {number}   removedIndex  indeks yang dihapus
- * @returns {{options: string[], correctIndex: number, correctMoved: boolean}}
- */
 function removeOption(options, correctIndex, removedIndex) {
   const next = options.filter((_, i) => i !== removedIndex);
 
@@ -95,7 +35,6 @@ function removeOption(options, correctIndex, removedIndex) {
   return { options: next, correctIndex, correctMoved: false };
 }
 
-/** Validasi lokal — cerminan `validateCreateQuestion` di backend. */
 function validateDraft(draft) {
   const errors = {};
 
@@ -103,9 +42,6 @@ function validateDraft(draft) {
   if (!question) errors.question = "Pertanyaan wajib diisi.";
   else if (question.length > 1000) errors.question = "Pertanyaan maksimal 1000 karakter.";
 
-  // Soal kamera dijawab dengan memperagakan huruf, bukan memilih. Model
-  // pengenal hanya menguasai A-Z, jadi target di luar itu akan menghasilkan
-  // soal yang mustahil diselesaikan peserta.
   if (draft.questionType === "camera-spell") {
     const target = normalizeSpellTarget(draft.answerText);
     if (!target) {
@@ -161,7 +97,6 @@ export default function QuestionEditor({ courseId, quizId, quizTitle, onChanged 
   const { data, loading, error, reload } = useAdminResource(load, [courseId, quizId]);
   const questions = data ?? [];
 
-  /** Memberi tahu induk agar `totalQuestions` ikut segar. */
   const afterChange = useCallback(async () => {
     await reload();
     onChanged?.();
@@ -181,8 +116,6 @@ export default function QuestionEditor({ courseId, quizId, quizTitle, onChanged 
       questionType: question.questionType ?? "multiple-choice",
       answerText: question.answerText ?? "",
       options: question.options?.length ? [...question.options] : ["", ""],
-      // Endpoint daftar pertanyaan ini khusus admin, jadi `correctIndex`
-      // memang ikut. Peran `user` tidak pernah menerimanya (§5.5).
       correctIndex: question.correctIndex ?? 0,
     });
     setErrors({});
@@ -322,11 +255,6 @@ export default function QuestionEditor({ courseId, quizId, quizTitle, onChanged 
       {flash && <Alert type={flash.type} message={flash.message} onClose={clear} />}
       {error && <Alert type="danger" message={error.message} onClose={() => reload()} />}
 
-      {/*
-        Peringatan tanpa soal sama sekali. Server menolak pengerjaan kuis
-        kosong dengan 409, jadi tanpa pesan ini admin baru tahu masalahnya
-        dari keluhan pengguna — atau dari layar juri saat demo.
-      */}
       {!loading && questions.length === 0 && !draft && (
         <Alert
           type="warning"
@@ -334,7 +262,6 @@ export default function QuestionEditor({ courseId, quizId, quizTitle, onChanged 
         />
       )}
 
-      {/* ─── Daftar soal ─────────────────────────────────────────────── */}
       <div className="space-y-3">
         {questions.map((q, idx) => (
           <div
@@ -406,7 +333,6 @@ export default function QuestionEditor({ courseId, quizId, quizTitle, onChanged 
         ))}
       </div>
 
-      {/* ─── Form tambah / edit ──────────────────────────────────────── */}
       {draft && (
         <div className="rounded-xl border-2 border-[#4F8EF7]/40 bg-[var(--surface-2)] p-4 space-y-4">
           <div className="flex items-center justify-between">
@@ -493,11 +419,6 @@ export default function QuestionEditor({ courseId, quizId, quizTitle, onChanged 
             <div className="space-y-2">
               {draft.options.map((option, i) => (
                 <div key={i} className="flex items-center gap-2">
-                  {/*
-                    Radio, bukan checkbox: tepat satu jawaban benar. `name`
-                    dibagi seluruh baris supaya browser sendiri yang menjamin
-                    eksklusivitasnya, termasuk lewat papan ketik.
-                  */}
                   <input
                     type="radio"
                     name="correct-option"
@@ -576,7 +497,6 @@ export default function QuestionEditor({ courseId, quizId, quizTitle, onChanged 
         </div>
       )}
 
-      {/* ─── Konfirmasi hapus ────────────────────────────────────────── */}
       {deleteTarget && (
         <div className="rounded-xl border border-[#E74C3C]/30 bg-[var(--danger-light)] p-4">
           <p className="text-sm text-[#8B2519] mb-3">

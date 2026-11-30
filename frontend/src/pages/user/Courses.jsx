@@ -17,7 +17,6 @@ import { formatEstimatedHours } from "../../features/lesson/courseMeta";
 import { getCourseThumbnail } from "../../utils/courseThumbnail";
 import Pagination from "../../components/common/Pagination";
 
-/** Thumbnail dengan fallback untuk kartu kursus user. */
 function CourseThumbnail({ src, alt, className }) {
   const [failed, setFailed] = useState(false);
   if (!src || failed) {
@@ -40,7 +39,6 @@ export default function Courses() {
   const reducedMotion = useReducedMotion();
   const sectionRef = useRef(null);
 
-  // URL-synced state
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState(() => searchParams.get("search") ?? "");
   const [filter, setFilter] = useState(() => searchParams.get("level") ?? "Semua");
@@ -52,7 +50,6 @@ export default function Courses() {
   const debouncedSearch = useDebounce(search, DEBOUNCE_MS);
   const inputRef = useRef(null);
 
-  // Sync state to URL
   const updateParams = useCallback(
     (next) => {
       setSearchParams((prev) => {
@@ -104,7 +101,6 @@ export default function Courses() {
     [COURSES],
   );
 
-  // Filter: level → search
   const filtered = useMemo(() => {
     const query = debouncedSearch.trim().toLocaleLowerCase("id-ID");
     return COURSES.filter((course) => {
@@ -123,10 +119,8 @@ export default function Courses() {
     });
   }, [COURSES, debouncedSearch, filter]);
 
-  // Pagination derived from filtered results
   const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
 
-  // Clamp current page if it exceeds total
   const safeCurrentPage = Math.min(currentPage, totalPages);
 
   const paginatedCourses = useMemo(() => {
@@ -188,7 +182,6 @@ export default function Courses() {
     <div className="courses-page space-y-7 animate-fade-in">
       <FloatingShapes count={4} />
 
-      {/* Intro Section */}
       <section className="courses-intro">
         <div>
           <p className="courses-kicker">RUANG BELAJARMU</p>
@@ -215,7 +208,6 @@ export default function Courses() {
         </div>
       </section>
 
-      {/* Search & Filters */}
       <section className="courses-tools" aria-label="Cari dan filter kursus">
         <label className="courses-search" htmlFor="course-search-input">
           <SearchIcon size={19} aria-hidden="true" />
@@ -254,7 +246,6 @@ export default function Courses() {
         </div>
       </section>
 
-      {/* Summary Cards */}
       <section className="courses-summary-grid" aria-label="Ringkasan kursus">
         {summary.map((item) => (
           <article key={item.label} className={`courses-summary-card ${item.tone}`}>
@@ -268,7 +259,6 @@ export default function Courses() {
         ))}
       </section>
 
-      {/* Course Cards */}
       <section ref={sectionRef} className="courses-cards-section">
         <div className="courses-section-heading">
           <div>

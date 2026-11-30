@@ -167,17 +167,6 @@ function SpellEmptyResult({ note, onRetry }) {
   );
 }
 
-/**
- * Panel hasil: kalimat yang dieja huruf per huruf.
- *
- * Menggantikan pemutar video satu-gerakan yang ada sebelumnya. Pemutar itu
- * meminta satu berkas untuk seluruh frasa, sehingga "aku mau makan" hanya bisa
- * berhasil bila ada video berjudul persis itu — yang tidak akan pernah ada.
- * Mengeja per huruf membuat kalimat APA PUN dapat diperagakan dari 26 gambar.
- *
- * `entry` adalah kata Bank Kata yang kebetulan cocok dengan seluruh frasa.
- * Sifatnya tambahan, bukan syarat: ketiadaannya tidak menghalangi ejaan.
- */
 function SignPanel({ spelled, query, entry, reducedMotion, onRetry }) {
   const started = Boolean(query);
 
@@ -227,9 +216,6 @@ function TextToSignMode({ reducedMotion }) {
   const [entry, setEntry] = useState(null);
   const lookupSequenceRef = useRef(0);
 
-  // Ejaan dihitung dari `query`, bukan dari `value`. Menghitungnya dari ketikan
-  // membuat huruf-huruf melompat mengikuti setiap penekanan tombol; anak tidak
-  // sempat membaca apa pun sebelum tampilannya berubah lagi.
   const spelled = useMemo(() => spellPhrase(query), [query]);
 
   const run = useCallback((text) => {
@@ -239,9 +225,6 @@ function TextToSignMode({ reducedMotion }) {
     setEntry(null);
     const sequence = ++lookupSequenceRef.current;
 
-    // Pencarian Bank Kata berjalan di belakang dan tidak pernah menghalangi:
-    // ejaannya sudah tampil, ini hanya menambah keterangan bila katanya ada.
-    // Kegagalan sengaja diabaikan — "tidak ada di kamus" adalah hal biasa.
     translationService.lookupTranslation(next)
       .then((found) => {
         if (lookupSequenceRef.current === sequence) setEntry(found);

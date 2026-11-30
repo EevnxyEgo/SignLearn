@@ -1,19 +1,4 @@
 #!/usr/bin/env node
-/**
- * Test tingkat repository — sifat yang TIDAK dapat diuji lewat HTTP.
- *
- *   npm run smoke:db
- *
- * ⚠ Menulis langsung ke database yang ditunjuk DATABASE_URL. Jalankan hanya
- *   pada database pengembangan atau throwaway, jangan pada produksi.
- *
- * ── Kenapa berkas terpisah ────────────────────────────────────────────
- *
- * Sebagian jaminan hidup di bawah permukaan API. Cakupan transaksi salah satunya:
- * dari luar, `POST /auth/reset-password` terlihat berhasil baik ketika
- * transaksinya benar maupun ketika ia bocor. Bedanya baru terlihat saat
- * langkah kedua gagal — keadaan yang tidak dapat dipicu lewat HTTP.
- */
 
 import crypto from "node:crypto";
 import { withTransaction, query, closePool } from "../src/config/database.js";
@@ -72,16 +57,6 @@ async function main() {
 
   console.log(c.b("\n  Cakupan transaksi — userRepository.updatePassword"));
 
-  /**
-   * Inti pengujian.
-   *
-   * `authService.resetPassword` membungkus `updatePassword` dan `consume`
-   * dalam satu `withTransaction`. Bila `updatePassword` mengabaikan `client`
-   * yang diberikan, ia berjalan pada koneksi LAIN dari pool — di luar
-   * transaksi. Akibatnya ROLLBACK tidak membatalkan perubahan kata sandi,
-   * dan pengguna berakhir dengan kata sandi baru sekaligus token reset yang
-   * masih dapat dipakai ulang.
-   */
   await withTransaction(async (client) => {
     await userRepo.updatePassword(user.id, "$2a$04$ROLLBACKME", client);
 
@@ -93,7 +68,6 @@ async function main() {
       inside.rows[0].password_hash === "$2a$04$ROLLBACKME",
       inside.rows[0].password_hash?.slice(0, 20));
 
-    // Melempar memaksa `withTransaction` melakukan ROLLBACK.
     const abort = new Error("SENGAJA_DIBATALKAN");
     abort.expected = true;
     throw abort;
@@ -106,8 +80,6 @@ async function main() {
     afterRollback === originalHash,
     afterRollback === originalHash ? "" : `masih ${afterRollback?.slice(0, 20)}`);
 
-  // Tanpa client, fungsi yang sama harus tetap bekerja seperti biasa —
-  // parameternya opsional, bukan wajib.
   await userRepo.updatePassword(user.id, "$2a$04$TANPACLIENT");
   check("tanpa client tetap menulis seperti biasa",
     (await readHash(user.id)) === "$2a$04$TANPACLIENT");
@@ -125,13 +97,10 @@ async function main() {
     `SELECT failed_login_attempts, locked_until FROM users WHERE id = $1`,
     [user.id],
   );
-  // Mengganti kata sandi harus membuka kunci akun. Tanpa ini, pengguna yang
-  // mereset kata sandi justru masih terkunci dan tidak paham kenapa.
   check("penghitung gagal login direset", rows[0].failed_login_attempts === 0,
     `${rows[0].failed_login_attempts}`);
   check("penguncian akun dibuka", rows[0].locked_until === null);
 
-  // Bersih-bersih: baris uji tidak boleh menumpuk di database pengembangan.
   await query(`DELETE FROM users WHERE id = $1`, [user.id]);
 
   console.log(c.b("\n  Alur reset kata sandi — database nyata"));

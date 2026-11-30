@@ -1,21 +1,4 @@
 #!/usr/bin/env node
-/**
- * Smoke test Bank Kata / Kamus BISINDO.
- *
- *   npm run smoke:wordbank
- *
- * ── Kenapa suite ini ada ──────────────────────────────────────────────
- *
- * Modul ini punya satu kegagalan yang sudah terbukti terjadi di produksi:
- * tautan HALAMAN YouTube tersimpan di kolom `sign_image`, lolos validasi, lalu
- * tampil sebagai gambar rusak kepada anak. Validator kini menolaknya, dan
- * penolakan itu perlu dijaga terhadap server yang sungguh berjalan — bukan
- * hanya terhadap fungsi validatornya, yang bisa saja tidak lagi terpasang di
- * rute.
- *
- * Yang diperiksa: kontrol akses, penolakan media yang salah jenis, pencarian
- * satu huruf, pengelompokan kategori, dan pencarian lewat alias.
- */
 
 import {
   call, check, section, summary, requireServer,
@@ -31,7 +14,6 @@ async function main() {
   const stamp = Date.now();
   const word = `Ujicoba${stamp}`;
 
-  // ── Kontrol akses ──────────────────────────────────────────────────────
   section("Bank Kata — kontrol akses");
 
   const anonCreate = await call("/translations", {
@@ -44,7 +26,6 @@ async function main() {
   });
   check("peran user tidak dapat menambah kata", userCreate.status === 403, `${userCreate.status}`);
 
-  // ── Penolakan media salah jenis ────────────────────────────────────────
   section("Bank Kata — validasi media");
 
   const youtubeAsImage = await call("/translations", {
@@ -88,7 +69,6 @@ async function main() {
     `${youtubeAsVideo.status}`);
   const createdId = youtubeAsVideo.data?.translation?.id;
 
-  // ── Bacaan publik ──────────────────────────────────────────────────────
   section("Kamus — bacaan untuk siswa");
 
   const list = await call("/translations?limit=100", { token: learner.token });
@@ -134,7 +114,6 @@ async function main() {
   check("kata tak dikenal menjawab 404, bukan galat server",
     missing.status === 404, `${missing.status}`);
 
-  // ── Bersih-bersih ──────────────────────────────────────────────────────
   section("Bank Kata — bersih-bersih");
 
   if (createdId) {

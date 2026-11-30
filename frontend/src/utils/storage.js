@@ -1,38 +1,48 @@
-/**
- * Safe localStorage helpers (guards against SSR / private browsing).
- */
+// Persistence is best-effort: storage can be missing, full, or blocked
+// (private browsing), and none of that should break the UI.
 
-function isAvailable() {
-  return (
-    typeof window !== "undefined" && typeof window.localStorage !== "undefined"
-  );
+function getStorage() {
+  try {
+    return typeof window === "undefined" ? null : window.localStorage;
+  } catch {
+    return null;
+  }
 }
 
-export function getItem(key) {
+export function readItem(key) {
   try {
-    if (!isAvailable()) return null;
-    const raw = window.localStorage.getItem(key);
-    if (raw === null || raw === undefined) return null;
+    return getStorage()?.getItem(key) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeItem(key, value) {
+  try {
+    getStorage()?.setItem(key, String(value));
+  } catch {
+    // Ignored: see note at the top of this module.
+  }
+}
+
+export function removeItem(key) {
+  try {
+    getStorage()?.removeItem(key);
+  } catch {
+    // Ignored: see note at the top of this module.
+  }
+}
+
+export function readJson(key) {
+  const raw = readItem(key);
+  if (raw === null) return null;
+  try {
     return JSON.parse(raw);
   } catch {
     return null;
   }
 }
 
-export function setItem(key, value) {
-  try {
-    if (!isAvailable()) return;
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Ignore quota / privacy errors
-  }
-}
-
-export function removeItem(key) {
-  try {
-    if (!isAvailable()) return;
-    window.localStorage.removeItem(key);
-  } catch {
-    // Ignore
-  }
+export function writeJson(key, value) {
+  writeItem(key, JSON.stringify(value));
 }

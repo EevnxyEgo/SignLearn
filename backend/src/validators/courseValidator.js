@@ -1,11 +1,3 @@
-/**
- * Validator kursus.
- *
- * Mengembalikan `Array<{field, message}>` — sama seperti authValidator dan
- * lessonValidator. Bentuk lama yang mengembalikan array string tidak dapat
- * dipakai frontend untuk menyorot input yang bermasalah (API Contract §2.3).
- */
-
 export const LEVELS = Object.freeze(["Pemula", "Menengah", "Lanjutan"]);
 
 const err = (field, message) => ({ field, message });
@@ -38,12 +30,6 @@ function validateText(value, field, max, label) {
   return [];
 }
 
-/**
- * Thumbnail harus http/https.
- *
- * Tanpa batasan skema, `javascript:` atau `data:` dapat tersimpan lalu
- * dirender frontend sebagai vektor XSS.
- */
 function validateThumbnail(url) {
   if (isBlank(url)) return [];
   if (typeof url !== "string") return [err("thumbnail", "Thumbnail harus berupa teks.")];
@@ -65,7 +51,6 @@ function validateEstimatedHours(value) {
   if (!Number.isFinite(n) || n < 0) {
     return [err("estimatedHours", "Estimasi jam harus angka tidak negatif.")];
   }
-  // Kolom NUMERIC(4,1) — maksimum 999.9.
   if (n > 999.9) return [err("estimatedHours", "Estimasi jam maksimal 999,9.")];
   return [];
 }
@@ -87,7 +72,6 @@ function validateBoolean(value, field, label) {
   return [];
 }
 
-/** POST — title & level wajib. */
 export function validateCreateCourse(body = {}) {
   return [
     ...validateTitle(body.title, true),
@@ -102,13 +86,6 @@ export function validateCreateCourse(body = {}) {
   ];
 }
 
-/**
- * PUT — seluruh field opsional (partial update).
- *
- * `totalLessons` sengaja TIDAK divalidasi maupun diterima: ia dihitung server
- * dari jumlah baris lessons. Menerimanya dari klien menciptakan dua sumber
- * kebenaran yang pasti akan menyimpang (API Contract §8.3).
- */
 export function validateUpdateCourse(body = {}) {
   const errors = [
     ...validateTitle(body.title, false),
@@ -137,7 +114,6 @@ export function validateUpdateCourse(body = {}) {
   return errors;
 }
 
-/** Validasi query string untuk listing. */
 export function validateCourseQuery(_body, _params, query = {}) {
   const errors = [];
   const SORTABLE = ["sortOrder", "title", "createdAt", "level"];

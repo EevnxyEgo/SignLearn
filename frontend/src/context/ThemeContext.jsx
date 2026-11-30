@@ -6,14 +6,6 @@ const MIN_FONT_SIZE = 16;
 const MAX_FONT_SIZE = 22;
 const ThemeContext = createContext(null);
 
-/**
- * Compatibility facade for portal pages.
- *
- * Theme and accessibility used to be stored in two unrelated contexts. That
- * made the landing drawer and signed-in Settings page overwrite each other.
- * AccessibilityContext is now the sole persistent source of truth; this
- * facade preserves the existing Settings API without duplicating state.
- */
 export function ThemeProvider({ children }) {
   const accessibility = useAccessibility();
   const fontSize = accessibility.textSize === "extra-large"

@@ -4,21 +4,6 @@ import { ApiError } from "../utils/ApiError.js";
 import { paginate, meta } from "../utils/pagination.js";
 import { destroyImageBestEffort } from "./cloudinaryService.js";
 
-/**
- * User service — profil sendiri dan administrasi pengguna (API Contract §7).
- *
- * Controller hanya menerjemahkan HTTP; seluruh aturan ada di sini dan karenanya
- * dapat diuji tanpa Express.
- */
-
-/**
- * `id` pada path harus bilangan bulat positif.
- *
- * Tanpa penjagaan ini, `/users/abc` sampai ke PostgreSQL, ditolak sebagai
- * SQLSTATE 22P02, dan pengguna menerima 422 "format parameter tidak valid" —
- * jawaban yang membingungkan untuk pertanyaan "apakah pengguna ini ada?".
- * 404 adalah jawaban yang jujur: tidak ada pengguna dengan id itu.
- */
 function assertNumericId(id) {
   if (!/^\d+$/.test(String(id))) {
     throw ApiError.notFound("Pengguna tidak ditemukan.");
@@ -32,28 +17,18 @@ async function requireUser(id) {
   return user;
 }
 
-// ─── Profil sendiri ──────────────────────────────────────────────────────
-
 export async function getProfile(userId) {
   const user = await userRepo.findById(userId);
   if (!user) throw ApiError.notFound("Pengguna tidak ditemukan.");
   return user;
 }
 
-/**
- * Memperbarui profil sendiri — §7.2.
- *
- * Field di luar `name`, `phone`, `avatar`, `profile` diabaikan oleh allowlist
- * di repository. Artinya `{"role": "admin"}` tidak melakukan apa pun, dan
- * mengirimnya juga bukan error — kontrak menuntut keduanya sekaligus.
- */
 export async function updateProfile(userId, payload) {
   const patch = { ...payload };
   const previous = patch.avatar !== undefined
     ? await userRepo.findAvatarMedia(userId)
     : null;
 
-  // Mengirim ulang URL yang sama tidak boleh melepaskan public_id asetnya.
   if (previous && patch.avatar === previous.url) delete patch.avatar;
 
   const user = await userRepo.updateProfile(userId, patch);
@@ -62,8 +37,6 @@ export async function updateProfile(userId, payload) {
   }
   return user;
 }
-
-// ─── Administrasi (admin saja) ───────────────────────────────────────────
 
 export async function list(filters = {}, options = {}) {
   const { page, limit, offset } = paginate(options);
@@ -78,33 +51,12 @@ export async function list(filters = {}, options = {}) {
   return { items, pagination: meta(page, limit, total) };
 }
 
-/** Detail pengguna + statistik belajarnya — §7.4. */
 export async function getById(id) {
   const user = await requireUser(id);
   const stats = await userRepo.statsFor(id);
   return { user, stats };
 }
 
-/**
- * Memperbarui pengguna sebagai admin — §7.5.
- *
- * ── Dua penjaga yang tidak boleh hilang ───────────────────────────────
- *
- * 1. Admin tidak dapat menurunkan peran atau menonaktifkan DIRINYA SENDIRI.
- *    Satu klik salah pada barisnya sendiri di tabel admin akan mengunci orang
- *    itu keluar dari panel yang baru saja ia pakai, tanpa jalan kembali
- *    lewat UI.
- *
- * 2. Admin AKTIF terakhir tidak dapat diturunkan atau dinonaktifkan oleh
- *    siapa pun. Penjaga pertama saja tidak cukup: dengan dua admin, A dapat
- *    menurunkan B, lalu B — yang sekarang bukan admin — tidak dapat
- *    memulihkan A. Sistem berakhir tanpa satu pun admin, dan satu-satunya
- *    pemulihan adalah akses langsung ke database.
- *
- * Perubahan peran atau status juga MENCABUT SELURUH SESI pengguna itu. Tanpa
- * itu, access token lamanya masih membawa klaim `role: "admin"` dan tetap
- * diterima sampai 15 menit ke depan — penurunan peran yang tidak berlaku.
- */
 export async function updateByAdmin(id, payload, actor) {
   const target = await requireUser(id);
   const previousAvatar = payload.avatar !== undefined
@@ -153,13 +105,6 @@ export async function updateByAdmin(id, payload, actor) {
   return updated;
 }
 
-/**
- * Soft delete — §7.6.
- *
- * Sesi ikut dicabut supaya pengguna yang sedang masuk benar-benar keluar.
- * Tanpa itu, access token yang masih hidup tetap diterima hingga 15 menit
- * setelah akunnya dinonaktifkan.
- */
 export async function remove(id, actor) {
   const target = await requireUser(id);
 

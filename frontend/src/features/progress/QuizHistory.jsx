@@ -19,16 +19,6 @@ const formatWhen = (iso) => {
   });
 };
 
-/**
- * Riwayat kuis, dikelompokkan per kuis.
- *
- * Mengerjakan kuis yang sama tiga kali dulu menghasilkan tiga baris yang
- * tampak seperti tiga kuis berbeda. Sekarang satu entri per kuis: nilai
- * TERTINGGI yang mewakili, dengan percobaan lainnya tetap dapat dibuka.
- *
- * Percobaan lama tidak dihapus — ia satu-satunya bukti bahwa seorang anak
- * membaik dari 40 ke 90.
- */
 export default function QuizHistory({ quizzes }) {
   const [expanded, setExpanded] = useState(() => new Set());
   const [detailId, setDetailId] = useState(null);
@@ -138,13 +128,6 @@ export default function QuizHistory({ quizzes }) {
   );
 }
 
-/**
- * Detail satu percobaan.
- *
- * Diambil saat dibuka, bukan ikut di daftar: jawaban per soal hanya relevan
- * ketika seseorang benar-benar ingin melihatnya, dan menyertakannya di setiap
- * riwayat berarti mengirim kunci jawaban pada tiap pemuatan halaman.
- */
 function AttemptDetail({ resultId, onClose }) {
   const [state, setState] = useState({ status: "idle", data: null, error: "" });
 
@@ -154,9 +137,6 @@ function AttemptDetail({ resultId, onClose }) {
       return undefined;
     }
 
-    // Menutup lalu membuka percobaan lain dengan cepat dapat menyelesaikan
-    // permintaan dalam urutan terbalik; penanda ini memastikan hanya yang
-    // terakhir diminta yang boleh mengisi layar.
     let cancelled = false;
     setState({ status: "loading", data: null, error: "" });
 

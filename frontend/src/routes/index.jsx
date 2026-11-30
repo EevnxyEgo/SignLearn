@@ -45,7 +45,6 @@ export default function AppRoutes() {
 
   return (
     <Routes>
-      {/* Public */}
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
@@ -56,7 +55,6 @@ export default function AppRoutes() {
       <Route path="/about-bisindo" element={<AboutBisindo />} />
       <Route path="/privacy-policy" element={<PrivacyPolicy />} />
 
-      {/* User routes (protected, layout) */}
       <Route
         element={
           <ProtectedRoute allowedRoles={["user"]} fallbackPath={userFallback} />
@@ -91,7 +89,6 @@ export default function AppRoutes() {
         </Route>
       </Route>
 
-      {/* Quiz routes (protected, full-screen, no layout) */}
       <Route
         element={
           <ProtectedRoute allowedRoles={["user"]} fallbackPath={userFallback} />
@@ -110,7 +107,6 @@ export default function AppRoutes() {
         </Route>
       </Route>
 
-      {/* Admin routes (protected, layout) */}
       <Route
         element={
           <ProtectedRoute
@@ -140,7 +136,6 @@ export default function AppRoutes() {
         </Route>
       </Route>
 
-      {/* Fallback */}
       <Route
         path="*"
         element={

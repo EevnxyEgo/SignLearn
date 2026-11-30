@@ -12,18 +12,6 @@ export default function ForgotPassword() {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
 
-  /**
-   * Meminta kode reset.
-   *
-   * Sebelumnya fungsi ini hanya menunggu 800ms lalu menyatakan "email
-   * terkirim" — tanpa memanggil API sama sekali. Siapa pun yang lupa kata
-   * sandinya akan menunggu email yang tidak pernah dikirim oleh siapa pun.
-   *
-   * Respons server SENGAJA sama untuk email terdaftar maupun tidak, supaya
-   * halaman ini tidak dapat dipakai memetakan email mana yang punya akun.
-   * Karena itu pesan sukses di bawah tidak pernah menjanjikan bahwa emailnya
-   * memang ada.
-   */
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
@@ -137,9 +125,6 @@ export default function ForgotPassword() {
             <h1 className="text-2xl font-extrabold text-[var(--text)] mb-3">
               Permintaan Terkirim
             </h1>
-            {/* Tidak menyatakan emailnya pasti ada: server sengaja menjawab
-                sama untuk email terdaftar maupun tidak, agar halaman ini tidak
-                bisa dipakai memetakan akun siapa saja yang terdaftar. */}
             <p className="text-sm text-[var(--text-muted)] mb-2">
               Bila email ini terdaftar, kode reset kata sandi telah dikirim ke:
             </p>

@@ -1,35 +1,5 @@
 import { query } from "../config/database.js";
 
-/**
- * Repository admin — feed aktivitas (API Contract §10.6).
- *
- * ── Kenapa tidak ada tabel `activities` ───────────────────────────────
- *
- * Feed ini DITURUNKAN dari tabel yang sudah ada, bukan disimpan. Alasannya
- * sama dengan badge di progressService: catatan turunan tidak dapat menyimpang
- * dari kenyataan. Tabel audit terpisah harus ditulis oleh setiap jalur kode
- * yang mengubah data, dan jalur yang lupa menulisnya menghasilkan lubang
- * senyap di riwayat — persis pada peristiwa yang paling ingin dilacak.
- *
- * Batasnya jujur: yang dapat direkonstruksi hanyalah peristiwa yang
- * meninggalkan jejak di skema. Penghapusan kursus, misalnya, tidak muncul di
- * sini karena barisnya sudah tidak ada. Bila audit trail sungguhan dibutuhkan
- * nanti, tabel `activities` adalah penggantinya — bukan tambahan untuknya.
- */
-
-/**
- * Sumber tunggal feed.
- *
- * `id` adalah komposit `type:rowId`. Ia wajib begitu karena keempat sumber
- * memakai sequence-nya masing-masing: `users.id = 3` dan `courses.id = 3`
- * sama-sama ada, dan tanpa awalan tipe, dua peristiwa berbeda akan berbagi
- * id yang sama — frontend React lalu memakainya sebagai `key` dan merender
- * baris yang salah.
- *
- * `course_created` tidak memiliki aktor: skema tidak menyimpan siapa yang
- * membuat kursus (tidak ada kolom `created_by`). Mengarangnya menjadi
- * "Administrator" akan membuat log audit berbohong, jadi nilainya `null`.
- */
 const FEED = `
   SELECT 'user_registered'::text AS type,
          u.id                    AS row_id,
@@ -84,10 +54,6 @@ export async function countActivities({ type } = {}) {
 
 export async function findActivities({ type } = {}, { limit = 20, offset = 0 } = {}) {
   const { rows } = await query(
-    // Pengurutan sekunder pada `type` dan `row_id` membuat halaman stabil.
-    // Dengan `created_at` saja, dua peristiwa pada milidetik yang sama dapat
-    // bertukar urutan antar-permintaan, sehingga satu baris muncul di halaman
-    // 1 dan 2 sementara baris lain tidak pernah muncul sama sekali.
     `SELECT * FROM (${FEED}) feed
       WHERE ($1::text IS NULL OR feed.type = $1)
       ORDER BY feed.created_at DESC, feed.type ASC, feed.row_id DESC
@@ -109,24 +75,6 @@ export async function findActivities({ type } = {}, { limit = 20, offset = 0 } =
   }));
 }
 
-// ─── Hasil kuis lintas-pengguna ──────────────────────────────────────────
-//
-// ── Kenapa ini TIDAK diambil dari feed aktivitas ──────────────────────
-//
-// `findActivities({ type: "quiz_passed" })` hanya memuat baris `WHERE qr.passed`.
-// Laporan yang dibangun darinya akan melaporkan nol kegagalan selamanya — dan
-// grafik "distribusi nilai" yang tidak pernah menampilkan batang merah adalah
-// kebohongan yang terlihat meyakinkan. Endpoint ini membaca `quiz_results`
-// apa adanya, lulus maupun tidak.
-
-/**
- * Membangun klausa WHERE untuk laporan hasil kuis.
- *
- * Rentang tanggal INKLUSIF di kedua ujung: `to` dibandingkan terhadap
- * `to::date + 1` dengan operator `<`. Menulis `taken_at <= $to::date` akan
- * memotong seluruh pengerjaan pada hari terakhir kecuali yang tepat pukul
- * 00:00:00 — laporan "1-31 Agustus" diam-diam berhenti di 30 Agustus.
- */
 function buildResultFilters({ from, to, courseId, passed } = {}) {
   const clauses = [];
   const values = [];
@@ -176,9 +124,6 @@ export async function findQuizResults(filters = {}, { limit = 20, offset = 0 } =
   values.push(limit, offset);
 
   const { rows } = await query(
-    // `answers` sengaja TIDAK diambil. Kolom itu memuat penanda benar/salah
-    // per soal; membawanya ke laporan berarti kunci jawaban ikut terkirim
-    // setiap kali halaman admin dibuka.
     `SELECT qr.id, qr.score, qr.passed, qr.taken_at,
             u.id AS user_id, u.name AS user_name, u.email AS user_email,
             q.id AS quiz_id, q.title AS quiz_title, q.min_passing_score,
@@ -201,14 +146,6 @@ export async function findQuizResults(filters = {}, { limit = 20, offset = 0 } =
   }));
 }
 
-/**
- * Ringkasan nilai pada rentang yang sama.
- *
- * Ambang 90 dan 70 di sini adalah pilihan TAMPILAN, bukan aturan kelulusan.
- * Kelulusan ditentukan `quizzes.min_passing_score` per kuis dan sudah tersimpan
- * di kolom `passed`; itulah yang dipakai `passedCount`. Menyamakan keduanya
- * akan membuat kuis ber-KKM 60 terlihat gagal padahal pesertanya lulus.
- */
 export async function quizResultSummary(filters = {}) {
   const { where, values } = buildResultFilters(filters);
   const { rows } = await query(
@@ -227,8 +164,6 @@ export async function quizResultSummary(filters = {}) {
   return {
     total: Number(r.total),
     passedCount: Number(r.passed_count),
-    // AVG atas himpunan kosong bernilai NULL. Mengirim null memaksa setiap
-    // pemakai di frontend menuliskan penjagaannya sendiri; 0 sudah benar.
     avgScore: r.avg_score === null ? 0 : Number(r.avg_score),
     bands: {
       high: Number(r.band_high),

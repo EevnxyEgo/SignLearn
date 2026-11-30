@@ -1,20 +1,7 @@
 import { validatePassword } from "./passwordPolicy.js";
 
-/**
- * Validator auth.
- *
- * Kontrak: setiap validator mengembalikan `Array<{field, message}>`.
- * Array kosong berarti valid.
- *
- * Bentuk per-field ini yang memungkinkan frontend menyorot input yang
- * bermasalah, bukan menumpuk semua pesan di satu tempat (API Contract §2.3).
- */
-
 const PROFILES = new Set(["parent", "deaf", "general"]);
 
-// Sengaja longgar. Regex email yang "benar" secara RFC 5322 panjangnya ratusan
-// karakter dan tetap menolak alamat yang sah. Verifikasi sesungguhnya dilakukan
-// dengan mengirim email, bukan dengan regex.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const err = (field, message) => ({ field, message });
@@ -47,8 +34,6 @@ export function validateRegister(body = {}) {
   const errors = [
     ...validateName(body.name),
     ...validateEmail(body.email),
-    // Konteks diteruskan agar kebijakan dapat menolak kata sandi yang
-    // memuat nama atau email pengguna sendiri.
     ...validatePassword(body.password, { email: body.email, name: body.name }),
   ];
 
@@ -62,9 +47,6 @@ export function validateRegister(body = {}) {
 export function validateLogin(body = {}) {
   const errors = [];
 
-  // Login TIDAK memakai kebijakan kata sandi. Akun lama boleh saja punya
-  // sandi yang tidak memenuhi aturan sekarang; menolaknya di login akan
-  // mengunci mereka keluar tanpa jalan masuk kembali.
   if (!body.email || !String(body.email).trim()) {
     errors.push(err("email", "Email wajib diisi."));
   }
@@ -99,9 +81,6 @@ export function validateForgotPassword(body = {}) {
 export function validateResetPassword(body = {}) {
   const errors = [];
 
-  // Email wajib: kode enam digit hanya dapat dicari dengan aman bila terikat
-  // ke satu pengguna. Tanpa email, pencarian lewat kode saja akan cocok dengan
-  // reset milik pengguna mana pun yang sedang aktif.
   if (!body.email || !String(body.email).trim()) {
     errors.push(err("email", "Email wajib diisi."));
   }

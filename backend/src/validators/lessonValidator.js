@@ -1,16 +1,7 @@
-/**
- * Validator lesson.
- *
- * Kontrak sama dengan authValidator: mengembalikan `Array<{field, message}>`,
- * array kosong berarti valid. Bentuk per-field ini yang memungkinkan frontend
- * menyorot input yang bermasalah (API Contract §2.3).
- */
-
 const err = (field, message) => ({ field, message });
 
 const isBlank = (v) => v === undefined || v === null || String(v).trim() === "";
 
-/** ID dari path/body harus bilangan bulat positif. */
 function validateId(value, field) {
   if (isBlank(value)) return [err(field, `${field} wajib diisi.`)];
   if (!/^\d+$/.test(String(value))) {
@@ -41,8 +32,6 @@ function validateVideoUrl(url) {
   if (typeof url !== "string") return [err("videoUrl", "URL video harus berupa teks.")];
   if (url.length > 500) return [err("videoUrl", "URL video maksimal 500 karakter.")];
 
-  // Hanya http/https. Tanpa batasan ini, `javascript:` atau `data:` dapat
-  // tersimpan lalu dirender frontend sebagai vektor XSS.
   try {
     const parsed = new URL(url);
     if (!["http:", "https:"].includes(parsed.protocol)) {
@@ -73,9 +62,7 @@ function validateIsLocked(value) {
   return [];
 }
 
-/** POST — courseId & title wajib. */
 export function validateCreateLesson(body = {}, params = {}) {
-  // courseId boleh datang dari path (rute bersarang) atau body (rute datar).
   const courseId = params.courseId ?? body.courseId;
 
   return [
@@ -89,13 +76,6 @@ export function validateCreateLesson(body = {}, params = {}) {
   ];
 }
 
-/**
- * PUT/PATCH — seluruh field opsional (partial update).
- *
- * Yang tidak dikirim TIDAK diubah. Ini berbeda dari perilaku sebelumnya yang
- * menimpa seluruh kolom, sehingga mengirim `{title}` saja menghapus deskripsi
- * dan URL video secara diam-diam.
- */
 export function validateUpdateLesson(body = {}) {
   const errors = [
     ...validateTitle(body.title, false),
@@ -121,7 +101,6 @@ export function validateUpdateLesson(body = {}) {
   return errors;
 }
 
-/** PATCH .../reorder — daftar id lengkap dalam urutan baru. */
 export function validateReorderLessons(body = {}) {
   if (!Array.isArray(body.order)) {
     return [err("order", "order harus berupa array berisi id pelajaran.")];

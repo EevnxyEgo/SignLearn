@@ -41,8 +41,6 @@ test("validates lookup and list query", () => {
 });
 
 test("allows a one-character search because the dictionary is an alphabet", () => {
-  // Dulu ditolak. Kamus ini isinya huruf, jadi mencari "A" justru pemakaian
-  // yang paling wajar — menolaknya membuat penelusuran per huruf mustahil.
   assert.deepEqual(validateTranslationQuery(null, null, { q: "a" }), []);
   assert.deepEqual(validateTranslationQuery(null, null, { q: "Z" }), []);
 });
@@ -60,8 +58,6 @@ test("still rejects an absurdly long search", () => {
 });
 
 test("rejects a YouTube page pasted into the image field", () => {
-  // Persis baris rusak yang ditemukan di basis data: tautan halaman YouTube
-  // pada `sign_image` lolos validasi lama, lalu tampil sebagai gambar rusak.
   const errors = validateCreateTranslation({
     word: "Halo",
     translation: "H-A-L-O",
@@ -137,8 +133,6 @@ test("rejects a video URL that is neither a video file nor YouTube", () => {
 });
 
 test("rejects non-http protocols in both media fields", () => {
-  // `new URL()` menerima `javascript:` dengan senang hati, dan nilainya
-  // berakhir di atribut `src`.
   for (const field of ["signImage", "signVideo"]) {
     const errors = validateCreateTranslation({
       word: "Halo", translation: "H-A-L-O", [field]: "javascript:alert(1)",

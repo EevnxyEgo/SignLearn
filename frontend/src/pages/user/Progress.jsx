@@ -44,7 +44,6 @@ const COURSE_FILTERS = [
 const PAGE_SIZE_DESKTOP = 8;
 const PAGE_SIZE_MOBILE = 5;
 
-/* ── Animation variants ─────────────────────────────────────────────── */
 const staggerContainer = {
   hidden: {},
   visible: { transition: { staggerChildren: 0.04 } },
@@ -73,7 +72,6 @@ export default function Progress() {
   const [hoveredScore, setHoveredScore] = useState(null);
   const [selectedCourse, setSelectedCourse] = useState(null);
 
-  /* Pagination state */
   const [coursePage, setCoursePage] = useState(1);
   const [quizPage, setQuizPage] = useState(1);
   const [courseFilter, setCourseFilter] = useState("all");
@@ -98,7 +96,6 @@ export default function Progress() {
     return () => { cancelled = true; };
   }, []);
 
-  /* ── Derived data ──────────────────────────────────────────────────── */
   const COURSES = courses ?? [];
   const QUIZ_HISTORY = quizHistory ?? [];
   const AVAILABLE_COURSES = COURSES.filter((course) => !course.isLocked);
@@ -112,7 +109,6 @@ export default function Progress() {
     (c) => (c.completedLessons ?? 0) < (c.totalLessons ?? 0),
   ).length;
 
-  /* ── Weekly activity ───────────────────────────────────────────────── */
   const todayIndex = (new Date().getDay() + 6) % 7;
   const weekActivity = useMemo(() => {
     const counts = Array(7).fill(0);
@@ -133,7 +129,6 @@ export default function Progress() {
     }));
   }, [COURSES, todayIndex]);
 
-  /* ── Score distribution ────────────────────────────────────────────── */
   const scoreCounts = useMemo(
     () =>
       SCORE_DISTRIBUTION.map((d) => {
@@ -149,7 +144,6 @@ export default function Progress() {
     [QUIZ_HISTORY],
   );
 
-  /* ── Course filtering & pagination ─────────────────────────────────── */
   const filteredCourses = useMemo(() => {
     if (courseFilter === "active") return AVAILABLE_COURSES.filter((c) => (c.completedLessons ?? 0) < (c.totalLessons ?? 0));
     if (courseFilter === "completed") return AVAILABLE_COURSES.filter((c) => (c.completedLessons ?? 0) === (c.totalLessons ?? 0) && (c.totalLessons ?? 0) > 0);
@@ -160,13 +154,11 @@ export default function Progress() {
   const safeCoursePage = Math.min(coursePage, totalCoursePages);
   const pagedCourses = filteredCourses.slice((safeCoursePage - 1) * pageSize, safeCoursePage * pageSize);
 
-  /* ── Quiz pagination ───────────────────────────────────────────────── */
   const quizzes = history?.quizzes ?? [];
   const totalQuizPages = Math.max(1, Math.ceil(quizzes.length / pageSize));
   const safeQuizPage = Math.min(quizPage, totalQuizPages);
   const pagedQuizzes = quizzes.slice((safeQuizPage - 1) * pageSize, safeQuizPage * pageSize);
 
-  /* ── Handlers ──────────────────────────────────────────────────────── */
   const handleTabChange = useCallback((tabId) => {
     setActiveTab(tabId);
     setCoursePage(1);
@@ -184,19 +176,16 @@ export default function Progress() {
     setSelectedCourse(selectedCourse === courseId ? null : courseId);
   }, [selectedCourse]);
 
-  /* ── Tab meta ──────────────────────────────────────────────────────── */
   const tabMeta = useMemo(() => ({
     courses: AVAILABLE_COURSES.length,
     quizzes: history?.summary?.totalAttempts ?? QUIZ_HISTORY.length,
     achievements: badges.filter((b) => b.earned).length,
   }), [AVAILABLE_COURSES, history, QUIZ_HISTORY, badges]);
 
-  /* ── Render ────────────────────────────────────────────────────────── */
   return (
     <div className="progress-page space-y-6" ref={contentRef}>
       <FloatingShapes count={3} />
 
-      {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -210,7 +199,6 @@ export default function Progress() {
         </p>
       </motion.div>
 
-      {/* Learning Hero */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -223,7 +211,6 @@ export default function Progress() {
         />
       </motion.div>
 
-      {/* Statistics */}
       <motion.div
         className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
         variants={staggerContainer}
@@ -264,7 +251,6 @@ export default function Progress() {
         </motion.div>
       </motion.div>
 
-      {/* Tab Navigation */}
       <motion.div
         className="progress-tabs"
         initial={{ opacity: 0 }}
@@ -296,9 +282,7 @@ export default function Progress() {
         })}
       </motion.div>
 
-      {/* Tab Content */}
       <AnimatePresence mode="wait">
-        {/* ── OVERVIEW ────────────────────────────────────────────────── */}
         {activeTab === "overview" && (
           <motion.div
             key="overview"
@@ -310,7 +294,6 @@ export default function Progress() {
             exit="exit"
             className="grid min-w-0 grid-cols-1 lg:grid-cols-2 gap-5"
           >
-            {/* Weekly activity */}
             <Card className="overflow-visible">
               <div className="flex items-start justify-between gap-3 mb-4">
                 <div>
@@ -360,7 +343,6 @@ export default function Progress() {
               </div>
             </Card>
 
-            {/* Score distribution */}
             <Card>
               <div className="flex items-start justify-between gap-3 mb-4">
                 <div>
@@ -403,7 +385,6 @@ export default function Progress() {
           </motion.div>
         )}
 
-        {/* ── COURSES ─────────────────────────────────────────────────── */}
         {activeTab === "courses" && (
           <motion.div
             key="courses"
@@ -415,7 +396,6 @@ export default function Progress() {
             exit="exit"
             className="space-y-4"
           >
-            {/* Filters */}
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-medium text-[var(--text-muted)]">Filter:</span>
               {COURSE_FILTERS.map((f) => (
@@ -433,7 +413,6 @@ export default function Progress() {
               ))}
             </div>
 
-            {/* Course list */}
             {filteredCourses.length === 0 ? (
               <ProgressEmptyState type="courses" />
             ) : (
@@ -454,7 +433,6 @@ export default function Progress() {
                   ))}
                 </motion.div>
 
-                {/* Pagination info + controls */}
                 <div className="flex flex-col items-center gap-3 pt-2">
                   <p className="text-xs text-[var(--text-muted)]">
                     Menampilkan {Math.min((safeCoursePage - 1) * pageSize + 1, filteredCourses.length)}–{Math.min(safeCoursePage * pageSize, filteredCourses.length)} dari {filteredCourses.length} kursus
@@ -470,7 +448,6 @@ export default function Progress() {
           </motion.div>
         )}
 
-        {/* ── QUIZZES ─────────────────────────────────────────────────── */}
         {activeTab === "quizzes" && (
           <motion.div
             key="quizzes"
@@ -482,7 +459,6 @@ export default function Progress() {
             exit="exit"
             className="space-y-5"
           >
-            {/* Score trend */}
             <Card>
               <h2 className="mb-1 font-bold text-[var(--text)]">Peningkatan nilai kuis</h2>
               <p className="mb-4 text-xs text-[var(--text-muted)]">
@@ -491,7 +467,6 @@ export default function Progress() {
               <ScoreTrend points={history?.trend} />
             </Card>
 
-            {/* Letter mistakes */}
             {history?.letterMistakes?.length > 0 && (
               <Card>
                 <h2 className="mb-1 font-bold text-[var(--text)]">Huruf yang perlu dilatih</h2>
@@ -514,7 +489,6 @@ export default function Progress() {
               </Card>
             )}
 
-            {/* Quiz history */}
             <Card>
               <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -566,7 +540,6 @@ export default function Progress() {
           </motion.div>
         )}
 
-        {/* ── ACHIEVEMENTS ────────────────────────────────────────────── */}
         {activeTab === "achievements" && (
           <motion.div
             key="achievements"

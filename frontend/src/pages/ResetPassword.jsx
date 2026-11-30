@@ -5,28 +5,10 @@ import { ArrowLeftIcon, CheckCircleIcon, LockIcon, MailIcon } from "../component
 import BrandLogo from "../components/common/BrandLogo";
 import * as authService from "../services/authService";
 
-/**
- * Menyetel kata sandi baru dengan kode dari email.
- *
- * Halaman ini sebelumnya TIDAK ADA. `/forgot-password` menjanjikan langkah
- * lanjutan yang tidak menuju ke mana pun, sehingga alur lupa kata sandi
- * mustahil diselesaikan meski backend-nya sudah lengkap.
- *
- * Email ikut dikirim bersama kode karena server mencarinya per pengguna: kode
- * enam digit yang dicari lewat hash-nya sendiri akan cocok dengan reset milik
- * siapa saja yang sedang aktif.
- *
- * Syarat kata sandi dicerminkan dari `passwordPolicy.js` seperti pada halaman
- * pendaftaran: menampilkannya sambil mengetik jauh lebih baik daripada
- * menolak setelah tombol ditekan. Server tetap pemutus terakhir.
- */
 export default function ResetPassword() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
 
-  // Email boleh datang dari tautan agar tidak perlu diketik ulang, tetapi
-  // tetap dapat disunting: pengguna bisa membuka halaman ini dari perangkat
-  // lain, tanpa membawa apa pun di URL.
   const [email, setEmail] = useState(params.get("email") ?? "");
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");

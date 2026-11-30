@@ -3,7 +3,6 @@ import test from "node:test";
 import { errorHandler, notFoundHandler } from "../src/middleware/error.middleware.js";
 import { ApiError } from "../src/utils/ApiError.js";
 
-/** Mengumpulkan apa yang benar-benar dikirim ke klien. */
 function capture(err, { method = "GET", url = "/api/v1/uji" } = {}) {
   const sent = {};
   const res = {
@@ -22,8 +21,6 @@ function capture(err, { method = "GET", url = "/api/v1/uji" } = {}) {
 }
 
 test("an unhandled library error never sends its own message to the client", () => {
-  // Persis kebocoran yang ditemukan audit: busboy melempar Error biasa dan
-  // teksnya diteruskan apa adanya sebagai balasan 500.
   const result = capture(new Error("Malformed part header"));
   assert.equal(result.status, 500);
   assert.equal(result.body.message, "Terjadi kesalahan pada server.");
@@ -39,23 +36,17 @@ test("a database error never leaks host, table, or column names", () => {
 });
 
 test("the real message is still written to the log for diagnosis", () => {
-  // Menahannya dari klien tidak boleh berarti menahannya dari kita — kalau
-  // begitu, kegagalan produksi jadi mustahil didiagnosis.
   const result = capture(new Error("Malformed part header"));
   assert.match(result.logged, /Malformed part header/);
 });
 
 test("messages we wrote ourselves still reach the client", () => {
-  // 4xx menjelaskan kepada pengguna apa yang harus diperbaiki; menggantinya
-  // dengan teks umum akan membuat setiap form tidak dapat diperbaiki.
   const result = capture(ApiError.validation("Email wajib diisi."));
   assert.equal(result.status, 422);
   assert.equal(result.body.message, "Email wajib diisi.");
 });
 
 test("a deliberate 5xx we wrote keeps its message", () => {
-  // ApiError 503 dibuat sengaja dan kalimatnya aman — hanya error asing yang
-  // perlu disembunyikan.
   const result = capture(new ApiError(503, "Layanan database sedang tidak tersedia."));
   assert.equal(result.status, 503);
   assert.equal(result.body.message, "Layanan database sedang tidak tersedia.");
@@ -74,8 +65,6 @@ test("no stack trace is ever placed in a 4xx body", () => {
 });
 
 test("multipart parse failures are client errors, not server errors", () => {
-  // Diterjemahkan di imageUpload.middleware sebelum sampai ke sini; test ini
-  // menjaga bentuk balasannya.
   const result = capture(
     ApiError.badRequest("Permintaan upload tidak dapat dibaca.", [
       { field: "image", message: "Kirim satu gambar pada field 'image'." },

@@ -1,18 +1,3 @@
-/**
- * Validator pengguna & profil — API Contract §7.
- *
- * Mengembalikan `Array<{field, message}>`; array kosong berarti valid. Bentuk
- * ini yang dituntut `validate.middleware.js` dan yang memungkinkan frontend
- * menyorot input yang salah (API Contract §2.3).
- *
- * ── Kenapa setiap fungsi memeriksa TIPE lebih dulu ────────────────────
- *
- * Versi sebelumnya menulis `body.name.trim().length < 2`. Mengirim
- * `{"name": 12345}` membuat `.trim` tidak ada, melempar TypeError, dan
- * pengguna menerima 500 — padahal ini murni kesalahan input yang seharusnya
- * dijawab 422. Klien yang salah tidak boleh terlihat seperti server yang rusak.
- */
-
 export const PROFILES = Object.freeze(["parent", "deaf", "general"]);
 export const STATUSES = Object.freeze(["active", "inactive", "suspended"]);
 export const ROLES = Object.freeze(["user", "admin"]);
@@ -20,22 +5,8 @@ export const USER_SORTABLE = Object.freeze(["name", "email", "joinDate", "create
 
 const err = (field, message) => ({ field, message });
 
-/**
- * Panjang maksimum mengikuti lebar kolom di `schema.sql`.
- *
- * Tanpa batas di sini, nilai yang terlalu panjang lolos ke PostgreSQL dan
- * ditolak dengan SQLSTATE 22001 — yang sampai ke pengguna sebagai 500.
- * Batas kolom adalah soal integritas; batas di sini adalah soal pesan error
- * yang bisa dimengerti.
- */
 const MAX = Object.freeze({ name: 120, phone: 30, avatar: 500 });
 
-/**
- * Memvalidasi field teks opsional.
- *
- * `null` diterima sebagai "kosongkan field ini" — berbeda dari `undefined`
- * yang berarti "jangan sentuh field ini".
- */
 function optionalText(value, field, max, label) {
   if (value === undefined || value === null) return [];
   if (typeof value !== "string") return [err(field, `${label} harus berupa teks.`)];
@@ -64,7 +35,6 @@ function optionalAvatar(value) {
     const url = new URL(value);
     if (url.protocol === "https:") return [];
   } catch {
-    // Ditangani oleh pesan validasi tunggal di bawah.
   }
   return [err("avatar", "Avatar harus berupa pilihan bawaan atau URL HTTPS yang valid.")];
 }
@@ -77,18 +47,6 @@ function optionalEnum(value, field, allowed, label) {
   return [];
 }
 
-/**
- * PUT /users/profile — §7.2.
- *
- * `email`, `role`, dan `status` sengaja TIDAK ditolak: kontrak menyebut
- * ketiganya diabaikan diam-diam. Menolaknya akan memecahkan klien lama yang
- * mengirim ulang seluruh objek user hasil GET sebelumnya — pola yang sangat
- * umum di form React.
- *
- * Yang mencegah eskalasi peran bukan validator ini, melainkan allowlist kolom
- * di `userRepository.updateProfile`. Validator menjaga bentuk; repository
- * menjaga kewenangan.
- */
 export function validateUpdateProfile(body = {}) {
   const errors = [
     ...optionalName(body.name),
@@ -105,16 +63,6 @@ export function validateUpdateProfile(body = {}) {
   return errors;
 }
 
-/**
- * PUT /users/:id — §7.5, khusus admin.
- *
- * Berbeda dari profil sendiri, di sini `role` dan `status` MEMANG boleh diubah.
- *
- * `email` dan `password` ditolak terang-terangan, bukan diabaikan. Alasannya
- * berkebalikan dengan §7.2: ini panel admin, dan admin yang mengira baru saja
- * mengganti kata sandi seseorang padahal tidak terjadi apa-apa adalah kegagalan
- * yang jauh lebih berbahaya daripada form yang menolak satu field.
- */
 export function validateAdminUpdateUser(body = {}) {
   const errors = [
     ...optionalName(body.name),
@@ -143,7 +91,6 @@ export function validateAdminUpdateUser(body = {}) {
   return errors;
 }
 
-/** Query listing pengguna — §7.3. */
 export function validateUserQuery(_body, _params, query = {}) {
   const errors = [];
 

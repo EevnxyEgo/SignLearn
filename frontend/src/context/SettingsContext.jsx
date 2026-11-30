@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useMemo } from "react";
 import { useApp } from "./app";
 
-// "id" adalah satu-satunya bahasa yang didukung.
 const DEFAULT_SETTINGS = {
   language: "id",
   notifications: {
@@ -21,9 +20,6 @@ const DEFAULT_SETTINGS = {
   },
 };
 
-// Bahasa Indonesia adalah satu-satunya bahasa yang didukung aplikasi ini.
-// (Pilihan "en" sebelumnya dihapus karena terjemahannya belum lengkap dan
-// tampil campur-campur di UI.)
 const MESSAGES = {
   id: {
     "settings.title": "Pengaturan",
@@ -73,7 +69,6 @@ const SettingsContext = createContext(null);
 export function SettingsProvider({ children }) {
   const { currentUser, updateUserSettings } = useApp();
 
-  // Per-user settings from the current user object.
   const settings = sanitizeSettings(currentUser?.settings);
 
   const persist = useCallback(
@@ -84,7 +79,6 @@ export function SettingsProvider({ children }) {
   );
 
   const setLanguage = useCallback(() => {
-    // Hanya "id" yang didukung; dipertahankan agar pemanggil lama tidak error.
     persist({ language: "id" });
   }, [persist]);
 

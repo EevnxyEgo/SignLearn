@@ -1,28 +1,5 @@
 import { query } from "../config/database.js";
 
-/**
- * Repository dashboard — agregasi untuk pembelajar dan admin.
- *
- * Seluruh angka dihitung di PostgreSQL, bukan dengan menarik baris ke Node
- * lalu menjumlahkannya di sana. Bedanya bukan gaya: menghitung 200 pelajaran
- * selesai di aplikasi berarti mengirim 200 baris lewat jaringan untuk
- * menghasilkan satu angka.
- */
-
-// ─── Dashboard pembelajar (§10.3) ────────────────────────────────────────
-
-/**
- * Pelajaran yang harus dikerjakan berikutnya.
- *
- * Aturannya: pelajaran BELUM SELESAI pertama, dengan prioritas pada kursus
- * yang paling baru disentuh. Tanpa prioritas itu, pengguna yang sedang berada
- * di kursus ketiga akan terus dilempar kembali ke kursus pertama yang belum
- * tuntas — kartu "lanjutkan belajar" justru menghambat.
- *
- * Mengembalikan `null` untuk pengguna yang belum punya progres sama sekali.
- * Kontrak §10.3 menuntutnya: frontend menampilkan CTA ke `/courses`, bukan
- * kartu berisi pelajaran acak yang tidak pernah dibuka orang itu.
- */
 export async function continueLearning(userId) {
   const { rows } = await query(
     `WITH recent AS (
@@ -58,13 +35,6 @@ export async function continueLearning(userId) {
   };
 }
 
-/**
- * Kuis terakhir yang dikerjakan.
- *
- * `answers` sengaja TIDAK diambil. Kolom itu memuat jawaban beserta penanda
- * benar/salah per soal; mengirimkannya ke dashboard berarti kunci jawaban
- * ikut terbawa ke setiap pemuatan halaman depan.
- */
 export async function recentQuizzes(userId, limit = 5) {
   const { rows } = await query(
     `SELECT qr.id, qr.quiz_id, q.title, qr.score, qr.passed, qr.taken_at
@@ -85,17 +55,6 @@ export async function recentQuizzes(userId, limit = 5) {
   }));
 }
 
-// ─── Dashboard admin (§10.4) ─────────────────────────────────────────────
-
-/**
- * Ringkasan platform.
- *
- * `activeUsers` dihitung dari kolom `users.status`, BUKAN dari aktivitas
- * belajar terakhir. Keduanya sah tetapi berbeda arti: yang ini menjawab
- * "berapa akun yang tidak ditangguhkan atau dinonaktifkan", bukan "berapa
- * orang yang benar-benar belajar bulan ini". Bila yang kedua yang diinginkan,
- * ganti sub-query ini — bukan menambah field baru dengan nama mirip.
- */
 export async function adminTotals() {
   const { rows } = await query(
     `SELECT
@@ -120,13 +79,6 @@ export async function adminTotals() {
   };
 }
 
-/**
- * Pertumbuhan & keterlibatan.
- *
- * `avgQuizScore` sengaja TIDAK dibatasi 7 hari, berbeda dari dua tetangganya
- * yang bersufiks `7d`. Penamaan di kontrak §10.4 sudah menyatakannya: field
- * yang dibatasi waktu membawa sufiksnya sendiri.
- */
 export async function adminTrends() {
   const { rows } = await query(
     `SELECT
@@ -151,32 +103,13 @@ export async function adminTrends() {
     engagement: {
       lessonsCompleted7d: Number(r.lessons_completed_7d),
       quizzesTaken7d: Number(r.quizzes_taken_7d),
-      // AVG atas tabel kosong bernilai NULL. Mengirim null memaksa setiap
-      // pemakai di frontend menuliskan penjagaannya sendiri; 0 sudah benar.
       avgQuizScore: r.avg_quiz_score === null ? 0 : Number(r.avg_quiz_score),
     },
   };
 }
 
-// ─── Laporan admin (§10.5) ───────────────────────────────────────────────
-
-/**
- * Deret waktu pendaftaran, penyelesaian pelajaran, dan pengerjaan kuis.
- *
- * `generate_series` membangun SETIAP bucket dalam rentang, termasuk yang
- * kosong. Ini bukan detail kosmetik: `GROUP BY` biasa hanya mengembalikan
- * hari yang punya data, sehingga grafik frontend menyambung 1 Agustus
- * langsung ke 5 Agustus dan memperlihatkan garis naik mulus di masa yang
- * sebenarnya sepi.
- *
- * @param {string} from     'YYYY-MM-DD' inklusif
- * @param {string} to       'YYYY-MM-DD' inklusif
- * @param {'day'|'week'|'month'} unit  sudah divalidasi allowlist di validator
- */
 export async function reportSeries(from, to, unit) {
   const { rows } = await query(
-    // `unit` dikirim sebagai PARAMETER, bukan diinterpolasi. Ia dipakai dua
-    // kali: sebagai field date_trunc dan sebagai satuan interval.
     `WITH bounds AS (
        SELECT $1::date AS from_date, ($2::date + 1) AS to_exclusive
      ),
@@ -218,15 +151,6 @@ export async function reportSeries(from, to, unit) {
   }));
 }
 
-/**
- * Kursus dengan pembelajar terbanyak pada rentang laporan.
- *
- * `enrollments` dibatasi rentang — ia menjawab "berapa orang menyentuh kursus
- * ini pada periode tersebut". `completionRate` dihitung dari progres MENYELURUH
- * orang-orang itu, bukan hanya yang terjadi di dalam rentang: kursus yang
- * diselesaikan bulan lalu tetap selesai, dan melaporkannya sebagai 0% hanya
- * karena tidak ada aktivitas minggu ini akan menyesatkan.
- */
 export async function topCourses(from, to, limit = 5) {
   const { rows } = await query(
     `WITH active_learners AS (
@@ -266,7 +190,6 @@ export async function topCourses(from, to, limit = 5) {
       courseId: String(r.id),
       title: r.title,
       enrollments,
-      // Dibulatkan ke 2 desimal: kontrak memakai pecahan (0.41), bukan persen.
       completionRate: enrollments ? Math.round((completers / enrollments) * 100) / 100 : 0,
     };
   });

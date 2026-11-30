@@ -156,10 +156,8 @@ export default function UserDashboard() {
     <div className="user-dashboard space-y-6 animate-fade-in">
       <FloatingShapes count={5} />
 
-      {/* ================= FIRST-TIME GUIDE ================= */}
       <FirstTimeChecklist userId={currentUser?.id} summary={stats} quizHistory={QUIZ_HISTORY} />
 
-      {/* ================= GREETING HERO ================= */}
       <section className="dashboard-hero-section" data-tour-target="dashboard-progress">
         <div className="dashboard-hero-content">
           <div className="dashboard-hero-mascot">
@@ -212,7 +210,6 @@ export default function UserDashboard() {
         </button>
       </section>
 
-      {/* ================= CONTINUE LEARNING ================= */}
       {currentLesson && (
         <section className="dashboard-continue-section">
           <div className="dashboard-section-label">LANJUTKAN BELAJAR</div>
@@ -260,7 +257,6 @@ export default function UserDashboard() {
         </section>
       )}
 
-      {/* ================= STATS ================= */}
       <section data-tour-target="course-progress">
         <div className="dashboard-section-label">STATISTIK BELAJAR</div>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
@@ -299,7 +295,6 @@ export default function UserDashboard() {
         </div>
       </section>
 
-      {/* ================= ENCOURAGEMENT CARD ================= */}
       <section className="dashboard-encouragement-card">
         <div className="dashboard-encouragement-blob dashboard-encouragement-blob-1" />
         <div className="dashboard-encouragement-blob dashboard-encouragement-blob-2" />
@@ -333,7 +328,6 @@ export default function UserDashboard() {
         </div>
       </section>
 
-      {/* ================= ACTIVITY + QUIZ ================= */}
       <div className="grid gap-5 xl:grid-cols-[1.6fr_1fr]">
         <section className="user-panel">
           <div className="user-panel-heading">
@@ -451,7 +445,6 @@ export default function UserDashboard() {
         </div>
       </div>
 
-      {/* ================= COURSE + QUIZ HISTORY ================= */}
       <div className="grid gap-5 xl:grid-cols-[1.5fr_1fr]">
         {currentCourse && (
           <section className="user-panel user-course-panel">
@@ -603,7 +596,6 @@ export default function UserDashboard() {
         </div>
       </div>
 
-      {/* ================= ALL COURSES ================= */}
       <section className="user-panel">
         <div className="user-panel-heading">
           <div>

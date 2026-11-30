@@ -30,12 +30,6 @@ function buildPageRange(current, total) {
   return pages;
 }
 
-/**
- * Accessible pagination control matching the courses design system.
- *
- * Desktop:  ← Sebelumnya   1  2  3  ...  Berikutnya →
- * Mobile:   ←   2 / 5   →
- */
 export default function Pagination({
   currentPage,
   totalPages,
@@ -57,7 +51,6 @@ export default function Pagination({
       className={`courses-pagination ${className}`}
       aria-label="Navigasi halaman kursus"
     >
-      {/* Mobile compact view */}
       <div className="courses-pagination-mobile">
         <button
           type="button"
@@ -86,7 +79,6 @@ export default function Pagination({
         </button>
       </div>
 
-      {/* Desktop full view */}
       <div className="courses-pagination-desktop">
         <button
           type="button"

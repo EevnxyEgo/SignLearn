@@ -11,26 +11,6 @@ import {
 import { useApp } from "../../context/app";
 import { SignLearnAvatar } from "../../components/common/SignLearnAvatar";
 
-/**
- * Manajemen pengguna — API Contract §7.3-7.6.
- *
- * ── Tiga hal yang berubah dari versi mock ─────────────────────────────
- *
- * 1. TIDAK ADA "Tambah Pengguna". Backend tidak punya `POST /users`; akun
- *    dibuat lewat pendaftaran mandiri di `/register`. Tombol yang memanggil
- *    endpoint tak ada hanya memindahkan kegagalan ke saat demo.
- *
- * 2. "Hapus" adalah PENONAKTIFAN, bukan penghapusan. `DELETE /users/:id`
- *    melakukan soft delete — status menjadi `inactive` dan barisnya tetap ada
- *    (§7.6). Teks modal lama berkata "dihapus permanen"; itu keliru, dan admin
- *    yang percaya kalimat itu akan salah menduga data pengguna sudah hilang.
- *
- * 3. Pencarian dan filter dikerjakan SERVER. Versi lama menyaring array di
- *    memori — yang hanya benar selama seluruh pengguna muat dalam satu
- *    halaman. Pada pengguna ke-21, pencarian diam-diam berhenti menemukan
- *    orang yang jelas-jelas terdaftar.
- */
-
 const STATUS_FILTERS = [
   { id: "all", label: "Semua" },
   { id: "active", label: "Aktif" },
@@ -73,14 +53,6 @@ export default function AdminUsers() {
   const [statusUpdatingId, setStatusUpdatingId] = useState(null);
   const [deactivateTarget, setDeactivateTarget] = useState(null);
 
-  /**
-   * Debounce 350 ms.
-   *
-   * Tanpa ini setiap ketikan menembak satu permintaan; mengetik "budi" berarti
-   * empat query beruntun, dan yang terakhir belum tentu yang terakhir tiba.
-   * (Balasan basi tetap dijaga `useAdminResource`, tetapi tidak ada gunanya
-   * mengirim permintaan yang sudah pasti dibuang.)
-   */
   useEffect(() => {
     const timer = setTimeout(() => {
       setSearch(searchInput.trim());
@@ -90,7 +62,6 @@ export default function AdminUsers() {
   }, [searchInput]);
 
   const load = useCallback(async () => {
-    // Validator menolak `q` sepanjang 1 karakter (§7.3), jadi jangan kirim.
     const params = { page, limit: PAGE_SIZE, sortBy: "createdAt", sortDir: "desc" };
     if (search.length >= 2) params.q = search;
     if (filterStatus !== "all") params.status = filterStatus;
@@ -119,9 +90,6 @@ export default function AdminUsers() {
       { label: "Aktif", value: stats.activeUsers, color: "var(--chart-green)" },
       { label: "Premium", value: stats.premiumUsers ?? 0, color: "#F4B400" },
       {
-        // `adminTotals` hanya menghitung status='active'; sisanya adalah
-        // gabungan `inactive` dan `suspended`. Labelnya menyebut keduanya
-        // supaya angkanya tidak dibaca sebagai "nonaktif" saja.
         label: "Nonaktif / Ditangguhkan",
         value: Math.max(0, stats.users - stats.activeUsers),
         color: "var(--chart-red)",
@@ -152,15 +120,6 @@ export default function AdminUsers() {
     setSaving(true);
     setFormErrors({});
 
-    /**
-     * Hanya kirim yang BERUBAH.
-     *
-     * Validator §7.5 menolak body tanpa satu pun field yang dapat diperbarui,
-     * dan mengirim seluruh objek apa adanya berarti setiap penyimpanan
-     * menghitung sebagai perubahan peran/status — yang MENCABUT SELURUH SESI
-     * pengguna itu (userService.updateByAdmin). Admin yang cuma membetulkan
-     * ejaan nama akan diam-diam mengeluarkan orang itu dari aplikasi.
-     */
     const patch = {};
     if (form.name.trim() !== (editUser.name ?? "")) patch.name = form.name.trim();
     if (form.phone !== (editUser.phone ?? "")) patch.phone = form.phone || null;
@@ -387,11 +346,6 @@ export default function AdminUsers() {
                         <EditIcon size={14} />
                       </button>
 
-                      {/*
-                        Aksi pada baris SENDIRI dimatikan di UI.
-                        Server juga menolaknya (§7.5), tetapi tombol yang selalu
-                        gagal adalah jebakan — apalagi di tengah demo.
-                      */}
                       <button
                         onClick={() => handleToggleStatus(user)}
                         disabled={isSelf(user) || statusUpdatingId === user.id}
@@ -470,7 +424,6 @@ export default function AdminUsers() {
         )}
       </Card>
 
-      {/* Edit modal */}
       <Modal open={!!editUser} onClose={closeEdit} title="Edit Pengguna">
         {form && (
           <div className="space-y-4">
@@ -482,11 +435,6 @@ export default function AdminUsers() {
               error={formErrors.name}
             />
 
-            {/*
-              Email hanya dibaca. `validateAdminUpdateUser` MENOLAK field email
-              terang-terangan (bukan mengabaikannya), jadi field yang dapat
-              diketik di sini akan membuat setiap penyimpanan gagal 422.
-            */}
             <div>
               <label className="text-sm font-medium text-[var(--text)] mb-1.5 block">Email</label>
               <input
@@ -572,7 +520,6 @@ export default function AdminUsers() {
         )}
       </Modal>
 
-      {/* Deactivate modal */}
       <Modal open={!!deactivateTarget} onClose={() => setDeactivateTarget(null)} size="sm">
         <div className="text-center">
           <div className="w-14 h-14 bg-[var(--danger-light)] rounded-full flex items-center justify-center mx-auto mb-4">

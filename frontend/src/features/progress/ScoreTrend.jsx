@@ -1,15 +1,3 @@
-/**
- * Grafik peningkatan nilai kuis.
- *
- * Digambar sebagai SVG polos, bukan lewat pustaka chart: yang dibutuhkan hanya
- * satu garis dan beberapa titik, dan menambah ratusan kilobyte ke bundel demi
- * itu tidak sepadan bagi aplikasi yang dipakai di ponsel dengan jaringan
- * seadanya.
- *
- * Sumbu X sengaja memakai URUTAN percobaan, bukan tanggal. Tiga kuis yang
- * dikerjakan dalam satu menit akan menumpuk di satu titik pada sumbu waktu dan
- * menyembunyikan justru hal yang ingin dilihat: apakah nilainya membaik.
- */
 export default function ScoreTrend({ points, passingScore = 70, height = 160 }) {
   const data = (points ?? []).filter((p) => Number.isFinite(Number(p.score)));
 
@@ -26,7 +14,6 @@ export default function ScoreTrend({ points, passingScore = 70, height = 160 }) 
   const plotW = width - padding.left - padding.right;
   const plotH = height - padding.top - padding.bottom;
 
-  // Satu titik tidak punya jarak; ditaruh di tengah agar tidak menempel tepi.
   const x = (i) =>
     padding.left + (data.length === 1 ? plotW / 2 : (i / (data.length - 1)) * plotW);
   const y = (score) => padding.top + plotH - (Math.min(100, Math.max(0, score)) / 100) * plotH;
@@ -77,7 +64,6 @@ export default function ScoreTrend({ points, passingScore = 70, height = 160 }) 
           </g>
         ))}
 
-        {/* Ambang lulus, supaya tiap titik langsung terbaca lulus atau tidak. */}
         <line
           x1={padding.left} x2={width - padding.right}
           y1={passY} y2={passY}

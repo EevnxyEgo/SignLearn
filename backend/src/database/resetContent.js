@@ -2,27 +2,6 @@ import readline from "node:readline/promises";
 import { withTransaction, closePool, testConnection, query } from "../config/database.js";
 import { COURSE_CATALOGUE, insertCatalogue } from "./courseCatalogue.js";
 
-/**
- * Menimpa seluruh katalog kursus.
- *
- *   npm run db:reset-content
- *   npm run db:reset-content -- --yes     (tanpa konfirmasi, untuk CI)
- *
- * Berbeda dari `seed`, yang sengaja tidak merusak dan melewati tabel yang
- * sudah berisi. Perintah itu tidak dapat memperbaiki data yang sudah kacau —
- * duplikat, sisa uji coba, atau `total_lessons` yang tidak cocok dengan
- * jumlah barisnya.
- *
- * ── Yang ikut terhapus ───────────────────────────────────────────────
- *
- * `courses` adalah akar dari pelajaran, kuis, pertanyaan, dan progres. Foreign
- * key CASCADE membawa semuanya. Itu berarti perintah ini MENGHAPUS PROGRES
- * BELAJAR dan hasil kuis seluruh pengguna, bukan hanya data contoh. Karena itu
- * ia meminta konfirmasi dan melaporkan lebih dulu apa yang akan hilang.
- *
- * Akun pengguna, peran, dan bank terjemahan tidak tersentuh.
- */
-
 async function summarize() {
   const { rows } = await query(`
     SELECT (SELECT COUNT(*) FROM courses)::int         AS courses,
@@ -65,8 +44,6 @@ async function main() {
     return;
   }
 
-  // Satu transaksi: gagal di tengah akan menyisakan database tanpa kursus
-  // sama sekali, keadaan yang jauh lebih buruk daripada katalog lama.
   await withTransaction(async (client) => {
     await client.query(`DELETE FROM courses`);
     await insertCatalogue(client);

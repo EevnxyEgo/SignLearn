@@ -15,7 +15,6 @@ import YouTubeLesson from "../../features/lesson/YouTubeLesson";
 import { formatDuration } from "../../features/lesson/youtube";
 import { quizService } from "../../services";
 
-/* ── Animation variants ──────────────────────────────────────────── */
 const staggerContainer = {
   hidden: {},
   visible: { transition: { staggerChildren: 0.05 } },
@@ -155,7 +154,6 @@ export default function Lesson() {
       initial="hidden"
       animate="visible"
     >
-      {/* ── Top Bar ─────────────────────────────────────────────────── */}
       <motion.header className="lesson-topbar" variants={fadeIn}>
         <button
           onClick={() => navigate("/course-detail")}
@@ -169,7 +167,6 @@ export default function Lesson() {
         </span>
       </motion.header>
 
-      {/* ── Lesson Header ───────────────────────────────────────────── */}
       <motion.div className="lesson-header-info" variants={fadeUp}>
         <span className="lesson-category">{course.title}</span>
         <h1 className="lesson-title">{lesson.title}</h1>
@@ -178,7 +175,6 @@ export default function Lesson() {
         )}
       </motion.div>
 
-      {/* ── Video Section ───────────────────────────────────────────── */}
       <motion.div className="lesson-video-section" variants={scaleFadeIn}>
         <Card padding="none" className="lesson-video-card">
           <YouTubeLesson
@@ -228,7 +224,6 @@ export default function Lesson() {
         )}
       </motion.div>
 
-      {/* Pratinjau soal membantu anak mengingat materi tanpa membocorkan jawaban. */}
       {courseQuiz && (
         <Card className="lesson-quiz-preview-card">
           <div className="lesson-quiz-preview-heading">
@@ -283,7 +278,6 @@ export default function Lesson() {
         </Card>
       )}
 
-      {/* ── Course Progress ──────────────────────────────────────────── */}
       <motion.div variants={fadeUp}>
         <Card className="lesson-progress-card">
           <div className="lesson-progress-card-header">
@@ -329,7 +323,6 @@ export default function Lesson() {
         </Card>
       </motion.div>
 
-      {/* ── Next Step ────────────────────────────────────────────────── */}
       <motion.div variants={fadeUp}>
         <Card className="lesson-next-step-card">
           {isCompleted ? (
@@ -363,12 +356,6 @@ export default function Lesson() {
                         navigate("/course-detail");
                         return;
                       }
-                      // `setSelectedLesson`, bukan `selectLesson`. Nama kedua
-                      // hanya hidup di dalam context; berkas ini menerimanya
-                      // sebagai `setSelectedLesson` lewat destrukturisasi
-                      // useApp di atas. Sisi main memakai nama yang salah,
-                      // sehingga tombol di bawah akan melempar ReferenceError
-                      // persis saat anak menekannya.
                       setSelectedLesson(null);
                       navigate("/quiz");
                     }}
@@ -391,7 +378,6 @@ export default function Lesson() {
         </Card>
       </motion.div>
 
-      {/* ── Bottom Navigation ────────────────────────────────────────── */}
       <motion.div className="lesson-nav-row" variants={fadeIn}>
         {prevLesson ? (
           <Button variant="outline" size="sm" onClick={() => goTo(prevLesson)}>

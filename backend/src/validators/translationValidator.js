@@ -20,12 +20,6 @@ const YOUTUBE_HOSTS = [
 const YOUTUBE_VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 const YOUTUBE_PATH_PREFIXES = ["/embed/", "/shorts/", "/live/", "/v/"];
 
-/**
- * Menguraikan URL media, atau `null` bila bukan http/https sama sekali.
- *
- * Protokol dibatasi secara eksplisit karena `new URL()` dengan senang hati
- * menerima `javascript:alert(1)`, dan nilai itu berakhir di atribut `src`.
- */
 function parseMedia(value) {
   try {
     const parsed = new URL(String(value));
@@ -65,19 +59,6 @@ function tooLong(value, field, label) {
   return String(value).length > 500 ? [err(field, `${label} maksimal 500 karakter.`)] : [];
 }
 
-/**
- * URL gambar isyarat.
- *
- * Ekstensi gambar diwajibkan, dan itulah inti perbaikannya. Pemeriksaan lama
- * hanya menuntut http/https, sehingga tautan HALAMAN YouTube lolos ke kolom
- * gambar — persis yang terjadi pada satu-satunya baris di basis data, yang lalu
- * tampil sebagai gambar rusak tanpa petunjuk apa pun tentang sebabnya.
- *
- * Konsekuensinya URL CDN tanpa ekstensi ikut ditolak. Itu pilihan yang
- * disengaja: bank kata ini dikurasi dengan tangan, dan penolakan yang jelas
- * saat menyimpan jauh lebih murah daripada gambar rusak yang baru ketahuan
- * ketika seorang anak membukanya.
- */
 function imageUrl(value, field, label) {
   if (blank(value)) return [];
   const url = parseMedia(value);
@@ -91,14 +72,6 @@ function imageUrl(value, field, label) {
   return tooLong(value, field, label);
 }
 
-/**
- * URL video isyarat: berkas video langsung, atau tautan YouTube.
- *
- * YouTube diterima karena pemutarnya sudah ada sejak fitur kursus dan itulah
- * cara paling praktis menaruh video isyarat. Yang penting keduanya dibedakan,
- * supaya sisi tampilan tahu harus memakai `<video>` atau pemutar YouTube —
- * `<video src>` yang diarahkan ke halaman YouTube tidak pernah memutar apa pun.
- */
 function videoUrl(value, field, label) {
   if (blank(value)) return [];
   const url = parseMedia(value);
@@ -124,8 +97,6 @@ function aliases(value) {
 
 function fields(body, required) {
   const errors = [
-    // Bank kata mencakup abjad A-Z, sehingga entri satu huruf sah dan perlu
-    // dapat dikelola melalui dashboard admin seperti entri lainnya.
     ...text(body.word, "word", "Kata", { required, min: 1, max: 120 }),
     ...text(body.translation, "translation", "Representasi BISINDO", { required, min: 1, max: 240 }),
     ...text(body.description, "description", "Deskripsi", { max: 2000 }),
@@ -148,9 +119,6 @@ export function validateUpdateTranslation(body = {}) {
 
 export function validateTranslationQuery(_body, _params, query = {}) {
   const errors = [];
-  // Pencarian satu karakter DIIZINKAN. Sebelumnya ditolak untuk menghemat
-  // beban, tetapi kamus ini isinya abjad: mencari "A" adalah hal paling wajar
-  // yang dilakukan orang, dan menolaknya membuat fitur utamanya mustahil.
   if (query.q !== undefined && String(query.q).trim().length > 120) {
     errors.push(err("q", "Pencarian maksimal 120 karakter."));
   }

@@ -1,17 +1,4 @@
 #!/usr/bin/env node
-/**
- * Smoke test modul konten — Courses, Lessons, Quizzes, Progress.
- * API Contract §8.1-8.13 dan §10.1-10.2.
- *
- *   npm run smoke:content
- *
- * ── Kenapa suite ini ada ──────────────────────────────────────────────
- *
- * Modul-modul ini sempat diverifikasi lewat skrip sekali pakai yang tidak
- * ikut tersimpan. Akibatnya perubahan lintas-modul — misalnya mengekstrak
- * paginasi ke satu utilitas bersama — tidak punya jaring pengaman sama
- * sekali: seluruh test lain tetap hijau meski daftar kursus rusak total.
- */
 
 import {
   call, check, section, summary, requireServer,
@@ -27,7 +14,6 @@ async function main() {
   await grantPremiumFixture(learner.id);
   const stamp = Date.now();
 
-  // ── Courses: tulis ─────────────────────────────────────────────────────
   section("Courses — tulis (§8.3-8.5)");
 
   const anonCreate = await call("/courses", {
@@ -79,7 +65,6 @@ async function main() {
   check("totalLessons tidak dapat dikirim klien", totalLessonsInjection.status === 422,
     `${totalLessonsInjection.status}`);
 
-  // ── Courses: baca, filter, urut, paginasi ──────────────────────────────
   section("Courses — baca & paginasi (§8.1-8.2, §2.7-2.8)");
 
   const list = await call("/courses", { token: learner.token });
@@ -122,14 +107,6 @@ async function main() {
   const shortQuery = await call("/courses?q=%25", { token: learner.token });
   check("q satu karakter ditolak (§2.8)", shortQuery.status === 422, `${shortQuery.status}`);
 
-  /**
-   * Wildcard LIKE harus di-escape.
-   *
-   * Dipakai "%%" (dua karakter) dan bukan "%" karena aturan panjang minimum
-   * menolak yang satu karakter LEBIH DULU — query itu tidak pernah sampai ke
-   * kode pencarian, sehingga tidak menguji apa pun tentang escaping.
-   * Tanpa ESCAPE, "%%" menjadi ILIKE '%%%%' yang cocok dengan SELURUH baris.
-   */
   const wildcard = await call("/courses?q=%25%25", { token: learner.token });
   check("wildcard '%%' pada q tidak mengembalikan semua",
     wildcard.status === 200 && wildcard.data.items.length === 0,
@@ -153,7 +130,6 @@ async function main() {
   const missingCourse = await call("/courses/99999999", { token: learner.token });
   check("kursus tidak ada = 404", missingCourse.status === 404, `${missingCourse.status}`);
 
-  // ── Lessons ────────────────────────────────────────────────────────────
   section("Lessons (§8.6-8.9)");
 
   const lessonIds = [];
@@ -169,7 +145,6 @@ async function main() {
   check("totalLessons diselaraskan otomatis", afterLessons.data?.course?.totalLessons === 3,
     `${afterLessons.data?.course?.totalLessons}`);
 
-  // Regresi: PUT parsial tidak boleh menghapus field yang tidak dikirim.
   const before = await call(`/lessons/${lessonIds[0]}`, { token: admin.token });
   const partial = await call(`/lessons/${lessonIds[0]}`, {
     token: admin.token, method: "PUT", body: { title: "Pelajaran A (revisi)" },
@@ -209,12 +184,10 @@ async function main() {
   check("urutan benar-benar berubah", reorder.data?.items?.[0]?.id === lessonIds[2],
     `${reorder.data?.items?.[0]?.id}`);
 
-  // Kembalikan urutan semula agar sisa test mudah dibaca.
   await call(`/courses/${courseId}/lessons/reorder`, {
     token: admin.token, method: "PATCH", body: { order: lessonIds },
   });
 
-  // ── Quizzes ────────────────────────────────────────────────────────────
   section("Quizzes (§8.10-8.13)");
 
   const quiz = await call(`/courses/${courseId}/quizzes`, {
@@ -246,7 +219,6 @@ async function main() {
   check("totalQuestions diselaraskan otomatis", quizAfter.data?.quiz?.totalQuestions === 5,
     `${quizAfter.data?.quiz?.totalQuestions}`);
 
-  // Inti keamanan kuis: kunci jawaban tidak pernah sampai ke peserta.
   const asAdmin = await call(`/courses/${courseId}/quizzes/${quizId}`, { token: admin.token });
   check("admin MELIHAT correctIndex", "correctIndex" in (asAdmin.data?.questions?.[0] ?? {}));
 
@@ -297,7 +269,6 @@ async function main() {
   });
   check("jawaban untuk soal asing ditolak", strayAnswer.status === 422, `${strayAnswer.status}`);
 
-  // Skor DIHITUNG SERVER: klien mengirim skor palsu, server mengabaikannya.
   const halfRight = await call(`/courses/${courseId}/quizzes/${quizId}/submit`, {
     token: learner.token,
     method: "POST",
@@ -345,7 +316,6 @@ async function main() {
   check("kuis yang sudah dikerjakan tidak dapat dihapus", quizWithResults.status === 409,
     `${quizWithResults.status}`);
 
-  // ── Progress ───────────────────────────────────────────────────────────
   section("Progress (§10.1-10.2)");
 
   const anonProgress = await call("/progress");
@@ -395,7 +365,6 @@ async function main() {
   check("streak minimal 1 hari", progress.data?.summary?.streakDays >= 1,
     `${progress.data?.summary?.streakDays}`);
 
-  // ── Buka-kunci pelajaran (tracker #12) ─────────────────────────────────
   section("Buka-kunci pelajaran (tracker #12)");
 
   const locked = await call(`/courses/${courseId}/lessons`, {
@@ -420,7 +389,6 @@ async function main() {
   check("progres materi gratis tetap dapat disimpan", bypass.status === 200,
     `${bypass.status}`);
 
-  // Menyelesaikan pelajaran sebelumnya membuka yang terkunci.
   for (const id of lessonIds.slice(1)) {
     await call(`/progress/lessons/${id}`, {
       token: learner.token, method: "PUT", body: { status: "completed" },
@@ -435,7 +403,6 @@ async function main() {
   check("setiap pelajaran menyertakan isAccessible",
     access.data?.items?.every((i) => typeof i.isAccessible === "boolean"));
 
-  // ── Penjaga penghapusan ────────────────────────────────────────────────
   section("Penjaga penghapusan (§8.5)");
 
   const deleteStudied = await call(`/lessons/${lessonIds[0]}`, {

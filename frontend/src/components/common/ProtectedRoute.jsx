@@ -5,17 +5,6 @@ export default function ProtectedRoute({ allowedRoles, fallbackPath }) {
   const { currentUser, booting } = useApp();
   const location = useLocation();
 
-  /**
-   * Jangan memutuskan apa pun sebelum pemulihan sesi selesai.
-   *
-   * Access token hidup DI MEMORI dan hilang setiap kali halaman dimuat ulang;
-   * yang bertahan adalah cookie refresh HttpOnly. `AppProvider` menukarnya
-   * menjadi token baru saat aplikasi start, dan proses itu asinkron.
-   *
-   * Tanpa penjagaan ini, `currentUser` masih `null` pada render pertama —
-   * sehingga menekan F5 di halaman mana pun langsung melempar pengguna yang
-   * sudah masuk ke halaman login, tepat sebelum sesinya berhasil dipulihkan.
-   */
   if (booting) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[var(--surface-2)]">

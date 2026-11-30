@@ -1,9 +1,3 @@
-/**
- * Validator kuis dan pertanyaan.
- *
- * Mengembalikan `Array<{field, message}>` — konsisten dengan validator lain.
- */
-
 const err = (field, message) => ({ field, message });
 const isBlank = (v) => v === undefined || v === null || String(v).trim() === "";
 
@@ -11,17 +5,9 @@ export const QUESTION_TYPES = Object.freeze(["multiple-choice", "camera-spell"])
 export const MIN_OPTIONS = 2;
 export const MAX_OPTIONS = 6;
 
-/** Batas panjang target ejaan; tiap huruf perlu beberapa detik untuk diperagakan. */
 export const MAX_SPELL_TARGET = 40;
 export const MIN_SPELL_TARGET = 2;
 
-/**
- * Bentuk baku target ejaan: huruf besar A-Z dengan spasi tunggal.
- *
- * Dipakai bersama oleh validasi penyusunan soal dan penilaian jawaban, supaya
- * "Pagi " yang tersimpan dan "pagi" yang dikenali kamera tidak pernah dianggap
- * berbeda hanya karena spasi atau kapitalisasi.
- */
 export function normalizeSpellTarget(value) {
   if (typeof value !== "string") return "";
   return value.trim().toUpperCase().replace(/\s+/g, " ");
@@ -33,8 +19,6 @@ export function validateSpellTarget(value, field = "answerText") {
   }
   const normalized = normalizeSpellTarget(value);
   if (!/^[A-Z]+( [A-Z]+)*$/.test(normalized)) {
-    // Disebutkan eksplisit karena penyusun soal tidak punya cara lain untuk
-    // tahu bahwa model pengenal hanya menguasai abjad.
     return [err(field, "Hanya huruf A-Z dan spasi yang dapat diperagakan; angka, tanda baca, dan huruf beraksen tidak dikenali model.")];
   }
   const letters = normalized.replace(/ /g, "").length;
@@ -64,7 +48,6 @@ function validateInt(value, field, { min, max, label }) {
 }
 
 function validateLessonId(value) {
-  // null eksplisit sah — kuis boleh tidak terikat pelajaran tertentu.
   if (value === undefined || value === null) return [];
   if (!/^\d+$/.test(String(value))) {
     return [err("lessonId", "lessonId harus berupa angka.")];
@@ -76,8 +59,6 @@ export function validateCreateQuiz(body = {}) {
   return [
     ...validateTitle(body.title, true),
     ...validateLessonId(body.lessonId),
-    // KKM. Skema memberi default 70; nilai ini yang dipakai saat penilaian,
-    // bukan konstanta global — tiap kuis boleh punya ambangnya sendiri.
     ...validateInt(body.minPassingScore, "minPassingScore", { min: 0, max: 100, label: "KKM" }),
     ...validateInt(body.durationSeconds, "durationSeconds", { min: 30, max: 7200, label: "Durasi" }),
   ];
@@ -102,13 +83,6 @@ export function validateUpdateQuiz(body = {}) {
   return errors;
 }
 
-/**
- * Validasi pertanyaan.
- *
- * `correctIndex` HARUS berada dalam jangkauan `options`. Tanpa pemeriksaan ini,
- * pertanyaan dapat tersimpan dengan kunci jawaban di luar batas — dan setiap
- * peserta akan selalu salah pada soal itu, tanpa cara memperbaikinya sendiri.
- */
 function validateOptions(options, correctIndex, required) {
   const errors = [];
 
@@ -183,17 +157,12 @@ export function validateUpdateQuestion(body = {}) {
     errors.push(err("questionType", `questionType harus salah satu dari: ${QUESTION_TYPES.join(", ")}.`));
   }
 
-  // Berpindah ke camera-spell tanpa mengirim answerText akan menyisakan soal
-  // tanpa kunci jawaban, jadi keduanya wajib menyertai.
   if (body.questionType === "camera-spell") {
     errors.push(...validateSpellTarget(body.answerText));
   } else if (body.answerText !== undefined) {
     errors.push(...validateSpellTarget(body.answerText));
   }
 
-  // correctIndex hanya dapat divalidasi terhadap options. Bila salah satunya
-  // dikirim, keduanya wajib dikirim — kalau tidak, indeks bisa jatuh di luar
-  // batas array yang tersimpan.
   const hasOptions = body.options !== undefined;
   const hasIndex = body.correctIndex !== undefined;
 
@@ -216,7 +185,6 @@ export function validateUpdateQuestion(body = {}) {
   return errors;
 }
 
-/** POST submit — seluruh pertanyaan wajib dijawab. */
 export function validateSubmitQuiz(body = {}) {
   const errors = [];
 
@@ -239,9 +207,6 @@ export function validateSubmitQuiz(body = {}) {
       errors.push(err(`answers[${i}].questionId`, "questionId harus berupa angka."));
     }
 
-    // Soal pilihan ganda mengirim selectedIndex, soal kamera mengirim
-    // answerText. Bentuk mana yang benar ditentukan server dari tipe soal yang
-    // tersimpan; di sini cukup dipastikan salah satunya ada dan berbentuk sah.
     const hasIndex = a.selectedIndex !== undefined && a.selectedIndex !== null;
     const hasText = a.answerText !== undefined && a.answerText !== null;
 
@@ -258,9 +223,6 @@ export function validateSubmitQuiz(body = {}) {
       errors.push(err(`answers[${i}].answerText`, "answerText maksimal 200 karakter."));
     }
 
-    // Catatan huruf yang sempat keliru. Murni telemetri belajar dan tidak
-    // memengaruhi skor sama sekali, jadi bentuk yang aneh cukup ditolak di
-    // sini alih-alih menggagalkan pengiriman kuis.
     if (a.mistakes !== undefined && a.mistakes !== null) {
       const shapeOk =
         typeof a.mistakes === "object" &&

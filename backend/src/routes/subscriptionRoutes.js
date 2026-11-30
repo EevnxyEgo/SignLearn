@@ -23,8 +23,6 @@ subscriptionRoutes.post(
   validate(validateMockPayment),
   controller.confirmMockPayment,
 );
-// Alias kompatibilitas untuk transaksi tertunda dari versi sebelum URL publik
-// checkout dinetralkan. Klien baru selalu memakai endpoint /confirm.
 subscriptionRoutes.post(
   "/payments/:orderId/mock-confirm",
   paymentCheckoutLimiter,

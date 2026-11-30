@@ -15,8 +15,6 @@ test("an empty search shows every letter", () => {
 });
 
 test("searching a word reveals the letters that spell it", () => {
-  // Yang diketik orang di kamus abjad biasanya kata yang ingin mereka eja.
-  // Hasil kosong tidak membantu siapa pun.
   assert.deepEqual(matchLetters("aku"), ["A", "K", "U"]);
 });
 
@@ -34,8 +32,6 @@ test("ignores case and characters that are not letters", () => {
 });
 
 test("a search with no letters at all matches nothing", () => {
-  // Berbeda dari pencarian kosong: "123" adalah permintaan yang jelas dan
-  // jawabannya memang tidak ada, bukan alasan menampilkan seluruh abjad.
   assert.deepEqual(matchLetters("123"), []);
   assert.deepEqual(matchLetters("!!"), []);
 });
@@ -55,7 +51,6 @@ test("groups words under their category", () => {
 });
 
 test("orders categories and words the same way every time", () => {
-  // Urutan yang berubah tiap muat membuat orang kehilangan tempatnya.
   const once = groupByCategory(words);
   const twice = groupByCategory(words.slice().reverse());
   assert.deepEqual(
@@ -83,8 +78,6 @@ test("handles an empty or missing word list", () => {
 });
 
 test("summarises the alphabet as complete regardless of the search", () => {
-  // Angka ini menjawab "seberapa lengkap kamusnya", bukan "berapa yang lolos
-  // filter" — jadi selalu 26.
   assert.equal(summarise([]).letters, 26);
   assert.equal(summarise(words).letters, 26);
 });

@@ -10,7 +10,6 @@ import {
   spellMistakes,
 } from "./spellTracker.js";
 
-/** Memperagakan serangkaian huruf berurutan. */
 const sign = (state, letters) => [...letters].reduce(advanceSpell, state);
 
 test("normalises the target exactly as the server does", () => {
@@ -39,8 +38,6 @@ test("completes a short word letter by letter", () => {
 });
 
 test("a wrong letter costs an attempt but never undoes progress", () => {
-  // Aturan inti: 12 huruf tanpa satu pun keliru nyaris mustahil, jadi
-  // kesalahan tidak boleh mengembalikan peserta ke awal.
   let state = sign(createSpellState("PAGI"), "PA");
   const before = state.matched;
 
@@ -58,7 +55,6 @@ test("a wrong letter costs an attempt but never undoes progress", () => {
 test("skips spaces so a phrase needs no space key", () => {
   let state = createSpellState("SELAMAT PAGI");
   state = sign(state, "SELAMAT");
-  // Penunjuk sudah melompati spasi dan menunggu huruf berikutnya.
   assert.equal(expectedLetter(state), "P");
   assert.equal(state.done, false);
 
@@ -107,7 +103,6 @@ test("stays finished once the word is complete", () => {
 });
 
 test("an unfinished word submits nothing rather than a partial answer", () => {
-  // Soal yang dilewati dinilai salah, tetapi kuisnya tetap dapat dikirim.
   const state = sign(createSpellState("APEL"), "AP");
   assert.equal(state.done, false);
   assert.equal(spelledAnswer(state), "");
@@ -134,8 +129,6 @@ test("describes each cell for the UI", () => {
 });
 
 test("records which letter the learner struggled with, not what was misread", () => {
-  // Yang berguna bagi pemelajar adalah "huruf G masih sulit kamu bentuk",
-  // bukan "kamera membaca Z".
   let state = createSpellState("PAGI");
   state = sign(state, "PA");
   state = advanceSpell(state, "Z");

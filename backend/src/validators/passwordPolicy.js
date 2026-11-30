@@ -1,29 +1,10 @@
-/**
- * Kebijakan kata sandi.
- *
- * Pure function — tanpa I/O, tanpa dependensi. Dapat diuji tanpa database
- * dan dipakai ulang di endpoint register maupun reset password.
- *
- * Mengembalikan array error per field, BUKAN melempar, agar seluruh masalah
- * dapat ditampilkan sekaligus. Meminta pengguna memperbaiki satu aturan,
- * submit, lalu menemukan aturan berikutnya adalah pengalaman yang buruk.
- */
-
 export const PASSWORD_MIN_LENGTH = 8;
 
-/**
- * bcrypt hanya membaca 72 byte pertama dan MEMBUANG sisanya secara diam-diam.
- *
- * Tanpa batas eksplisit, kata sandi 100 karakter dan 72 karakter pertamanya
- * akan cocok satu sama lain — pengguna mengira sandinya lebih kuat daripada
- * kenyataannya. Batas ini membuat pemotongan menjadi penolakan yang terlihat.
- */
 export const PASSWORD_MAX_LENGTH = 72;
 
-const MAX_REPEAT_RUN = 3; // "aaa" boleh, "aaaa" tidak
-const MIN_SEQUENCE_RUN = 4; // "abcd", "1234" ditolak
+const MAX_REPEAT_RUN = 3;
+const MIN_SEQUENCE_RUN = 4;
 
-/** Kata sandi yang paling sering muncul di kebocoran data. */
 const COMMON_PASSWORDS = new Set([
   "password", "password1", "password123", "passw0rd", "qwerty123",
   "12345678", "123456789", "1234567890", "11111111", "00000000",
@@ -31,7 +12,6 @@ const COMMON_PASSWORDS = new Set([
   "princess", "football", "baseball", "superman", "trustno1",
   "letmein1", "monkey12", "dragon12", "master12", "shadow12",
   "qwertyui", "asdfghjk", "zxcvbnm1", "1q2w3e4r", "1qaz2wsx",
-  // Umum di Indonesia
   "indonesia", "bismillah", "sayangku", "rahasia1", "kucing123",
 ]);
 
@@ -45,7 +25,6 @@ const SEQUENCES = [
 
 const err = (message) => ({ field: "password", message });
 
-/** Apakah ada karakter sama berulang lebih dari MAX_REPEAT_RUN kali? */
 function hasRepeatRun(value) {
   let run = 1;
   for (let i = 1; i < value.length; i++) {
@@ -55,7 +34,6 @@ function hasRepeatRun(value) {
   return false;
 }
 
-/** Apakah mengandung deret berurutan (maju atau mundur) sepanjang MIN_SEQUENCE_RUN? */
 function hasSequentialRun(value) {
   const lower = value.toLowerCase();
   for (const seq of SEQUENCES) {
@@ -69,12 +47,6 @@ function hasSequentialRun(value) {
   return false;
 }
 
-/**
- * Apakah kata sandi memuat informasi identitas pengguna?
- *
- * Kata sandi yang berisi nama atau bagian email adalah tebakan pertama
- * penyerang yang sudah tahu email targetnya.
- */
 function containsIdentity(password, { email, name } = {}) {
   const lower = password.toLowerCase();
   const candidates = [];
@@ -88,13 +60,6 @@ function containsIdentity(password, { email, name } = {}) {
     .some((c) => lower.includes(c));
 }
 
-/**
- * Validasi kata sandi terhadap seluruh aturan.
- *
- * @param {string} password
- * @param {{email?: string, name?: string}} [context] Untuk cek identitas
- * @returns {Array<{field: string, message: string}>} kosong bila valid
- */
 export function validatePassword(password, context = {}) {
   const errors = [];
 
@@ -102,7 +67,6 @@ export function validatePassword(password, context = {}) {
     return [err("Kata sandi wajib diisi.")];
   }
 
-  // ─── Panjang ───────────────────────────────────────────────────────
   if (password.length < PASSWORD_MIN_LENGTH) {
     errors.push(err(`Kata sandi minimal ${PASSWORD_MIN_LENGTH} karakter.`));
   }
@@ -110,13 +74,10 @@ export function validatePassword(password, context = {}) {
     errors.push(err(`Kata sandi maksimal ${PASSWORD_MAX_LENGTH} karakter.`));
   }
 
-  // Spasi di awal/akhir hampir selalu tidak disengaja dan menyebabkan
-  // kegagalan login yang membingungkan.
   if (password !== password.trim()) {
     errors.push(err("Kata sandi tidak boleh diawali atau diakhiri spasi."));
   }
 
-  // ─── Komposisi ─────────────────────────────────────────────────────
   if (!/[A-Z]/.test(password)) {
     errors.push(err("Kata sandi harus memuat minimal satu huruf kapital."));
   }
@@ -130,7 +91,6 @@ export function validatePassword(password, context = {}) {
     errors.push(err("Kata sandi harus memuat minimal satu karakter spesial (mis. ! @ # $ %)."));
   }
 
-  // ─── Pola yang mudah ditebak ───────────────────────────────────────
   if (hasRepeatRun(password)) {
     errors.push(
       err(`Kata sandi tidak boleh memuat karakter sama berulang lebih dari ${MAX_REPEAT_RUN} kali (mis. "1111").`),
@@ -149,10 +109,6 @@ export function validatePassword(password, context = {}) {
   return errors;
 }
 
-/**
- * Skor kekuatan 0-4, untuk indikator visual di frontend.
- * Bukan pengganti validatePassword — hanya umpan balik saat mengetik.
- */
 export function passwordStrength(password) {
   if (typeof password !== "string" || !password) return 0;
 
