@@ -310,9 +310,8 @@ bersamaan.
 
 ### `... predates feature schema bisindo-geometry-v6`
 
-Artifact lama (`rf_bisindo_99.pkl`, `bisindo_geometry_v5.pkl`) dilatih sebelum
-koreksi aspect ratio. Bentuk fiturnya masih cocok sehingga tidak akan error —
-ia hanya salah secara diam-diam. Arahkan `BISINDO_MODEL_PATH` ke bundle v6.
+Bundle lama dilatih sebelum koreksi aspect ratio dan akan salah prediksi secara
+diam-diam, sehingga ditolak. Arahkan `BISINDO_MODEL_PATH` ke bundle v6.
 
 ### `Model feature schema does not match runtime`
 
