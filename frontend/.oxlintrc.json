@@ -1,14 +1,18 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-
   "env": {
     "browser": true,
     "es2024": true
   },
-
   "rules": {
-    "no-undef": "error"
+    "no-undef": "error",
+    "no-unused-vars": [
+      "error",
+      {
+        "ignoreRestSiblings": true,
+        "argsIgnorePattern": "^_"
+      }
+    ]
   },
-
   "ignorePatterns": ["dist", "node_modules"]
 }

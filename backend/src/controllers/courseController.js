@@ -2,6 +2,8 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { success, created } from "../utils/apiResponse.js";
 import * as courseService from "../services/courseService.js";
 import * as mediaService from "../services/mediaService.js";
+import { pickDefined } from "../utils/pick.js";
+import { COURSE_FIELDS } from "../validators/courseValidator.js";
 
 export const getAllCourses = asyncHandler(async (req, res) => {
   const result = await courseService.list(
@@ -28,37 +30,12 @@ export const getCourseById = asyncHandler(async (req, res) => {
 });
 
 export const createCourse = asyncHandler(async (req, res) => {
-  const course = await courseService.create({
-    title: req.body.title,
-    titleEn: req.body.titleEn,
-    category: req.body.category,
-    level: req.body.level,
-    description: req.body.description,
-    thumbnail: req.body.thumbnail,
-    estimatedHours: req.body.estimatedHours,
-    isLocked: req.body.isLocked,
-    sortOrder: req.body.sortOrder,
-  });
+  const course = await courseService.create(pickDefined(req.body, COURSE_FIELDS));
   created(res, { course }, "Kursus berhasil dibuat.");
 });
 
 export const updateCourse = asyncHandler(async (req, res) => {
-  const patch = {};
-  for (const key of [
-    "title",
-    "titleEn",
-    "category",
-    "level",
-    "description",
-    "thumbnail",
-    "estimatedHours",
-    "isLocked",
-    "sortOrder",
-  ]) {
-    if (req.body[key] !== undefined) patch[key] = req.body[key];
-  }
-
-  const course = await courseService.update(req.params.id, patch);
+  const course = await courseService.update(req.params.id, pickDefined(req.body, COURSE_FIELDS));
   success(res, { course }, "Kursus berhasil diperbarui.");
 });
 

@@ -6,3 +6,4 @@ ai/
 backend/postman/
 frontend/src/assets/
 *.md
+.impeccable/

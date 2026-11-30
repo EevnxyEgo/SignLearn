@@ -1,4 +1,4 @@
-const err = (field, message) => ({ field, message });
+import { err, oneOf, optionalId } from "./rules.js";
 
 export const GROUP_BY = Object.freeze(["day", "week", "month"]);
 
@@ -53,21 +53,12 @@ export function validateReportQuery(_body, _params, query = {}) {
     }
   }
 
-  if (query.groupBy !== undefined && !GROUP_BY.includes(query.groupBy)) {
-    errors.push(err("groupBy", `groupBy harus salah satu dari: ${GROUP_BY.join(", ")}.`));
-  }
-
+  errors.push(...oneOf(query.groupBy, "groupBy", GROUP_BY));
   return errors;
 }
 
 export function validateActivityQuery(_body, _params, query = {}) {
-  const errors = [];
-
-  if (query.type !== undefined && !ACTIVITY_TYPES.includes(query.type)) {
-    errors.push(err("type", `type harus salah satu dari: ${ACTIVITY_TYPES.join(", ")}.`));
-  }
-
-  return errors;
+  return oneOf(query.type, "type", ACTIVITY_TYPES);
 }
 
 export function validateQuizResultQuery(_body, _params, query = {}) {
@@ -86,9 +77,7 @@ export function validateQuizResultQuery(_body, _params, query = {}) {
     errors.push(err("from", "Tanggal from tidak boleh setelah tanggal to."));
   }
 
-  if (query.courseId !== undefined && !/^\d+$/.test(String(query.courseId))) {
-    errors.push(err("courseId", "courseId harus berupa angka."));
-  }
+  errors.push(...optionalId(query.courseId, "courseId"));
   if (query.passed !== undefined && !["true", "false"].includes(String(query.passed))) {
     errors.push(err("passed", "passed harus 'true' atau 'false'."));
   }

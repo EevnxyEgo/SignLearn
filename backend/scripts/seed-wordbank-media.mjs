@@ -79,7 +79,7 @@ async function main() {
   check("konfigurasi Cloudinary aktif", env.cloudinary.enabled);
 
   const passwordHash = await hashPassword(PASSWORD);
-  const admin = await userRepository.create({
+  await userRepository.create({
     name: "Word Bank Seed Admin",
     email: adminEmail,
     passwordHash,

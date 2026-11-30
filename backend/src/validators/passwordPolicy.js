@@ -140,16 +140,3 @@ export function validatePassword(password, context = {}) {
 
   return errors;
 }
-
-export function passwordStrength(password) {
-  if (typeof password !== "string" || !password) return 0;
-
-  let score = 0;
-  if (password.length >= PASSWORD_MIN_LENGTH) score++;
-  if (password.length >= 12) score++;
-  if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score++;
-  if (/[0-9]/.test(password) && /[^A-Za-z0-9]/.test(password)) score++;
-  if (hasRepeatRun(password) || hasSequentialRun(password)) score = Math.max(0, score - 2);
-
-  return Math.min(4, score);
-}

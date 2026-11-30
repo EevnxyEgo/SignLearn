@@ -1,9 +1,7 @@
-const err = (field, message) => ({ field, message });
+import { err, isNumericId } from "./rules.js";
 
 export function validateCheckout(body = {}) {
-  return /^\d+$/.test(String(body.planId ?? ""))
-    ? []
-    : [err("planId", "Paket Premium tidak valid.")];
+  return isNumericId(body.planId ?? "") ? [] : [err("planId", "Paket Premium tidak valid.")];
 }
 
 export function validateMockPayment(body = {}) {

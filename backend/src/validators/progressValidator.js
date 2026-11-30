@@ -1,19 +1,14 @@
-const err = (field, message) => ({ field, message });
+import { err, isNumericId, oneOf } from "./rules.js";
 
-export const PROGRESS_STATUSES = Object.freeze(["in_progress", "completed"]);
+const PROGRESS_STATUSES = Object.freeze(["in_progress", "completed"]);
 
 export function validateUpdateProgress(body = {}, params = {}) {
-  const errors = [];
-
-  if (!/^\d+$/.test(String(params.lessonId ?? ""))) {
-    errors.push(err("lessonId", "lessonId harus berupa angka."));
-  }
-
-  if (body.status === undefined) {
-    errors.push(err("status", "status wajib diisi."));
-  } else if (!PROGRESS_STATUSES.includes(body.status)) {
-    errors.push(err("status", `status harus salah satu dari: ${PROGRESS_STATUSES.join(", ")}.`));
-  }
-
-  return errors;
+  const lessonIdErrors = isNumericId(params.lessonId ?? "")
+    ? []
+    : [err("lessonId", "lessonId harus berupa angka.")];
+  const statusErrors =
+    body.status === undefined
+      ? [err("status", "status wajib diisi.")]
+      : oneOf(body.status, "status", PROGRESS_STATUSES);
+  return [...lessonIdErrors, ...statusErrors];
 }

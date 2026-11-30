@@ -29,10 +29,6 @@ export async function verifyMailTransport() {
   }
 }
 
-export function resetTransportForTests() {
-  transport = null;
-}
-
 export async function sendMail({ to, subject, text, html }) {
   const mailer = getTransport();
 

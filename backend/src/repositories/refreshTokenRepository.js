@@ -85,15 +85,6 @@ export async function revokeByHash(tokenHash) {
   return rowCount;
 }
 
-export async function purgeExpired(retentionDays = 30) {
-  const { rowCount } = await query(
-    `DELETE FROM refresh_tokens
-      WHERE expires_at < NOW() - ($1 || ' days')::INTERVAL`,
-    [String(retentionDays)],
-  );
-  return rowCount;
-}
-
 export async function listActiveForUser(userId) {
   const { rows } = await query(
     `SELECT id, user_agent, ip_address, remember_me, created_at, expires_at

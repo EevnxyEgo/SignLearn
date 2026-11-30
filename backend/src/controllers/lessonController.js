@@ -1,6 +1,8 @@
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { success, created } from "../utils/apiResponse.js";
 import * as lessonService from "../services/lessonService.js";
+import { pickDefined } from "../utils/pick.js";
+import { LESSON_FIELDS, LESSON_UPDATE_FIELDS } from "../validators/lessonValidator.js";
 
 const courseIdFrom = (req) => req.params.courseId ?? req.body.courseId;
 
@@ -28,33 +30,16 @@ export const getById = asyncHandler(async (req, res) => {
 });
 
 export const create = asyncHandler(async (req, res) => {
-  const lesson = await lessonService.create(courseIdFrom(req), {
-    title: req.body.title,
-    description: req.body.description,
-    duration: req.body.duration,
-    videoUrl: req.body.videoUrl,
-    sortOrder: req.body.sortOrder,
-    isLocked: req.body.isLocked,
-  });
+  const lesson = await lessonService.create(
+    courseIdFrom(req),
+    pickDefined(req.body, LESSON_FIELDS),
+  );
   created(res, { lesson }, "Pelajaran berhasil dibuat.");
 });
 
 export const update = asyncHandler(async (req, res) => {
-  const patch = {};
-  for (const key of [
-    "title",
-    "description",
-    "duration",
-    "videoUrl",
-    "sortOrder",
-    "isLocked",
-    "courseId",
-  ]) {
-    if (req.body[key] !== undefined) patch[key] = req.body[key];
-  }
-
   const lessonId = req.params.lessonId ?? req.params.id;
-  const lesson = await lessonService.update(lessonId, patch);
+  const lesson = await lessonService.update(lessonId, pickDefined(req.body, LESSON_UPDATE_FIELDS));
   success(res, { lesson }, "Pelajaran berhasil diperbarui.");
 });
 

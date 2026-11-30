@@ -1,10 +1,9 @@
 import { validatePassword } from "./passwordPolicy.js";
-
-const PROFILES = new Set(["parent", "deaf", "general"]);
+import { err, isBlank, oneOf, title } from "./rules.js";
+import { PROFILES } from "./userValidator.js";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-const err = (field, message) => ({ field, message });
+const SIX_DIGITS = /^[0-9]{6}$/;
 
 function validateEmail(email) {
   if (!email || typeof email !== "string" || !email.trim()) {
@@ -21,27 +20,23 @@ function validateEmail(email) {
 }
 
 function validateName(name) {
-  if (!name || typeof name !== "string" || !name.trim()) {
-    return [err("name", "Nama lengkap wajib diisi.")];
-  }
-  const value = name.trim();
-  if (value.length < 2) return [err("name", "Nama lengkap minimal 2 karakter.")];
-  if (value.length > 120) return [err("name", "Nama lengkap maksimal 120 karakter.")];
-  return [];
+  const value = typeof name === "string" ? name : "";
+  return title(value, { required: true, field: "name", label: "Nama lengkap", min: 2, max: 120 });
+}
+
+function validateCode(code, label) {
+  const value = String(code ?? "").trim();
+  if (!value) return [err("code", `${label} wajib diisi.`)];
+  return SIX_DIGITS.test(value) ? [] : [err("code", `${label} terdiri dari 6 angka.`)];
 }
 
 export function validateRegister(body = {}) {
-  const errors = [
+  return [
     ...validateName(body.name),
     ...validateEmail(body.email),
     ...validatePassword(body.password, { email: body.email, name: body.name }),
+    ...oneOf(body.profile, "profile", PROFILES, "Profil"),
   ];
-
-  if (body.profile !== undefined && !PROFILES.has(body.profile)) {
-    errors.push(err("profile", `Profil harus salah satu dari: ${[...PROFILES].join(", ")}.`));
-  }
-
-  return errors;
 }
 
 export function validateLogin(body = {}) {
@@ -61,13 +56,7 @@ export function validateLogin(body = {}) {
 }
 
 export function validateVerifyEmail(body = {}) {
-  const errors = [...validateEmail(body.email)];
-  const code = String(body.code ?? "").trim();
-  if (!code) errors.push(err("code", "Kode verifikasi wajib diisi."));
-  else if (!/^[0-9]{6}$/.test(code)) {
-    errors.push(err("code", "Kode verifikasi terdiri dari 6 angka."));
-  }
-  return errors;
+  return [...validateEmail(body.email), ...validateCode(body.code, "Kode verifikasi")];
 }
 
 export function validateResendEmailVerification(body = {}) {
@@ -79,22 +68,11 @@ export function validateForgotPassword(body = {}) {
 }
 
 export function validateResetPassword(body = {}) {
-  const errors = [];
-
-  if (!body.email || !String(body.email).trim()) {
-    errors.push(err("email", "Email wajib diisi."));
-  }
-
-  const code = String(body.code ?? "").trim();
-  if (!code) {
-    errors.push(err("code", "Kode reset wajib diisi."));
-  } else if (!/^[0-9]{6}$/.test(code)) {
-    errors.push(err("code", "Kode reset terdiri dari 6 angka."));
-  }
-
-  errors.push(...validatePassword(body.password));
-
-  return errors;
+  return [
+    ...(isBlank(body.email) ? [err("email", "Email wajib diisi.")] : []),
+    ...validateCode(body.code, "Kode reset"),
+    ...validatePassword(body.password),
+  ];
 }
 
 export function validateChangePassword(body = {}) {
