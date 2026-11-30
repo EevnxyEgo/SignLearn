@@ -110,9 +110,10 @@ export const forgotPasswordEmailLimiter = make({
   message: "Terlalu banyak permintaan reset untuk email ini. Coba lagi dalam 1 jam.",
 });
 
+// Keyed by IP, so the budget must cover a whole classroom behind one NAT.
 export const refreshLimiter = make({
   windowMs: 15 * 60 * 1000,
-  max: 30,
+  max: 300,
   message: "Terlalu banyak permintaan penyegaran sesi.",
 });
 

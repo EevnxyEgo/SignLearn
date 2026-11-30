@@ -233,7 +233,7 @@ export const env = Object.freeze({
 
   rateLimit: {
     windowMs: num(process.env.RATE_LIMIT_WINDOW_MS, 15 * 60 * 1000),
-    max: num(process.env.RATE_LIMIT_MAX, 100),
+    max: num(process.env.RATE_LIMIT_MAX, 1000),
   },
 });
 
