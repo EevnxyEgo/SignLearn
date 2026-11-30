@@ -24,7 +24,7 @@ Alur request: `route → validate → controller → service → repository`.
 
 ```bash
 npm install
-cp .env.example .env        # isi DATABASE_URL dan JWT_ACCESS_SECRET
+cp .env.example .env        # isi JWT_ACCESS_SECRET
 npm run gen:secret          # membuat JWT secret acak
 npm run db:migrate          # skema idempoten (aman untuk data yang ada)
 npm run seed                # peran, admin, kursus contoh
@@ -94,6 +94,7 @@ dengan `NODE_ENV=test` agar rate limiter tidak mengganggu.
 
 ## Environment
 
-Semua variabel beserta nilai bawaannya ada di [.env.example](.env.example). Yang wajib:
-`DATABASE_URL` dan `JWT_ACCESS_SECRET`. Di produksi, `CORS_ORIGINS` wajib diisi origin frontend.
-Cloudinary (unggahan gambar) dan SMTP (email verifikasi/reset) bersifat opsional.
+[.env.example](.env.example) hanya memuat yang perlu diisi untuk development: `DATABASE_URL`,
+`JWT_ACCESS_SECRET`, serta SMTP dan Cloudinary (opsional). Seluruh variabel lain beserta nilai
+bawaannya ada di [src/config/env.js](src/config/env.js). Produksi memakai `.env` di root
+repository (lihat [docs/DEPLOYMENT.md](../docs/DEPLOYMENT.md)).

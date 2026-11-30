@@ -276,15 +276,15 @@ targetnya, API tidak.
 py -3.12 -m venv ai/.venv          # Windows PowerShell
 ai/.venv/Scripts/Activate.ps1
 pip install -r ai/requirements.txt
-Copy-Item ai/.env.example ai/.env
 ```
 
 ```bash
 python3.12 -m venv ai/.venv        # macOS/Linux
 source ai/.venv/bin/activate
 pip install -r ai/requirements.txt
-cp ai/.env.example ai/.env
 ```
+
+Tidak perlu `.env`; nilai di tabel environment di atas sudah menjadi default.
 
 ## Menjalankan layanan
 

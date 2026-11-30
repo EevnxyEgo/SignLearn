@@ -152,7 +152,7 @@ export const env = Object.freeze({
   nodeEnv: process.env.NODE_ENV || "development",
   isProduction,
   isTest: process.env.NODE_ENV === "test",
-  port: port(process.env.PORT, 4000),
+  port: port(process.env.PORT, 4788),
   apiPrefix: process.env.API_PREFIX || "/api/v1",
   frontendUrl: process.env.FRONTEND_URL || "http://localhost:4789",
   midtrans: {

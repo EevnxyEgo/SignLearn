@@ -25,13 +25,12 @@ pemetaan data) berada di modul `.js` biasa dengan tes `*.test.js` di sebelahnya.
 
 ```bash
 npm install
-cp .env.example .env
 npm run dev        # http://localhost:4789
 ```
 
-`VITE_API_BASE_URL` harus memuat port backend dan prefix `/api/v1`. Biarkan
-`VITE_BISINDO_AI_URL` kosong saat development agar request AI lewat proxy Vite `/bisindo-ai`
-ke `http://127.0.0.1:8000`. Variabel `VITE_BISINDO_*` lain mengatur ambang stabilisasi kamera.
+Tidak perlu `.env`: API default ke `http://localhost:4788/api/v1` dan request AI lewat proxy
+Vite `/bisindo-ai` ke `http://127.0.0.1:8000`. Lihat [.env.example](.env.example) untuk nilai
+yang bisa di-override.
 
 ## Sesi
 

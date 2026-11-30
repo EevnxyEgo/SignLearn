@@ -92,11 +92,10 @@ python -m venv ai/.venv            # Windows: py -3.12 -m venv ai/.venv
 ai/.venv/bin/pip install -r ai/requirements.txt   # Windows: ai\.venv\Scripts\pip ...
 
 cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
-cp ai/.env.example ai/.env
 ```
 
-`backend/.env.example` sudah mengarah ke database dev lokal. Isi `JWT_ACCESS_SECRET`
+Hanya backend yang butuh `.env` untuk development; frontend dan AI sudah punya default.
+`backend/.env.example` mengarah ke database dev lokal. Isi `JWT_ACCESS_SECRET`
 (`npm --prefix backend run gen:secret`), lalu siapkan database:
 
 ```bash
