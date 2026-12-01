@@ -1,5 +1,5 @@
 # Local development database (production uses docker-compose.yml):
-#   docker compose -f docker-compose.dev.yml up -d
+#   npm run db:dev          (DEV_DB_PORT in a root .env changes the host port)
 name: signlearn-dev
 
 services:
@@ -11,7 +11,7 @@ services:
       POSTGRES_USER: signlearn
       POSTGRES_PASSWORD: signlearn
     ports:
-      - "127.0.0.1:15432:5432"
+      - "127.0.0.1:${DEV_DB_PORT:-15432}:5432"
     volumes:
       - dev-db:/var/lib/postgresql/data
     healthcheck:

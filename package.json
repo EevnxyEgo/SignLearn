@@ -1,6 +1,7 @@
 {
   "private": true,
   "scripts": {
+    "db:dev": "docker compose -f docker-compose.dev.yml up -d --wait",
     "dev": "node scripts/dev.mjs",
     "dev:frontend": "npm --prefix frontend run dev",
     "dev:backend": "npm --prefix backend run dev",
