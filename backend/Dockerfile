@@ -1,13 +1,18 @@
 FROM node:22-alpine
 
+# Patch OS packages that are newer than the base image.
+RUN apk upgrade --no-cache
+
 ENV NODE_ENV=production
 WORKDIR /app
 
-COPY package.json package-lock.json ./
+# --chown keeps the files readable by the non-root user even when the
+# checkout has restrictive permissions (e.g. umask 077 on the server).
+COPY --chown=node:node package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
-COPY src ./src
-COPY scripts ./scripts
+COPY --chown=node:node src ./src
+COPY --chown=node:node scripts ./scripts
 
 USER node
 EXPOSE 4788
