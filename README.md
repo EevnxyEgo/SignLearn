@@ -81,9 +81,13 @@ flowchart LR
 
 ## Menjalankan secara lokal
 
-Kebutuhan: Node.js 22+, Python 3.12 (untuk MediaPipe), dan Docker (untuk database dev).
+Kebutuhan: Node.js 22+, Python 3.12 (untuk MediaPipe), Docker (untuk database dev), dan
+[Git LFS](https://git-lfs.com) (model AI dan gambar disimpan di LFS; tanpanya AI gagal memuat model).
 
 ```bash
+git lfs install
+git clone https://github.com/EevnxyEgo/SignLearn.git && cd SignLearn
+
 npm install
 npm --prefix backend install
 npm --prefix frontend install
@@ -92,18 +96,24 @@ python -m venv ai/.venv            # Windows: py -3.12 -m venv ai/.venv
 ai/.venv/bin/pip install -r ai/requirements.txt   # Windows: ai\.venv\Scripts\pip ...
 
 cp backend/.env.example backend/.env
+npm --prefix backend run gen:secret   # tempel hasilnya ke JWT_ACCESS_SECRET di backend/.env
 ```
 
-Hanya backend yang butuh `.env` untuk development; frontend dan AI sudah punya default.
-`backend/.env.example` mengarah ke database dev lokal. Isi `JWT_ACCESS_SECRET`
-(`npm --prefix backend run gen:secret`), lalu siapkan database:
+Hanya backend yang butuh `.env`, dan untuk development tidak ada kredensial rahasia yang wajib:
+
+- **Tanpa SMTP**, email tidak dikirim melainkan dicetak di terminal backend, termasuk kode
+  verifikasi dan kode reset password.
+- **Tanpa Cloudinary**, unggah gambar dinonaktifkan; fitur lain tetap berjalan.
+- **Akun admin** dibuat oleh `seed`; password-nya ditampilkan sekali di terminal.
+
+`.env` produksi hanya ada di server dan tidak pernah dibagikan. Lalu siapkan database:
 
 ```bash
-docker compose -f docker-compose.dev.yml up -d   # PostgreSQL dev di 127.0.0.1:15432
-npm --prefix backend run db:migrate              # skema idempoten
-npm --prefix backend run seed                    # admin dan kursus contoh
-npm --prefix backend run seed:wordbank           # bank kata
-npm run dev                                      # backend + AI + frontend
+npm run db:dev                          # PostgreSQL dev di 127.0.0.1:15432 (Docker)
+npm --prefix backend run db:migrate     # skema idempoten
+npm --prefix backend run seed           # admin dan kursus contoh
+npm --prefix backend run seed:wordbank  # bank kata
+npm run dev                             # backend + AI + frontend
 ```
 
 | Layanan        | URL                                |
@@ -156,6 +166,10 @@ Setiap pull request diperiksa oleh GitHub Actions (format, lint, tes, build, dan
 
 ## Troubleshooting
 
+- **`npm run db:dev` gagal dengan "Ports are not available ... forbidden":** Windows
+  mencadangkan port itu untuk Hyper-V/WSL. Isi `DEV_DB_PORT=25432` (atau port lain) di `.env`
+  root, samakan port di `DATABASE_URL` pada `backend/.env`, lalu ulangi. Cek port yang
+  dicadangkan dengan `netsh interface ipv4 show excludedportrange protocol=tcp`.
 - **Backend langsung berhenti:** `DATABASE_URL` salah atau database tidak terjangkau.
 - **Login gagal seperti masalah jaringan:** pastikan `VITE_API_BASE_URL` memuat port `PORT`
   backend dan prefix `/api/v1`.
@@ -164,7 +178,7 @@ Setiap pull request diperiksa oleh GitHub Actions (format, lint, tes, build, dan
 
 ## Dokumentasi lanjutan
 
-[Backend](backend/README.md) · [Frontend](frontend/README.md) · [AI](ai/README.md) ·
+[Alur kontribusi](CONTRIBUTING.md) · [Backend](backend/README.md) · [Frontend](frontend/README.md) · [AI](ai/README.md) ·
 [Postman](backend/postman/README.md) · [Dataset](ai/data/DATASET.md) ·
 [Model](ai/models/README.md) · [Deploy](docs/DEPLOYMENT.md)
 
