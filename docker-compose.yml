@@ -22,7 +22,7 @@ x-backend: &backend
     CORS_ORIGINS: ${SITE_URL:?set SITE_URL in .env}
     FRONTEND_URL: ${SITE_URL}
   logging: *logging
-  networks: [signlearn]
+  networks: [signlearn-network]
 
 services:
   db:
@@ -52,7 +52,7 @@ services:
       timeout: 5s
       retries: 20
     logging: *logging
-    networks: [signlearn]
+    networks: [signlearn-network]
 
   migrate:
     <<: *backend
@@ -89,7 +89,7 @@ services:
     cpus: 0.75
     pids_limit: 128
     logging: *logging
-    networks: [signlearn]
+    networks: [signlearn-network]
 
 volumes:
   db-data:
@@ -97,5 +97,6 @@ volumes:
     name: signlearn-postgres-data
 
 networks:
-  signlearn:
+  # Key and name must match the existing network; Compose refuses a mismatch.
+  signlearn-network:
     name: signlearn-network
