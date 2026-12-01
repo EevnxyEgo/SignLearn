@@ -58,3 +58,4 @@ jobs:
           include: frontend/src/assets/**,ai/models/*
       - run: cp .env.production.example .env
       - run: docker compose build
+      - run: docker build ./frontend

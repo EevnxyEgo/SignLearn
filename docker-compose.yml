@@ -1,20 +1,45 @@
-# Production stack: copy .env.production.example to .env, fill it in, then
-#   docker compose up -d --build
-#   docker compose run --rm -e SEED_ALLOW_PRODUCTION=true backend npm run seed  # first deploy only
+# Production services behind the host's Nginx (deploy/nginx/signlearn.conf).
+# Backend and AI listen on loopback only; the database publishes no port.
+# Sized for a 1 GB VPS; see docs/DEPLOYMENT.md for the full procedure.
 name: signlearn
 
-x-backend-env: &backend-env
-  NODE_ENV: production
-  PORT: "4788"
-  DATABASE_URL: ${DATABASE_URL:-postgresql://signlearn:${POSTGRES_PASSWORD}@db:5432/signlearn}
-  DB_SSL: ${DB_SSL:-false}
-  CORS_ORIGINS: ${SITE_URL:?set SITE_URL in .env}
-  FRONTEND_URL: ${SITE_URL}
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-backend: &backend
+  build: ./backend
+  image: signlearn-backend:production
+  env_file: .env
+  environment:
+    NODE_ENV: production
+    PORT: "4788"
+    DATABASE_URL: ${DATABASE_URL:-postgresql://signlearn:${POSTGRES_PASSWORD}@db:5432/signlearn}
+    DB_SSL: ${DB_SSL:-false}
+    DB_POOL_MAX: ${DB_POOL_MAX:-4}
+    CORS_ORIGINS: ${SITE_URL:?set SITE_URL in .env}
+    FRONTEND_URL: ${SITE_URL}
+  logging: *logging
+  networks: [signlearn]
 
 services:
   db:
     image: postgres:17-alpine
     restart: unless-stopped
+    command:
+      - postgres
+      - -c
+      - shared_buffers=64MB
+      - -c
+      - max_connections=25
+      - -c
+      - work_mem=2MB
+      - -c
+      - maintenance_work_mem=32MB
+    shm_size: 64mb
+    mem_limit: 192m
     environment:
       POSTGRES_DB: signlearn
       POSTGRES_USER: signlearn
@@ -26,48 +51,51 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+    logging: *logging
+    networks: [signlearn]
 
   migrate:
-    build: ./backend
+    <<: *backend
     command: ["node", "scripts/migrate.mjs"]
-    env_file: .env
-    environment: *backend-env
+    restart: "no"
     depends_on:
       db:
         condition: service_healthy
 
   backend:
-    build: ./backend
+    <<: *backend
     restart: unless-stopped
-    env_file: .env
-    environment: *backend-env
+    ports:
+      - "127.0.0.1:4788:4788"
+    mem_limit: 192m
+    cpus: 0.35
+    pids_limit: 128
     depends_on:
       migrate:
         condition: service_completed_successfully
 
   ai:
     build: ./ai
+    image: signlearn-ai:production
     restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
     environment:
       AI_CORS_ORIGINS: ${SITE_URL}
-
-  web:
-    build: ./frontend
-    restart: unless-stopped
-    environment:
-      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
-    ports:
-      - "${HTTP_PORT:-80}:80"
-      - "${HTTPS_PORT:-443}:443"
-      - "${HTTPS_PORT:-443}:443/udp"
-    volumes:
-      - caddy-data:/data
-      - caddy-config:/config
-    depends_on:
-      - backend
-      - ai
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    mem_limit: 640m
+    cpus: 0.75
+    pids_limit: 128
+    logging: *logging
+    networks: [signlearn]
 
 volumes:
   db-data:
-  caddy-data:
-  caddy-config:
+    # Must match the volume that holds the live data; never rename it.
+    name: signlearn-postgres-data
+
+networks:
+  signlearn:
+    name: signlearn-network

@@ -46,7 +46,7 @@ aturan, bukan model AI. Penjelasan lengkap ada di [docs/FITUR_AI.md](docs/FITUR_
 
 ## Additional Information
 
-- **Deployment URL:** belum tersedia; siap di-deploy lewat [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+- **Deployment URL:** https://signlearn.web.id
 - **Test Account:** repository tidak menyimpan kredensial. Buat akun pembelajar lewat
   `/register`. Akun admin dibuat oleh `npm --prefix backend run seed` (password dicetak sekali
   bila `SEED_ADMIN_PASSWORD` kosong).
@@ -142,12 +142,13 @@ npm run ai:evaluate   # skor per huruf untuk model yang dikirim
 
 ## Deploy
 
-Seluruh stack (Caddy dengan HTTPS otomatis, backend, AI, PostgreSQL) berjalan dengan satu
-perintah di server mana pun yang punya Docker:
+Live di https://signlearn.web.id. Nginx di host menyajikan frontend dan meneruskan `/api` serta
+`/bisindo-ai`; backend, AI, dan PostgreSQL berjalan di Docker Compose:
 
 ```bash
-cp .env.production.example .env   # isi domain, secret, SMTP, Cloudinary
+cp .env.production.example .env   # isi secret, SMTP, Cloudinary
 docker compose up -d --build
+deploy/release-frontend.sh
 ```
 
 Langkah lengkap, kebutuhan server, update, dan backup ada di [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
